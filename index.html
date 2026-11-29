@@ -2434,7 +2434,7 @@ function relFilForm(f){const nova=!f;
       const c=cfg();if(!Array.isArray(c.relFiltros))c.relFiltros=[];
       if(nova)c.relFiltros.push(Object.assign({id:uid('rf'),nome},relFilAtual(UI.rel)));else{const x=c.relFiltros.find(y=>y.id===f.id);if(x)x.nome=nome}
       salvar('tb_config');render()}})}
-async function relFilExcluir(f){if(!(await confirma('Excluir o filtro “'+f.nome+'”? Os lançamentos e relatórios não mudam.','Excluir')))return;const c=cfg();c.relFiltros=relFilList().filter(x=>x.id!==f.id);salvar('tb_config');render()}
+async function relFilExcluir(f){if(!(await confirma('Excluir o filtro “'+esc(f.nome)+'”? Os lançamentos e relatórios não mudam.','Excluir')))return;const c=cfg();c.relFiltros=relFilList().filter(x=>x.id!==f.id);salvar('tb_config');render()}
 function relFilHtml(F){const L=relFilList();
   return `<div class="rvFil" role="group" aria-label="Meus filtros salvos"><div class="rvFilT">★ Meus filtros salvos</div>
   <div class="small muted rvFilO">Guarde o filtro que você usa sempre e volte a ele com um toque.<br>1. Ajuste o período, a plataforma e os veículos acima.<br>2. Toque em <b>＋ Salvar este filtro</b> e dê um nome.<br>3. Depois, é só tocar no nome para aplicar.</div>
