@@ -2468,14 +2468,18 @@ function relGraficos(sec){
 
 // V136: O que incluir no relatório. Vale para PDF, Word e Excel; o CSV leva a primeira seção marcada que tenha tabela. Só aparecem as seções que o nível da pessoa vê
 const relSelIds=(M,F)=>{F=F||UI.rel;const ids=M.sec.map(s=>s.id);return F.sel==null?ids:ids.filter(i=>F.sel.includes(i))};
-// Seção "sem dados": resumo e mês a mês saem sem nenhum lançamento; meta, origem e Carnê-Leão dependem de ganhos (custos sozinhos não contam); o iFood, de lançamentos do iFood; as demais, de ter linhas na tabela. Os indicadores zerados não contam como dado
+// Seção "sem dados" (usada em "Omitir seções sem dados"): resumo e meta dependem do movimento do período (os lançamentos filtrados; a meta, só de ganhos);
+// iFood, de lançamentos do iFood; mês a mês, origem, Carnê-Leão, uso, veículos, custos e consumo, de ter algum número diferente de zero na tabela
+// (a coluna "Meta prevista" é configuração, não dado); as demais (lançamentos, multas, viagens, trajetos, alimentação, conciliação, caronas), de ter linhas
+const REL_NUM=['money','int','pct','hm'],REL_SO_LINHAS=['lanc','multas','viagens','trajetos','alim','carona','conc'];
 const relSecVazia=(s,M)=>{const lc=M.sec.find(x=>x.id==='lanc'),lr=lc&&lc.rows?lc.rows:[];
-  if(['resumo','mensal'].includes(s.id))return !lr.length; // têm ganhos e custos: só saem sem nenhum lançamento
-  if(['meta','plat'].includes(s.id))return !lr.some(r=>r[1]==='Corrida'||r[1]==='Viagens e caronas'); // só ganhos de corrida/carona
-  if(s.id==='carne')return !lr.some(r=>r[1]!=='Custo'); // só recebimentos
+  if(s.id==='resumo')return !lr.length;
+  if(s.id==='meta')return !lr.some(r=>r[1]==='Corrida'||r[1]==='Viagens e caronas');
   if(s.id==='ifood')return !lr.some(r=>r[2]==='iFood');
-  return !!s.cols&&!s.rows.length}
-const relSelCusto=(M,F)=>{F=F||UI.rel;return (F.sel!=null&&relSelIds(M,F).length<M.sec.length)||!!F.omit};
+  if(!s.cols)return false;
+  if(!s.rows.length)return true;
+  if(REL_SO_LINHAS.includes(s.id))return false;
+  return s.rows.every(r=>r.every((v,ci)=>{const c=s.cols[ci]||[];return !REL_NUM.includes(c[1])||c[0]==='Meta prevista'||!v}))}
 function relSelAplica(M){const ids=relSelIds(M),om=!!UI.rel.omit;const sec=M.sec.map((s,i)=>Object.assign({},s,{n:i+1})).filter(s=>ids.includes(s.id)&&!(om&&relSecVazia(s,M)));return Object.assign({},M,{__sel:1,sec,filtroTxt:M.filtroTxt+' · Seções: '+sec.length+' de '+M.sec.length+(om?' (sem as vazias)':'')})}
 function relSelHtml(M,F){const ids=relSelIds(M,F),n=ids.length;
   return `<div class="rvFil rvSel" role="group" aria-label="O que incluir no relatório"><div class="rvFilT">☑ O que incluir no relatório <span class="small muted" style="font-weight:400">(${n} de ${M.sec.length})</span></div>
