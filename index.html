@@ -2468,9 +2468,11 @@ function relGraficos(sec){
 
 // V136: O que incluir no relatório. Vale para PDF, Word e Excel; o CSV leva a primeira seção marcada que tenha tabela. Só aparecem as seções que o nível da pessoa vê
 const relSelIds=(M,F)=>{F=F||UI.rel;const ids=M.sec.map(s=>s.id);return F.sel==null?ids:ids.filter(i=>F.sel.includes(i))};
-// Seção "sem dados": resumo, mês a mês, meta, origem e Carnê-Leão dependem do movimento do período (os lançamentos filtrados); o iFood, de lançamentos do iFood; as demais, de ter linhas na tabela. Os indicadores zerados não contam como dado
+// Seção "sem dados": resumo e mês a mês saem sem nenhum lançamento; meta, origem e Carnê-Leão dependem de ganhos (custos sozinhos não contam); o iFood, de lançamentos do iFood; as demais, de ter linhas na tabela. Os indicadores zerados não contam como dado
 const relSecVazia=(s,M)=>{const lc=M.sec.find(x=>x.id==='lanc'),lr=lc&&lc.rows?lc.rows:[];
-  if(['resumo','mensal','meta','plat','carne'].includes(s.id))return !lr.length;
+  if(['resumo','mensal'].includes(s.id))return !lr.length; // têm ganhos e custos: só saem sem nenhum lançamento
+  if(['meta','plat'].includes(s.id))return !lr.some(r=>r[1]==='Corrida'||r[1]==='Viagens e caronas'); // só ganhos de corrida/carona
+  if(s.id==='carne')return !lr.some(r=>r[1]!=='Custo'); // só recebimentos
   if(s.id==='ifood')return !lr.some(r=>r[2]==='iFood');
   return !!s.cols&&!s.rows.length}
 const relSelCusto=(M,F)=>{F=F||UI.rel;return (F.sel!=null&&relSelIds(M,F).length<M.sec.length)||!!F.omit};
