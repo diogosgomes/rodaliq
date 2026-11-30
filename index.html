@@ -877,13 +877,14 @@ function pontosCnh(ign,extra,quem){const c=cfg().cnh||{},tit=(c.titular||cfg().c
   const pts=ms.reduce((a,r)=>a+(+r.pontos||0),0),grav=ms.filter(r=>+r.pontos===7).length;
   const earV=PERFIL_MOT&&PERFIL_MOT.cnh_ear?PERFIL_MOT.cnh_ear==='sim':!!c.ear; // V122: o EAR vem do perfil (pré-preenchido pelo convite) ou da CNH salva
   const lim=(earV&&!outro)?40:grav>=2?20:grav===1?30:40;return{pts,lim,grav,ear:earV&&!outro,outro,temCnh:outro||!!c.validade}}
-// V47: lembrete de backup — aparece se nunca exportou ou se o último backup tem mais de 30 dias; some ao exportar
+// V47: lembrete de backup — aparece 30 dias depois do último backup (ou, se nunca exportou, 30 dias depois do cadastro); some ao exportar e volta 30 dias depois
 const BK_DIAS=30;let CARGA_OK=false; // só avisa depois de ler os dados com sucesso (falha na leitura = sem alerta, para não avisar errado)
 function ultimoBackup(){let u=cfg().backupEm||'';
   Object.values(AUD.mes||{}).flat().forEach(e=>{if(e&&e.acao==='Exportação'&&e.area==='Backup'&&e.ts>u)u=e.ts}); // backups feitos antes da V47 (histórico de auditoria)
   return u}
 function backupAlerta(){if(!CARGA_OK||contaVazia())return null;const u=ultimoBackup(),bt={n:'a',tab:'bk',bk:1};
-  if(!u)return{...bt,t:'Você ainda não exportou um backup',nota:'Toque em Exportar backup e guarde o arquivo fora do aparelho. O alerta some ao exportar e volta depois de 30 dias.'};
+  if(!u){if(!CAD)return null;const dc=Math.floor((Date.now()-new Date(CAD).getTime())/864e5);if(!(dc>BK_DIAS))return null; // conta nova: o primeiro aviso vem 30 dias depois do cadastro
+    return{...bt,t:'Você ainda não exportou um backup',nota:'Toque em Exportar backup e guarde o arquivo fora do aparelho. O alerta some ao exportar e volta depois de 30 dias.'}}
   const d=Math.floor((Date.now()-new Date(u).getTime())/864e5);if(d<=BK_DIAS)return null;
   return{...bt,t:`Seu último backup foi há ${d} dias (${fmtBR(isoOf(new Date(u)))})`,nota:'Exporte um novo backup e guarde o arquivo fora do aparelho. O alerta some ao exportar e volta depois de 30 dias.'}}
 const mDesc=r=>r.motivo?' · '+r.motivo:'';
