@@ -2468,9 +2468,13 @@ function relGraficos(sec){
 
 // V136: O que incluir no relatório. Vale para PDF, Word e Excel; o CSV leva a primeira seção marcada que tenha tabela. Só aparecem as seções que o nível da pessoa vê
 const relSelIds=(M,F)=>{F=F||UI.rel;const ids=M.sec.map(s=>s.id);return F.sel==null?ids:ids.filter(i=>F.sel.includes(i))};
-const relSecVazia=s=>!!s.cols&&!s.rows.length&&!s.kpis&&!s.chart; // seção só de tabela e sem nenhuma linha
+// Seção "sem dados": resumo, mês a mês, meta, origem e Carnê-Leão dependem do movimento do período (os lançamentos filtrados); o iFood, de lançamentos do iFood; as demais, de ter linhas na tabela. Os indicadores zerados não contam como dado
+const relSecVazia=(s,M)=>{const lc=M.sec.find(x=>x.id==='lanc'),lr=lc&&lc.rows?lc.rows:[];
+  if(['resumo','mensal','meta','plat','carne'].includes(s.id))return !lr.length;
+  if(s.id==='ifood')return !lr.some(r=>r[2]==='iFood');
+  return !!s.cols&&!s.rows.length}
 const relSelCusto=(M,F)=>{F=F||UI.rel;return (F.sel!=null&&relSelIds(M,F).length<M.sec.length)||!!F.omit};
-function relSelAplica(M){const ids=relSelIds(M),om=!!UI.rel.omit;const sec=M.sec.map((s,i)=>Object.assign({},s,{n:i+1})).filter(s=>ids.includes(s.id)&&!(om&&relSecVazia(s)));return Object.assign({},M,{__sel:1,sec,filtroTxt:M.filtroTxt+' · Seções: '+sec.length+' de '+M.sec.length+(om?' (sem as vazias)':'')})}
+function relSelAplica(M){const ids=relSelIds(M),om=!!UI.rel.omit;const sec=M.sec.map((s,i)=>Object.assign({},s,{n:i+1})).filter(s=>ids.includes(s.id)&&!(om&&relSecVazia(s,M)));return Object.assign({},M,{__sel:1,sec,filtroTxt:M.filtroTxt+' · Seções: '+sec.length+' de '+M.sec.length+(om?' (sem as vazias)':'')})}
 function relSelHtml(M,F){const ids=relSelIds(M,F),n=ids.length;
   return `<div class="rvFil rvSel" role="group" aria-label="O que incluir no relatório"><div class="rvFilT">☑ O que incluir no relatório <span class="small muted" style="font-weight:400">(${n} de ${M.sec.length})</span></div>
   <div class="small muted rvFilO">Marque as seções que você quer levar. Vale para PDF, Word e Excel. Por padrão, tudo vem marcado.</div>
@@ -2837,7 +2841,7 @@ async function exportarRel(fmt,btn,M0,fn0){
   let M=M0||relModeloAtivo();
   if(!M0){const ids=relSelIds(M); // V136: só as seções marcadas (os relatórios do admin não passam por aqui)
     if(!ids.length){toast('Escolha pelo menos uma seção do relatório.');return}
-    if(fmt==='csv'){const sc=M.sec.find(x=>ids.includes(x.id)&&x.cols&&!(UI.rel.omit&&relSecVazia(x)));if(!sc){toast(UI.rel.omit?'Nenhuma seção marcada com tabela tem dados.':'O CSV precisa de uma seção com tabela. Marque uma delas.');return}M=Object.assign({},M,{sec:[sc]})}
+    if(fmt==='csv'){const sc=M.sec.find(x=>ids.includes(x.id)&&x.cols&&!(UI.rel.omit&&relSecVazia(x,M)));if(!sc){toast(UI.rel.omit?'Nenhuma seção marcada com tabela tem dados.':'O CSV precisa de uma seção com tabela. Marque uma delas.');return}M=Object.assign({},M,{sec:[sc]})}
     else if(relSelCusto(M)){M=relSelAplica(M);if(!M.sec.length){toast('Nenhuma seção marcada tem dados no período.');return}}}
   const fn=fn0||nomeRel(fmt),old=btn.textContent;btn.textContent='Gerando…';btn.disabled=true;
   const geradoEm='Gerado em '+dataHora(new Date().toISOString());
