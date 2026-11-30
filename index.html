@@ -668,7 +668,7 @@ body:has(#admPage) .fab,body:has(#ajuPage) .fab{z-index:61}body:has(#admPage) .f
 
 <script>
 "use strict";
-const VERSAO='V135';
+const VERSAO='V136';
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2379,9 +2379,9 @@ function simWire(){
   simular()}
 
 /* ---------- relatórios ---------- */
-const relPadrao=()=>({de:mesAtual()+'-01',ate:hoje(),vs:[],plat:'Todas'});
+const relPadrao=()=>({de:mesAtual()+'-01',ate:hoje(),vs:[],plat:'Todas',sel:null,omit:false}); // V136: sel = seções incluídas no relatório (null = todas)
 UI.rel=Object.assign(relPadrao(),{f1:true,aberto:'',ab:['resumo'],ver:false});
-const relAtivo=()=>{const p=relPadrao(),f=UI.rel;return f.de!==p.de||f.ate!==p.ate||relVsSel(f).length>0||f.plat!==p.plat};
+const relAtivo=()=>{const p=relPadrao(),f=UI.rel;return f.de!==p.de||f.ate!==p.ate||relVsSel(f).length>0||f.plat!==p.plat||f.sel!=null||!!f.omit};
 // V131: vários veículos (lista vazia = todos), atalhos de período, barra fixa e bloco de combustível
 const relVsSel=F=>(F.vs||[]).filter(v=>VEICS().includes(v));
 const relFv=F=>{const l=relVsSel(F);return r=>!l.length||l.includes(r.veiculo)};
@@ -2466,15 +2466,29 @@ function relGraficos(sec){
   })}
 
 
+// V136: O que incluir no relatório. Vale para PDF, Word e Excel; o CSV leva a primeira seção marcada que tenha tabela. Só aparecem as seções que o nível da pessoa vê
+const relSelIds=(M,F)=>{F=F||UI.rel;const ids=M.sec.map(s=>s.id);return F.sel==null?ids:ids.filter(i=>F.sel.includes(i))};
+const relSecVazia=s=>!!s.cols&&!s.rows.length&&!s.kpis&&!s.chart; // seção só de tabela e sem nenhuma linha
+const relSelCusto=(M,F)=>{F=F||UI.rel;return (F.sel!=null&&relSelIds(M,F).length<M.sec.length)||!!F.omit};
+function relSelAplica(M){const ids=relSelIds(M),om=!!UI.rel.omit;const sec=M.sec.map((s,i)=>Object.assign({},s,{n:i+1})).filter(s=>ids.includes(s.id)&&!(om&&relSecVazia(s)));return Object.assign({},M,{__sel:1,sec,filtroTxt:M.filtroTxt+' · Seções: '+sec.length+' de '+M.sec.length+(om?' (sem as vazias)':'')})}
+function relSelHtml(M,F){const ids=relSelIds(M,F),n=ids.length;
+  return `<div class="rvFil rvSel" role="group" aria-label="O que incluir no relatório"><div class="rvFilT">☑ O que incluir no relatório <span class="small muted" style="font-weight:400">(${n} de ${M.sec.length})</span></div>
+  <div class="small muted rvFilO">Marque as seções que você quer levar. Vale para PDF, Word e Excel. Por padrão, tudo vem marcado.</div>
+  <div class="rvChips">${M.sec.map((s,i)=>{const on=ids.includes(s.id);return `<button type="button" class="chip${on?' on':''}" data-rel="sel:${s.id}" aria-pressed="${on}">${on?'✓ ':''}${i+1}. ${esc(s.t)}</button>`}).join('')}</div>
+  <div class="rvChips" style="margin-top:8px"><button type="button" class="chip${F.omit?' on':''}" data-rel="omit" aria-pressed="${!!F.omit}">${F.omit?'✓ ':''}Omitir seções sem dados</button></div>
+  <div class="rvFilA"><button type="button" class="lnk" data-rel="selall">Marcar todas</button><button type="button" class="lnk" data-rel="selnone">Desmarcar todas</button></div>
+  ${n?'':'<div class="err" role="alert" style="min-height:0;margin-top:6px"><b>Escolha pelo menos uma seção.</b></div>'}
+  <div class="small muted" style="margin-top:6px">O CSV leva uma seção só: a primeira marcada.</div></div>`}
+
 // V132: filtros salvos dos Relatórios (ficam na configuração da própria conta; período como atalho quando for atalho)
 const REL_FIL_MAX=8,relFilList=()=>{const c=cfg();return Array.isArray(c.relFiltros)?c.relFiltros:[]};
 const relPerNome=k=>(REL_PERS.find(x=>x[0]===k)||[,'Personalizado'])[1];
-function relFilAtual(F){const k=relPerAtual(F);return{per:k,de:k==='pers'?F.de:'',ate:k==='pers'?F.ate:'',vs:relVsSel(F).slice().sort(),plat:usoTrab()?F.plat:'Todas'}}
-function relFilIgual(f,F){const a=relFilAtual(F);return f.per===a.per&&(f.per!=='pers'||(f.de===a.de&&f.ate===a.ate))&&[...(f.vs||[])].sort().join('|')===a.vs.join('|')&&(f.plat||'Todas')===a.plat}
-function relFilDesc(f){return (f.per==='pers'?fmtBR(f.de)+' a '+fmtBR(f.ate):relPerNome(f.per))+' · '+((f.vs||[]).length?f.vs.join(', '):'todos os veículos')+(usoTrab()&&f.plat&&f.plat!=='Todas'?' · '+f.plat:'')}
-function relFilAplica(f){const F=UI.rel;if(f.per!=='pers')[F.de,F.ate]=relPer(f.per);else{F.de=f.de;F.ate=f.ate}F.vs=(f.vs||[]).filter(v=>VEICS().includes(v));if(F.vs.length>=VEICS().length)F.vs=[];F.plat=usoTrab()&&f.plat?f.plat:'Todas'}
+function relFilAtual(F){const k=relPerAtual(F);return{per:k,de:k==='pers'?F.de:'',ate:k==='pers'?F.ate:'',vs:relVsSel(F).slice().sort(),plat:usoTrab()?F.plat:'Todas',sel:Array.isArray(F.sel)?F.sel.slice().sort():null,omit:!!F.omit}}
+function relFilIgual(f,F){const a=relFilAtual(F);return f.per===a.per&&(f.per!=='pers'||(f.de===a.de&&f.ate===a.ate))&&[...(f.vs||[])].sort().join('|')===a.vs.join('|')&&(f.plat||'Todas')===a.plat&&(Array.isArray(f.sel)?[...f.sel].sort().join('|'):'*')===(a.sel?a.sel.join('|'):'*')&&!!f.omit===!!a.omit}
+function relFilDesc(f){return (f.per==='pers'?fmtBR(f.de)+' a '+fmtBR(f.ate):relPerNome(f.per))+' · '+((f.vs||[]).length?f.vs.join(', '):'todos os veículos')+(usoTrab()&&f.plat&&f.plat!=='Todas'?' · '+f.plat:'')+(Array.isArray(f.sel)?(()=>{const vis=relModeloAtivo().sec.map(x=>x.id),n=f.sel.filter(i=>vis.includes(i)).length;return ' · '+n+(n===1?' seção':' seções')})():'')+(f.omit?' · sem vazias':'')}
+function relFilAplica(f){const F=UI.rel;if(f.per!=='pers')[F.de,F.ate]=relPer(f.per);else{F.de=f.de;F.ate=f.ate}F.vs=(f.vs||[]).filter(v=>VEICS().includes(v));if(F.vs.length>=VEICS().length)F.vs=[];F.plat=usoTrab()&&f.plat?f.plat:'Todas';F.sel=Array.isArray(f.sel)?f.sel.slice():null;F.omit=!!f.omit}
 function relFilForm(f){const nova=!f;
-  openForm({titulo:nova?'Salvar este filtro':'Renomear filtro',sub:nova?'Guarda o período, os veículos e a plataforma que estão na tela. “Este mês” e os outros atalhos valem como atalho: no mês seguinte já mostram o período novo.':'',
+  openForm({titulo:nova?'Salvar este filtro':'Renomear filtro',sub:nova?'Guarda o período, os veículos, a plataforma e as seções marcadas que estão na tela. “Este mês” e os outros atalhos valem como atalho: no mês seguinte já mostram o período novo.':'',
     campos:[{k:'nome',l:'Nome do filtro',t:'text',req:1,full:1,ph:'Ex.: Meu mês'}],val:{nome:f?f.nome:''},
     onSave:o=>{const nome=String(o.nome||'').trim().slice(0,30);if(!nome)return 'Dê um nome ao filtro.';const L=relFilList();
       if(L.some(x=>x.nome.toLowerCase()===nome.toLowerCase()&&(!f||x.id!==f.id)))return 'Já existe um filtro com este nome.';
@@ -2485,7 +2499,7 @@ function relFilForm(f){const nova=!f;
 async function relFilExcluir(f){if(!(await confirma('Excluir o filtro “'+esc(f.nome)+'”? Os lançamentos e relatórios não mudam.','Excluir')))return;const c=cfg();c.relFiltros=relFilList().filter(x=>x.id!==f.id);salvar('tb_config');render()}
 function relFilHtml(F){const L=relFilList();
   return `<div class="rvFil" role="group" aria-label="Meus filtros salvos"><div class="rvFilT">★ Meus filtros salvos</div>
-  <div class="small muted rvFilO">Guarde o filtro que você usa sempre e volte a ele com um toque.<br>1. Ajuste o período, a plataforma e os veículos acima.<br>2. Toque em <b>＋ Salvar este filtro</b> e dê um nome.<br>3. Depois, é só tocar no nome para aplicar.</div>
+  <div class="small muted rvFilO">Guarde o filtro que você usa sempre e volte a ele com um toque.<br>1. Ajuste o período, a plataforma, os veículos e as seções acima.<br>2. Toque em <b>＋ Salvar este filtro</b> e dê um nome.<br>3. Depois, é só tocar no nome para aplicar.</div>
   <div class="rvFilB">${L.map(f=>{const on=relFilIgual(f,F);return `<button type="button" class="fsv${on?' on':''}" data-rel="fil:${f.id}" aria-pressed="${on}" title="${esc(relFilDesc(f))}">${on?'✓ ':''}★ ${esc(f.nome)}</button>`}).join('')}</div>
   ${!L.length?'<div class="small" style="margin-top:6px"><b>Nenhum filtro salvo ainda.</b></div>':''}
   <div class="rvFilA"><button type="button" class="lnk" data-rel="fsalvar">＋ Salvar este filtro</button>${L.length?`<button type="button" class="lnk" data-rel="fger" aria-expanded="${!!F.gerFil}">${F.gerFil?'Fechar gerenciar':'Gerenciar filtros salvos'}</button>`:''}</div>
@@ -2753,6 +2767,7 @@ function vRelatorios(){
     </div>
     ${VEICS().length>1?`<div class="rvVe"><div class="small muted" style="margin:10px 0 4px">Veículos (${relVsSel(F).length?relVsSel(F).length+' de '+VEICS().length:'todos'})</div><div class="rvChips"><button type="button" class="chip${relVsSel(F).length?'':' on'}" data-rel="ve:all" aria-pressed="${!relVsSel(F).length}">${relVsSel(F).length?'':'✓ '}Todos</button>${VEICS().map((v,i)=>{const on=relVsSel(F).includes(v);return `<button type="button" class="chip${on?' on':''}" data-rel="ve:${i}" aria-pressed="${on}">${on?'✓ ':''}${esc(v)}</button>`}).join('')}</div></div>`:''}
     <div class="small muted" style="margin-top:8px">${esc(M.filtroTxt)}${F.plat!=='Todas'?' · custos só entram com “Todas” as plataformas':''}</div>
+    ${relSelHtml(M,F)}
     ${relFilHtml(F)}
     <div class="toolbar" style="margin:12px 0 0">
       <button class="btn sec sm" data-rel="ver">${F.ver?'Ocultar dados filtrados':'Ver dados filtrados'}</button>
@@ -2780,6 +2795,10 @@ function relAcao(t){
   if(a==='f1')F.f1=!F.f1;
   else if(a.startsWith('sec:')){const id=a.slice(4);F.ab=(F.ab||[]).includes(id)?[]:[id]}
   else if(a.startsWith('per:')){const k=a.slice(4);if(k!=='pers'){[F.de,F.ate]=relPer(k)}else{F.f1=true;setTimeout(()=>{const e=$('#rDe');if(e)e.focus()},50)}}
+  else if(a==='omit')F.omit=!F.omit;
+  else if(a==='selall')F.sel=null;
+  else if(a==='selnone')F.sel=[];
+  else if(a.startsWith('sel:')){const M=relModeloAtivo(),id=a.slice(4),cur=relSelIds(M,F),i=cur.indexOf(id);if(i>=0)cur.splice(i,1);else cur.push(id);F.sel=cur.length>=M.sec.length?null:cur}
   else if(a==='ve:all')F.vs=[];
   else if(a.startsWith('ve:')){const v=VEICS()[+a.slice(3)],l=relVsSel(F),i=l.indexOf(v);if(v){if(i>=0)l.splice(i,1);else l.push(v);F.vs=l.length>=VEICS().length?[]:l}}
   else if(a==='topo'){F.f1=true;render();window.scrollTo({top:0,behavior:'smooth'});return}
@@ -2815,7 +2834,12 @@ function carregaLib(n){if(libOk[n])return libOk[n];libOk[n]=(async()=>{for(const
 const nomeRel=ext=>{const d=new Date();return pad(d.getDate())+pad(d.getMonth()+1)+String(d.getFullYear()).slice(2)+'_'+pad(d.getHours())+pad(d.getMinutes())+'_Relatório_Rodaliq.'+ext};
 const pdfTxt=v=>String(v).replace(/→/g,'->').replace(/✓/g,'ok').replace(/−/g,'-').replace(/[^\x00-\xFF–—•‘’“”…]/g,'');
 async function exportarRel(fmt,btn,M0,fn0){
-  const M=M0||relModeloAtivo(),fn=fn0||nomeRel(fmt),old=btn.textContent;btn.textContent='Gerando…';btn.disabled=true;
+  let M=M0||relModeloAtivo();
+  if(!M0){const ids=relSelIds(M); // V136: só as seções marcadas (os relatórios do admin não passam por aqui)
+    if(!ids.length){toast('Escolha pelo menos uma seção do relatório.');return}
+    if(fmt==='csv'){const sc=M.sec.find(x=>ids.includes(x.id)&&x.cols&&!(UI.rel.omit&&relSecVazia(x)));if(!sc){toast(UI.rel.omit?'Nenhuma seção marcada com tabela tem dados.':'O CSV precisa de uma seção com tabela. Marque uma delas.');return}M=Object.assign({},M,{sec:[sc]})}
+    else if(relSelCusto(M)){M=relSelAplica(M);if(!M.sec.length){toast('Nenhuma seção marcada tem dados no período.');return}}}
+  const fn=fn0||nomeRel(fmt),old=btn.textContent;btn.textContent='Gerando…';btn.disabled=true;
   const geradoEm='Gerado em '+dataHora(new Date().toISOString());
   try{
     let data;
@@ -2823,7 +2847,7 @@ async function exportarRel(fmt,btn,M0,fn0){
       data='﻿'+[s.cols.map(c=>q(c[0])).join(';'),...s.rows.map(r=>r.map((v,i)=>{const t=s.cols[i][1];return q(typeof v==='string'?v:t==='money'?brl(v,1):t==='date'?fmtBR(v):v)}).join(';'))].join('\r\n')}
     else if(fmt==='xlsx'){await carregaLib('xlsx');const wb=XLSX.utils.book_new();const usados=new Set();
       const resumo=[[M.titulo||'Relatório – Rodaliq'],[M.filtroTxt],[geradoEm],[]];M.sec.filter(s=>s.kpis).forEach(s=>{resumo.push([s.t]);s.kpis.forEach(k=>resumo.push([k[0],String(k[1]).replace(/<[^>]+>/g,'')]));resumo.push([])});
-      const ws0=XLSX.utils.aoa_to_sheet(resumo);ws0['!cols']=[{wch:32},{wch:24}];XLSX.utils.book_append_sheet(wb,ws0,'Resumo');
+      if(!M.__sel||M.sec.some(s=>s.kpis)){const ws0=XLSX.utils.aoa_to_sheet(resumo);ws0['!cols']=[{wch:32},{wch:24}];XLSX.utils.book_append_sheet(wb,ws0,'Resumo')} // V136: com seleção, o Resumo só existe se alguma seção marcada tem indicadores
       M.sec.filter(s=>s.cols).forEach(s=>{let nm=s.t.replace(/[\\/?*\[\]:]/g,' ').slice(0,31);while(usados.has(nm))nm=nm.slice(0,29)+'_2';usados.add(nm);
         const aoa=[s.cols.map(c=>c[0]),...(!s.rows.length&&M.area!=='Admin'?[[REL_VAZIO]]:[]),...s.rows.map(r=>r.map((v,i)=>{const t=s.cols[i][1];return v==null?'':typeof v==='string'?v:t==='date'?fmtBR(v):t==='hm'?minToHM(v):t==='money'?r2(v):t==='pct'?Math.round(v*1000)/1000:v}))];
         const ws=XLSX.utils.aoa_to_sheet(aoa);s.cols.forEach((c,ci)=>{for(let ri=1;ri<aoa.length;ri++){const cell=ws[XLSX.utils.encode_cell({r:ri,c:ci})];if(cell&&typeof cell.v==='number')cell.z=c[1]==='money'?'#,##0.00':c[1]==='pct'?'0.0%':'0'}});
@@ -2833,7 +2857,7 @@ async function exportarRel(fmt,btn,M0,fn0){
       const lg=await logoRelPng(),dy=lg?44:0;if(lg)doc.addImage(lg.url,'PNG',40,22,150,Math.round(150*lg.h/lg.w));
       doc.setFontSize(16);doc.setTextColor(20,33,61);doc.text(pdfTxt(relTitulo(M,lg)),40,44+dy);doc.setFontSize(9);doc.setTextColor(91,100,120);doc.text(pdfTxt(M.filtroTxt),40,60+dy);doc.text(geradoEm+' · rodaliq.com.br · '+VERSAO,40,72+dy);
       let y=90+dy;const blue=[31,111,235];
-      M.sec.forEach((s,i)=>{if(y>500){doc.addPage();y=44}doc.setFontSize(12);doc.setTextColor(20,33,61);doc.text(pdfTxt((i+1)+'. '+s.t),40,y);y+=8;
+      M.sec.forEach((s,i)=>{if(y>500){doc.addPage();y=44}doc.setFontSize(12);doc.setTextColor(20,33,61);doc.text(pdfTxt((s.n||i+1)+'. '+s.t),40,y);y+=8;
         if(s.kpis){doc.autoTable({startY:y,body:s.kpis.map(k=>[pdfTxt(k[0]),pdfTxt(String(k[1]).replace(/<[^>]+>/g,''))]),theme:'grid',styles:{fontSize:8},columnStyles:{0:{fontStyle:'bold',cellWidth:200}},margin:{left:40,right:40},tableWidth:420});y=doc.lastAutoTable.finalY+8}
         if(s.chart){y=relChartPdf(doc,s.chart,y)+6}
         if(s.cols){doc.autoTable({startY:y,head:[s.cols.map(c=>pdfTxt(c[0]))],body:s.rows.length?s.rows.map(r=>r.map((v,ci)=>pdfTxt(fmtCell(v,s.cols[ci][1])))):[[{content:M.area==='Admin'?'Sem dados para o filtro.':REL_VAZIO,colSpan:s.cols.length}]],theme:'striped',headStyles:{fillColor:blue},styles:{fontSize:8,cellPadding:3},
@@ -2856,7 +2880,7 @@ async function gerarDocx(M,geradoEm){
   let imgN=0;const imgs=[];
   const lg=M.__logo;let logoX='';if(lg){const cx=Math.round(150*9525),cy=Math.round(cx*lg.h/lg.w);imgs.push({n:900,png:lg.png});logoX=`<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="900" name="Logo Rodaliq" descr="Rodaliq"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="900" name="g900.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdG900"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`}
   let b=logoX+par(relTitulo(M,lg),{b:1,sz:36,cor:'14213D'})+par(M.filtroTxt,{sz:18,cor:'5B6478'})+par(geradoEm,{sz:18,cor:'5B6478'});
-  M.sec.forEach((s,i)=>{b+=par('')+par((i+1)+'. '+s.t,{b:1,sz:26,cor:'1F6FEB'});
+  M.sec.forEach((s,i)=>{b+=par('')+par((s.n||i+1)+'. '+s.t,{b:1,sz:26,cor:'1F6FEB'});
     if(s.kpis)b+=tbl(null,s.kpis.map(k=>[k[0],String(k[1]).replace(/<[^>]+>/g,'')]),[0,1]);
     if(s.__png){const n=++imgN,cx=Math.round(Math.min(s.__png.w,640)*9525),cy=Math.round(cx*s.__png.h/s.__png.w);imgs.push({n,png:s.__png.png});
       b+=par('')+`<w:p><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="Grafico ${n}" descr="${x(s.chart.titulo||'Gráfico')}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${n}" name="g${n}.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdG${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`}
@@ -6398,7 +6422,7 @@ const GUIA=[
    m:'Avisos no sino, 1 dia antes de cada evento.',acts:[['＋ Novo evento',()=>formEvento()]]},
  {t:'🤝 Parceiros do Rodaliq',rec:'parceiros',x:`Em <b>⚙ Opções › Parceiros do Rodaliq</b> ficam empresas e profissionais que oferecem condições para motoristas. São <b>parcerias</b>: o Rodaliq pode receber pela divulgação. A lista segue a <b>ordem alfabética, sem destaque pago</b>, e você filtra por categoria. Cada cartão mostra a oferta, a cidade e os botões de contato (WhatsApp, e-mail, site e redes) e <b>Como chegar</b>, quando há endereço. Alguns têm <b>oferta exclusiva para apoiadores</b>.<br><br>🔒 Seus dados não são enviados aos parceiros; o Rodaliq só conta quantos toques cada parceiro recebe, sem saber quem tocou. O Rodaliq não se responsabiliza pelos serviços dos parceiros: combine tudo direto com eles.`,
    m:'Nada: é uma lista de consulta.',acts:[['🤝 Ver parceiros',()=>formParceiros()]]},
- {t:'📑 Relatórios',rec:'relatorios',x:()=>!recVe('corridas')?`Na aba <b>Relatórios</b>, escolha o período (um atalho como <b>Este mês</b> ou <b>Mês passado</b>, ou <b>De</b> e <b>Até</b>) e os <b>veículos</b> (um, vários ou todos) para ver o <b>Custo do meu veículo${mvAmplo()?' · uso pessoal':''}</b>: lançamentos, resumo, mês a mês, custos por categoria, consumo e km rodados, uso (pessoal e família), custo por veículo, trajetos da rotina, viagens pessoais e multas.<br><br>O <b>Resumo</b> compara cada número com o período anterior de mesma duração (▲ maior, ▼ menor). Os <b>Mês a mês</b> e <b>Custos por categoria</b> ganham gráficos, também no PDF e no Word, e em <b>Meus filtros</b> você salva a combinação de período e veículos para voltar a ela com um toque. Para levar os dados, baixe em <b>PDF, Word, Excel ou CSV</b>.`:`Na aba <b>Relatórios</b>, escolha o período (um atalho como <b>Este mês</b> ou <b>Mês passado</b>, ou <b>De</b> e <b>Até</b>), os <b>veículos</b> (um, vários ou todos) e a <b>plataforma</b> (Uber, 99${ifoodOn()?', iFood':''}${caronaOn()?', Viagens e caronas':''}) e veja as seções: 1. lançamentos, 2. resumo, <b>3. Alimentação (fora do custo do veículo)</b>, depois mensal, meta, por plataforma, custos, consumo e km rodados, veículos, conciliação, multas${recVe('impostos')&&!foraBR()?' e Carnê-Leão':''}${ifoodOn()?', além da seção do iFood':''}.<br><br>O <b>Resumo</b> compara cada número com o período anterior de mesma duração (▲ maior, ▼ menor) e mostra o <b>ganho por km</b> e o <b>resultado líquido por km</b> (km pelo odômetro dos Custos). Os <b>Mês a mês</b>, <b>Custos por categoria</b> e <b>Alimentação</b> ganham gráficos, também no PDF e no Word. Salve a combinação de período, veículos e plataforma em <b>Meus filtros</b> e volte a ela com um toque. A seção de consumo avisa quando há abastecimentos sem litros ou sem km. Para levar os dados, baixe em <b>PDF, Word, Excel ou CSV</b>. O cabeçalho do arquivo informa o período e os filtros usados. Ao rolar a página, uma barra no topo lembra o período e os veículos do filtro.`,
+ {t:'📑 Relatórios',rec:'relatorios',x:()=>!recVe('corridas')?`Na aba <b>Relatórios</b>, escolha o período (um atalho como <b>Este mês</b> ou <b>Mês passado</b>, ou <b>De</b> e <b>Até</b>) e os <b>veículos</b> (um, vários ou todos) para ver o <b>Custo do meu veículo${mvAmplo()?' · uso pessoal':''}</b>: lançamentos, resumo, mês a mês, custos por categoria, consumo e km rodados, uso (pessoal e família), custo por veículo, trajetos da rotina, viagens pessoais e multas.<br><br>O <b>Resumo</b> compara cada número com o período anterior de mesma duração (▲ maior, ▼ menor). Os <b>Mês a mês</b> e <b>Custos por categoria</b> ganham gráficos, também no PDF e no Word, e em <b>Meus filtros</b> você salva a combinação de período e veículos para voltar a ela com um toque. Em <b>O que incluir no relatório</b>, marque só as seções que você quer levar (por padrão, tudo vem marcado): vale para PDF, Word e Excel, e o CSV leva só a primeira seção marcada. A escolha também fica salva em <b>Meus filtros salvos</b>. Com <b>Omitir seções sem dados</b>, as seções que ficariam vazias não vão para o arquivo. Para levar os dados, baixe em <b>PDF, Word, Excel ou CSV</b>.`:`Na aba <b>Relatórios</b>, escolha o período (um atalho como <b>Este mês</b> ou <b>Mês passado</b>, ou <b>De</b> e <b>Até</b>), os <b>veículos</b> (um, vários ou todos) e a <b>plataforma</b> (Uber, 99${ifoodOn()?', iFood':''}${caronaOn()?', Viagens e caronas':''}) e veja as seções: 1. lançamentos, 2. resumo, <b>3. Alimentação (fora do custo do veículo)</b>, depois mensal, meta, por plataforma, custos, consumo e km rodados, veículos, conciliação, multas${recVe('impostos')&&!foraBR()?' e Carnê-Leão':''}${ifoodOn()?', além da seção do iFood':''}.<br><br>O <b>Resumo</b> compara cada número com o período anterior de mesma duração (▲ maior, ▼ menor) e mostra o <b>ganho por km</b> e o <b>resultado líquido por km</b> (km pelo odômetro dos Custos). Os <b>Mês a mês</b>, <b>Custos por categoria</b> e <b>Alimentação</b> ganham gráficos, também no PDF e no Word. Salve a combinação de período, veículos e plataforma em <b>Meus filtros</b> e volte a ela com um toque. A seção de consumo avisa quando há abastecimentos sem litros ou sem km. Em <b>O que incluir no relatório</b>, marque só as seções que você quer levar (por padrão, tudo vem marcado): vale para PDF, Word e Excel, e o CSV leva só a primeira seção marcada. A escolha também fica salva em <b>Meus filtros salvos</b>. Com <b>Omitir seções sem dados</b>, as seções que ficariam vazias não vão para o arquivo. Para levar os dados, baixe em <b>PDF, Word, Excel ou CSV</b>. O cabeçalho do arquivo informa o período e os filtros usados. Ao rolar a página, uma barra no topo lembra o período e os veículos do filtro.`,
    m:'Nada: só lê o que você já lançou.'},
  {t:'🚗 Meu perfil (opcional)',x:`Conte <b>como você usa o seu veículo</b> (${nivelVe('pessoal')?'uso pessoal e família, ':''}corridas, entregas) e, se quiser, se a sua CNH tem <b>EAR</b>, qual veículo você usa e, se quiser, a <b>validade</b> e a categoria da CNH: o app avisa quando a renovação se aproximar e quando os pontos chegarem perto do limite. Você muda tudo quando quiser, em <b>⚙ Opções › Meu perfil</b>.<br><br>⚠ ${TXT_SEM_ORGAO}`,acts:[['🚗 Abrir Meu perfil de motorista',()=>formCnh()]]},
  {t:'📊 Para acompanhar',x:()=>`${recVe('corridas')?`<b>Painel:</b> meta, ganhos, custos, resultado, previsão${rv('reservas',' e despesas programadas',' do mês')}. Troque o mês e o veículo no topo.<br><br><b>Abas:</b> o Painel, as Corridas${rv('ifood',', o iFood')}${rv('carona',' e as Viagens e caronas')} vêm primeiro, nessa ordem`:`<b>Painel:</b> o custo do veículo no mês, por dia e por km, a divisão entre custos fixos e variáveis, o uso (pessoal e família) e os lembretes. Troque o mês e o veículo no topo.<br><br><b>Abas:</b> o Painel e o ${mvNome()} vêm primeiro`}; as demais seguem em ordem alfabética${rv('relatorios',' e Relatórios fica por último')}. O campo <b>🔎 Buscar aba</b> filtra pelo nome: digite e toque Enter para abrir a primeira.<br><br><b>🔔 Sino:</b> alertas (${rv('impostos','DARF, ')}multas, CNH, manutenção e lembrete de backup), os mais urgentes primeiro, e as novidades. Toque num cartão para abrir; ele vira lido. Roda cheia = não lida, vazada = lida, vermelha com “!” = importante.<br><br><b>⚡ Atalhos:</b> todos os lançamentos num toque. Arraste o botão para onde preferir.`,m:'Tudo o que você lança aparece no Painel.'},
