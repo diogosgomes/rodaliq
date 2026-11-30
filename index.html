@@ -680,6 +680,7 @@ const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agos
 const MES3=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
 const WD=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const fmtBR=iso=>iso?iso.slice(8,10)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4):'';
+const dataIso=x=>typeof x==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(x); // data válida em AAAA-MM-DD (o campo nativo do celular aceita anos de 6 dígitos)
 const fmtD=iso=>iso?iso.slice(8,10)+'/'+iso.slice(5,7):'';
 const wdOf=iso=>WD[new Date(iso+'T12:00:00').getDay()];
 const mesNome=ym=>MESES[+ym.slice(5,7)-1]+'/'+ym.slice(0,4);
@@ -897,7 +898,7 @@ function alertas(){
     ||Object.values(S.tb_carne).some(r=>r&&r.bruto!=null&&r.bruto!=='');
   if(!(cm&&ant<cm)&&!(reg&&reg.bruto!=null&&reg.bruto!=='')&&jaRodou()&&!recOff('impostos'))out.push({n:'a',t:`Atualize o Carnê-Leão de ${mesNome(ant)} com o extrato da Uber.`,tab:'impostos',carne:ant});
   const ano=+mesAtual().slice(0,4);if(!recOff('impostos'))[ano-1,ano].forEach(a=>linhasAno(a).forEach(l=>{if(l.darf>0&&!l.reg.pago)out.push({n:l.venc<hj?'r':'a',t:`DARF de ${mesNome(l.ym)}: ${brl(l.darf)} · vence ${fmtBR(l.venc)}${l.venc<hj?' (vencido)':''}.`,nota:l.venc<hj?'Valor estimado, sem multa e juros por atraso: gere a guia oficial atualizada no Sicalc da Receita.':'Valor estimado: gere a guia oficial no Carnê-Leão Web.',tab:'impostos',carne:l.ym})}));
-  S.tb_multas.filter(r=>!r.pagto).forEach(r=>{const v=r.venc;const lim=isoOf(new Date(Date.now()+10*864e5));const val=brl(r.vDesc??r.vOrig);
+  S.tb_multas.filter(r=>!r.pagto).forEach(r=>{const v=dataIso(r.venc)?r.venc:'';const lim=isoOf(new Date(Date.now()+10*864e5));const val=brl(r.vDesc??r.vOrig);
     if(v&&v<hj)out.push({n:'r',t:`Multa atrasada (venceu em ${fmtBR(v)}): ${val} ${mDesc(r)} (${r.veiculo}).`,tab:'multas',multa:r.id});
     else if(v===hj)out.push({n:'r',t:`Multa vence hoje: ${val}${mDesc(r)} (${r.veiculo}).`,tab:'multas',multa:r.id});
     else if(v&&v<=lim){const du=diasUteis(hj,v);out.push({n:'a',t:`Multa vence em ${du} ${du===1?'dia útil':'dias úteis'} (${fmtBR(v)}): ${val}${mDesc(r)} (${r.veiculo}).`,tab:'multas',multa:r.id})}
@@ -1436,6 +1437,7 @@ function openForm({titulo,sub,subNota,campos,val={},onSave,onDel}){
     e.preventDefault();const els=[...ov.querySelectorAll('input:not([type=hidden]):not([disabled]):not([readonly]),select:not([disabled]),textarea')].filter(x=>x.offsetParent!==null),i=els.indexOf(t);if(i>=0&&i<els.length-1)els[i+1].focus()});
   ov.querySelector('form').onsubmit=e=>{e.preventDefault();const o=ler();
     for(const c of campos){if(c.req&&(o[c.k]===''||o[c.k]==null)){ov.querySelector('#fErr').textContent='Preencha: '+c.l;return}
+      if(c.t==='date'&&o[c.k]&&(!dataIso(o[c.k])||+o[c.k].slice(0,4)<1900||+o[c.k].slice(0,4)>2100)){ov.querySelector('#fErr').textContent=`${c.l}: data inválida. Confira o ano.`;return}
       if(c.t==='date'&&!c.allowFuture&&o[c.k]&&o[c.k]>hoje()){ov.querySelector('#fErr').textContent='Data futura não é permitida.';return}}
     const msg=onSave(o,ov);if(typeof msg==='string'){ov.querySelector('#fErr').textContent=msg;return}fechar()};
   const first=ov.querySelector('input:not([type=checkbox]),select');if(first&&window.innerWidth>700)first.focus();
@@ -2214,7 +2216,7 @@ function cardPontos(c,o,dias){
   return kpi(ico+'Pontos ativos na CNH · '+esc(c)+(ehTit&&c!=='—'&&cfg().condutores.length>1?' (você)':''),lim?`${o.p} / ${lim} pts`:o.p+' pts',`${esc(why)}<br>${exp}`,cls)
 }
 function vMultas(){
-  const L=S.tb_multas.filter(fVeic).slice().sort((a,b)=>(b.ocorr||'').localeCompare(a.ocorr||''));
+  const L=S.tb_multas.filter(fVeic).map(r=>!r.venc||dataIso(r.venc)?r:Object.assign({},r,{venc:'',vencRuim:r.venc})).sort((a,b)=>(b.ocorr||'').localeCompare(a.ocorr||''));
   const hj=hoje();const cond={};
   S.tb_multas.forEach(r=>{const s=statusMulta(r);if(s.ativa&&r.pontos){const c=r.infrator||'—';cond[c]=cond[c]||{p:0,g:0,prox:null};cond[c].p+=(+r.pontos||0);if(+r.pontos===7)cond[c].g++;if(!cond[c].prox||s.exp<cond[c].prox.exp)cond[c].prox={exp:s.exp,p:+r.pontos||0}}});
   const pagas=L.filter(r=>r.pagto),abertas=L.filter(r=>!r.pagto);
@@ -2246,7 +2248,7 @@ function vMultas(){
   h+=`${selo}<div class="card"><div class="tblwrap"><table class="tbl"><tr><th>Data da infração</th><th>Descrição da Infração</th><th>Veículo / Responsável</th><th class="r">Pontos</th><th>Pontos expiram em</th><th class="r">Valor</th><th>Vencimento</th><th>Pagamento</th><th></th></tr>
   ${LT.map(r=>{const s=statusMulta(r);const d=s.exp?dias(s.exp):0;
     const val=!r.pontos?'<span class="tag g">sem pontos</span>':!s.exp?'—':s.ativa?`<b class="num">${fmtBR(s.exp)}</b><div><span class="tag a">⚠ ativos · faltam ${d} dias</span></div>`:`<span class="num">${fmtBR(s.exp)}</span><div><span class="tag b">✓ expirados</span></div>`;
-    return `<tr${s.paga?'':` class="mAb" data-ed="tb_multas:${r.id}"`}><td class="num">${fmtBR(r.ocorr)}${r.hora?' às '+esc(r.hora):''}<div class="small muted">${esc(r.orgao||'')}${r.auto?' · '+esc(r.auto):''}</div>${r.notif?`<div class="small muted">notificação ${fmtBR(r.notif)}</div>`:''}</td><td>${esc(r.motivo||'')}${r.local?`<div class="small muted">${esc(r.local)}</div>`:''}${r.vaf?`<div class="small muted">${fmtNum(r.vaf)} km/h${r.vperm?' (permitida '+fmtNum(r.vperm)+')':''}</div>`:''}</td><td>${esc(r.veiculo)}${r.infrator?`<div class="small muted">${esc(r.infrator)}</div>`:''}</td><td class="r num">${r.pontos||'—'}</td><td>${val}</td><td class="r num" style="white-space:nowrap">${brl(r.vPago??r.vDesc??r.vOrig)}${r.vOrig&&r.vDesc?`<div class="small muted">multa ${brl(r.vOrig)}</div>`:''}</td><td class="num" style="white-space:nowrap">${r.venc?fmtBR(r.venc):s.paga?'—':'<span class="tag g">sem vencimento</span>'}</td><td>${s.paga?`<span class="tag b">✓ paga ${fmtD(r.pagto)}</span>`:`<span class="tag ${r.venc&&r.venc<hj?'r':'a'}">${r.venc&&r.venc<hj?'🚨 vencida há '+(-dias(r.venc))+(dias(r.venc)===-1?' dia':' dias'):'⚠ a pagar'}</span><div><button type="button" class="btn sm sec" style="margin-top:6px" data-multapaga="${r.id}" title="Marcar como paga">✓ Paguei</button></div>`}</td><td style="white-space:nowrap"><button class="ib" data-ed="tb_multas:${r.id}" aria-label="Editar">✎</button> <button class="ib" data-del="tb_multas:${r.id}" aria-label="Excluir">🗑</button></td></tr>`}).join('')}</table></div></div>`;
+    return `<tr${s.paga?'':` class="mAb" data-ed="tb_multas:${r.id}"`}><td class="num">${fmtBR(r.ocorr)}${r.hora?' às '+esc(r.hora):''}<div class="small muted">${esc(r.orgao||'')}${r.auto?' · '+esc(r.auto):''}</div>${r.notif?`<div class="small muted">notificação ${fmtBR(r.notif)}</div>`:''}</td><td>${esc(r.motivo||'')}${r.local?`<div class="small muted">${esc(r.local)}</div>`:''}${r.vaf?`<div class="small muted">${fmtNum(r.vaf)} km/h${r.vperm?' (permitida '+fmtNum(r.vperm)+')':''}</div>`:''}</td><td>${esc(r.veiculo)}${r.infrator?`<div class="small muted">${esc(r.infrator)}</div>`:''}</td><td class="r num">${r.pontos||'—'}</td><td>${val}</td><td class="r num" style="white-space:nowrap">${brl(r.vPago??r.vDesc??r.vOrig)}${r.vOrig&&r.vDesc?`<div class="small muted">multa ${brl(r.vOrig)}</div>`:''}</td><td class="num" style="white-space:nowrap">${r.venc?fmtBR(r.venc):r.vencRuim?'<span class="tag r">⚠ data inválida</span>':s.paga?'—':'<span class="tag g">sem vencimento</span>'}</td><td>${s.paga?`<span class="tag b">✓ paga ${fmtD(r.pagto)}</span>`:`<span class="tag ${r.venc&&r.venc<hj?'r':'a'}">${r.venc&&r.venc<hj?'🚨 vencida há '+(-dias(r.venc))+(dias(r.venc)===-1?' dia':' dias'):'⚠ a pagar'}</span><div><button type="button" class="btn sm sec" style="margin-top:6px" data-multapaga="${r.id}" title="Marcar como paga">✓ Paguei</button></div>`}</td><td style="white-space:nowrap"><button class="ib" data-ed="tb_multas:${r.id}" aria-label="Editar">✎</button> <button class="ib" data-del="tb_multas:${r.id}" aria-label="Excluir">🗑</button></td></tr>`}).join('')}</table></div></div>`;
   h+=`<div class="note am small" style="margin-top:12px">\u26A0 ${TXT_SEM_ORGAO}</div>`;
   return h;
 }
@@ -6586,7 +6588,7 @@ function agEventos(a,b){const out=[];
 function agAuto(a,b){const out=[],hj=hoje();
   const c=cfg().cnh;if(c&&c.validade&&c.validade>=a&&c.validade<=b)out.push({dia:c.validade,t:'🪪 CNH vence',tab:'cnh'});
   try{const ano=+mesAtual().slice(0,4);if(!recOff('impostos'))[ano-1,ano,ano+1].forEach(an=>linhasAno(an).forEach(l=>{if(l.darf>0&&!l.reg.pago&&l.venc>=a&&l.venc<=b)out.push({dia:l.venc,t:'🧾 DARF de '+mesNome(l.ym)+' · '+brl(l.darf),tab:'impostos'})}))}catch(e){}
-  S.tb_multas.filter(r=>!r.pagto&&r.venc&&r.venc>=a&&r.venc<=b).forEach(r=>out.push({dia:r.venc,t:'🚨 Multa vence · '+brl(r.vDesc??r.vOrig)+' · '+r.motivo,tab:'multas'}));
+  S.tb_multas.filter(r=>!r.pagto&&dataIso(r.venc)&&r.venc>=a&&r.venc<=b).forEach(r=>out.push({dia:r.venc,t:'🚨 Multa vence · '+brl(r.vDesc??r.vOrig)+' · '+r.motivo,tab:'multas'}));
   if(!recOff('reservas'))reservas().forEach(r=>rvParc(r).forEach((p,k,A)=>{if(!p.pago&&p.venc>=a&&p.venc<=b)out.push({dia:p.venc,t:'📅 '+r.nome+(A.length>1?' ('+(k+1)+'/'+A.length+')':'')+' · '+brl(p.valor),tab:'reservas'})}));
   return out}
 function agDiaItens(a,b){return [...agEventos(a,b).map(e=>({dia:e.dia,hora:e.hora||'',t:agTxt(e)+(e.tipo==='aniversario'&&e.ano>0?' ('+e.ano+' anos)':''),id:e.id,obs:e.obs})),...agAuto(a,b)].sort((x,y)=>x.dia.localeCompare(y.dia)||String(x.hora||'99').localeCompare(String(y.hora||'99')))}
