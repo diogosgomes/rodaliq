@@ -2480,6 +2480,7 @@ const relSecVazia=(s,M)=>{const lc=M.sec.find(x=>x.id==='lanc'),lr=lc&&lc.rows?l
   if(!s.rows.length)return true;
   if(REL_SO_LINHAS.includes(s.id))return false;
   return s.rows.every(r=>r.every((v,ci)=>{const c=s.cols[ci]||[];return !REL_NUM.includes(c[1])||c[0]==='Meta prevista'||!v}))}
+const relSelCusto=(M,F)=>{F=F||UI.rel;return (F.sel!=null&&relSelIds(M,F).length<M.sec.length)||!!F.omit};
 function relSelAplica(M){const ids=relSelIds(M),om=!!UI.rel.omit;const sec=M.sec.map((s,i)=>Object.assign({},s,{n:i+1})).filter(s=>ids.includes(s.id)&&!(om&&relSecVazia(s,M)));return Object.assign({},M,{__sel:1,sec,filtroTxt:M.filtroTxt+' · Seções: '+sec.length+' de '+M.sec.length+(om?' (sem as vazias)':'')})}
 function relSelHtml(M,F){const ids=relSelIds(M,F),n=ids.length;
   return `<div class="rvFil rvSel" role="group" aria-label="O que incluir no relatório"><div class="rvFilT">☑ O que incluir no relatório <span class="small muted" style="font-weight:400">(${n} de ${M.sec.length})</span></div>
