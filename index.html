@@ -90,6 +90,13 @@ h3{font-size:13px;margin:0 0 8px;color:var(--muted);text-transform:uppercase;let
 .kpi .v{font-size:21px;font-weight:700;margin-top:2px;letter-spacing:-.3px}
 .kpi .s{font-size:12px;color:var(--muted);margin-top:2px}
 .kpi.hl{border:2px solid var(--blue)}
+.kpi.atn{background:var(--amberSoft);border:2px solid var(--amber);color:var(--amberInk)}.kpi.atn .l,.kpi.atn .v,.kpi.atn .s{color:var(--amberInk)}
+.kpi.vcd{background:var(--redSoft);border:2px solid var(--red);color:var(--red)}.kpi.vcd .l,.kpi.vcd .v,.kpi.vcd .s{color:var(--red)}
+.mAlerta{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-radius:12px;padding:10px 14px;margin-bottom:12px;background:var(--amberSoft);border:2px solid var(--amber);color:var(--amberInk)}
+.mAlerta.vcd{background:var(--redSoft);border-color:var(--red);color:var(--red)}
+.mAlerta .mI{font-size:24px;line-height:1}.mAlerta .mT{flex:1 1 220px}.mAlerta .mT b{display:block;font-size:15px}.mAlerta .mT span{font-size:13px}
+.mFiltro{display:inline-block;font-size:12px;font-weight:600;background:var(--blueSoft);color:var(--blue2);border-radius:8px;padding:3px 10px;margin:0 0 8px}
+.tbl tr.mAb{cursor:pointer}.tbl tr.mAb:hover td{background:var(--amberSoft)}
 .kpi.wide{grid-column:span 2}
 .vhSc{max-height:262px;overflow-y:auto;border:1px solid var(--line);border-radius:10px}.vhRw{display:block;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:9px 12px;cursor:pointer;font:inherit;color:inherit}.vhRw:last-child{border-bottom:0}.vhRw.on{background:var(--blueSoft)}.vhT{display:block}.vhR{display:block;font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vhRw.on .vhR{display:none}.vhD{display:flex;flex-direction:column;gap:5px;margin-top:8px;font-size:13px}
 html[data-tema="escuro"] .vhRw{background:transparent}html[data-tema="escuro"] .vhRw.on{background:#16233f}
@@ -192,6 +199,7 @@ body{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .empty{padding:26px;text-align:center;color:var(--muted)}
 .note{background:var(--blueSoft);border-radius:10px;padding:10px 12px;font-size:13px;color:#16336b}
 .note.am{background:var(--amberSoft);color:var(--amberInk)}
+.note.notaDest{border:2px solid var(--amber);line-height:1.5}
 .hbars .it{display:grid;grid-template-columns:120px 1fr 92px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
 .hbars .tr{height:9px;background:#edf0f6;border-radius:99px;overflow:hidden}
 .hbars .tr i{display:block;height:100%;background:var(--blue)}
@@ -284,7 +292,8 @@ html[data-tema="escuro"] .ivOk{color:#4ADE80}
 .admStick{position:sticky;top:0;z-index:30;background:var(--bg);margin:0 -20px;padding:16px 20px 6px;border-bottom:1px solid var(--line)}
 .admStick .admHd{border-bottom:0;padding-bottom:8px;margin-bottom:6px}.admPage .admStick .admHd{flex-wrap:wrap;align-items:center;row-gap:6px}.admPage .admStick .admHd h2{flex:1 1 0;min-width:0;margin:0;white-space:nowrap}.admPage .admStick .admHdR{order:1;flex:0 0 auto;display:flex;gap:6px;align-items:center}.admPage .admStick .admHdB{order:2;flex:1 0 100%;width:100%;min-width:0;flex-wrap:nowrap;justify-content:flex-start;gap:6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin;scrollbar-color:var(--muted) transparent}.admPage .admStick .admHdB::-webkit-scrollbar{height:8px}.admPage .admStick .admHdB::-webkit-scrollbar-thumb{background:var(--muted);border-radius:6px}.admPage .admStick .admHdB .btn{flex:0 0 auto}.admPage .admStick .admFch{order:0;flex:0 0 auto;margin:0}.admHd h2{margin-right:auto}.admHdB{flex-wrap:nowrap}
 .admWrap{padding-top:0!important}
-#admAtu.atuOcup{opacity:.55}@media(max-width:430px){#admAtu .atuTxt{display:none}}
+#admAtu.atuOcup{opacity:.55}@media(max-width:430px){#admAtu .atuTxt,#atuPag .atuTxt{display:none}}
+.novaVer{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 10px);z-index:400;width:max-content;max-width:min(94vw,560px);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--card);color:var(--ink);border:2px solid var(--blue);border-radius:12px;padding:10px 12px;box-shadow:0 8px 24px rgba(15,23,42,.28);font-size:14px}.novaVer span{flex:1 1 220px}
 @media(max-width:640px){.admStick{margin:0 -12px;padding:10px 12px 4px}.admStick .admHd{padding-bottom:6px;margin-bottom:4px;gap:6px}.admStick .admHd h2{font-size:17px}.admStick .admHdB{order:3;width:100%;overflow-x:auto;scrollbar-width:none}.admStick .admHdB .btn{flex:0 0 auto}.admStick .admFch{order:2}.admStick .admTabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.admStick .admTabs::-webkit-scrollbar{display:none}.admStick .admTabs .chip{flex:0 0 auto}}
 .uCp{padding:0}.ivCard.uCp{padding:0}.uHd:focus-visible{outline:3px solid var(--ink);outline-offset:-3px;border-radius:12px}.usrLista{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;padding-right:6px;scrollbar-gutter:stable}.usrTb{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap}.uHd{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;padding:9px 12px;cursor:pointer;text-align:left;font:inherit;color:inherit}
 .uAv{overflow:hidden;width:32px;height:32px;border-radius:50%;background:var(--blueSoft);color:var(--blue);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:0 0 32px}
@@ -301,6 +310,8 @@ html[data-tema="escuro"] .ivOk{color:#4ADE80}
 .kmRow input[type=date]::-webkit-calendar-picker-indicator{display:none;-webkit-appearance:none}.kmRow{display:flex;gap:6px;align-items:stretch}.kmRow .inp{flex:1;min-width:0}
 .kmBtn{flex:0 0 44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font-size:17px;cursor:pointer;line-height:1}
 .kmBtn:hover{border-color:var(--blue)}
+.veRow{display:flex;gap:8px;align-items:stretch}.veRow .inp{flex:1;min-width:0}.veNovo{flex:0 0 auto;white-space:nowrap;display:inline-flex;align-items:center;padding:0 12px}
+@media(max-width:420px){.veNovo .vnX{display:none}}
 .avKm{color:var(--amber);font-weight:600}
 .ivCard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .ivTop{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.ivTags{display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex:0 0 auto}
@@ -567,6 +578,7 @@ body:has(#admPage) .fab,body:has(#ajuPage) .fab{z-index:61}body:has(#admPage) .f
     <div class="sp"></div>
     <span class="sync" id="sync">—</span>
     <button class="btn sec sm hidden" type="button" id="tabAdmin" aria-label="Admin" title="Administração"><svg width="20" height="23" class="admSh" style="vertical-align:-4px;margin-right:6px" viewBox="-6 -6 212 242" aria-hidden="true"><path d="M100 6 L186 34 V112 C186 168 148 204 100 224 C52 204 14 168 14 112 V34 Z" fill="#14213d" style="stroke:var(--ink)" stroke-width="9" stroke-linejoin="round"/><path d="M100 18 L174 42 V112 C174 160 142 192 100 210 C58 192 26 160 26 112 V42 Z" fill="none" stroke="#1f6feb" stroke-width="7"/><g transform="translate(100 112) scale(1.8) translate(-50 -60)"><path d="M22 66 A28 28 0 0 1 78 66" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M50 66 L67 45" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="66" r="7.5" fill="#f59e0b"/></g></svg>Admin<span id="invBadge" class="mBadge hidden"></span></button>
+    <button class="btn sec sm hidden" type="button" id="atuPag" title="Atualizar a página" aria-label="Atualizar a página">↻<span class="atuTxt"> Atualizar</span></button>
     <div class="menuWrap" id="bellWrap">
       <button class="btn sec sm" id="bellBtn" aria-label="Notificações" title="Notificações">🔔<span class="badge" id="bellN"></span></button>
       <div class="menu bell hidden" id="bellMenu"></div>
@@ -656,7 +668,7 @@ body:has(#admPage) .fab,body:has(#ajuPage) .fab{z-index:61}body:has(#admPage) .f
 
 <script>
 "use strict";
-const VERSAO='V134';
+const VERSAO='V135';
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -858,11 +870,12 @@ function diasUteis(de,ate){let n=0;const d=new Date(de+'T12:00:00'),f=new Date(a
 // CNH: ciclo semanal a partir de 30 dias (30, 23, 16 e 9 dias antes)
 function cnhInfo(){const c=cfg().cnh;if(!c||!c.validade)return null;const d=diasEntre(hoje(),c.validade);
   if(d<0)return{d,vencida:1,chave:null};if(d>30)return{d,fora:1};const ciclo=[9,16,23,30].find(x=>d<=x);return{d,chave:c.validade+'|'+ciclo}}
-function pontosCnh(ign,extra){const c=cfg().cnh||{},tit=(c.titular||cfg().condutores[0]||'').trim().toLowerCase(),lim12=isoOf(new Date(new Date().setFullYear(new Date().getFullYear()-1)));
-  const ms=[...S.tb_multas.filter(r=>r.id!==ign),...(extra?[extra]:[])].filter(r=>r.ocorr&&r.ocorr>lim12&&+r.pontos>0&&(!r.infrator||!tit||r.infrator.trim().toLowerCase()===tit));
+function pontosCnh(ign,extra,quem){const c=cfg().cnh||{},tit=(c.titular||cfg().condutores[0]||'').trim().toLowerCase(),lim12=isoOf(new Date(new Date().setFullYear(new Date().getFullYear()-1)));
+  const q=quem==null?'':String(quem).trim().toLowerCase(),outro=!!q&&!!tit&&q!==tit; // V135: outro condutor = regra geral pelas gravíssimas dele, sem presumir EAR
+  const ms=[...S.tb_multas.filter(r=>r.id!==ign),...(extra?[extra]:[])].filter(r=>r.ocorr&&r.ocorr>lim12&&+r.pontos>0&&(outro?(r.infrator||'').trim().toLowerCase()===q:(!r.infrator||!tit||r.infrator.trim().toLowerCase()===tit)));
   const pts=ms.reduce((a,r)=>a+(+r.pontos||0),0),grav=ms.filter(r=>+r.pontos===7).length;
   const earV=PERFIL_MOT&&PERFIL_MOT.cnh_ear?PERFIL_MOT.cnh_ear==='sim':!!c.ear; // V122: o EAR vem do perfil (pré-preenchido pelo convite) ou da CNH salva
-  const lim=earV?40:grav>=2?20:grav===1?30:40;return{pts,lim,grav,ear:earV,temCnh:!!c.validade}}
+  const lim=(earV&&!outro)?40:grav>=2?20:grav===1?30:40;return{pts,lim,grav,ear:earV&&!outro,outro,temCnh:outro||!!c.validade}}
 // V47: lembrete de backup — aparece se nunca exportou ou se o último backup tem mais de 30 dias; some ao exportar
 const BK_DIAS=30;let CARGA_OK=false; // só avisa depois de ler os dados com sucesso (falha na leitura = sem alerta, para não avisar errado)
 function ultimoBackup(){let u=cfg().backupEm||'';
@@ -1367,13 +1380,14 @@ function linhaCarne(ym){
 }
 
 /* ---------- formulários genéricos ---------- */
-function openForm({titulo,sub,campos,val={},onSave,onDel}){
+function openForm({titulo,sub,subNota,campos,val={},onSave,onDel}){
   const ov=document.createElement('div');ov.className='ov';
   const h=campos.map(c=>{
-    const v=val[c.k]??c.def??'';const cls=c.full?'field full':'field';const id='f_'+c.k;
+    const v=val[c.k]??c.def??'';const vbtn=c.t==='select'&&c.k==='veiculo'&&!(c.op.length===1&&c.op[0]==='');const cls=(c.full||vbtn)?'field full':'field';const id='f_'+c.k;
     const req=c.req?' required':'';
     let inp;
-    if(c.t==='select')inp=`<select class="inp" id="${id}"${req}>${c.op.map(o=>o===SEP_OP?'<hr>':`<option${String(o)===String(v)?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+    if(c.t==='select'){inp=`<select class="inp" id="${id}"${req}>${c.op.map(o=>o===SEP_OP?'<hr>':`<option${String(o)===String(v)?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+      if(vbtn)inp=`<div class="veRow">${inp}<button type="button" class="btn sec sm veNovo" data-vnovo="${id}" aria-label="Cadastrar um novo veículo">＋ Novo<span class="vnX">&nbsp;veículo</span></button></div>`}
     else if(c.t==='textarea')inp=`<textarea class="inp" id="${id}" rows="3">${esc(v)}</textarea>`;
     else if(c.t==='date')inp=`<div class="kmRow"><input class="inp" type="date" id="${id}" value="${esc(v)}" max="${c.allowFuture?'':hoje()}"${req}><button type="button" class="kmBtn" data-cal="${id}" title="Abrir o calendário" aria-label="Abrir o calendário">\u{1F4C5}</button></div>`;
     else if(c.t==='money')inp=`<input class="inp num" inputmode="decimal" id="${id}" value="${v===''||v==null?'':brl(v,1)}" placeholder="0,00"${req}>`;
@@ -1384,8 +1398,8 @@ function openForm({titulo,sub,campos,val={},onSave,onDel}){
     else inp=`<input class="inp" id="${id}" value="${esc(v)}"${c.ph?` placeholder="${esc(c.ph)}"`:''}${c.list?` list="dl_${c.k}"`:''}${req}>${c.list?`<datalist id="dl_${c.k}">${c.list.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}`;
     return `<div class="${cls}${c.hide?' hidden':''}" data-w="${c.k}"><label>${esc(moRot(c.l))}${c.req?' *':''}</label>${inp}${c.aviso?`<span class="small avKm hidden" id="w_${c.k}"></span>`:''}${c.help?`<span class="small muted" id="h_${c.k}">${c.help}</span>`:''}</div>`;
   }).join('');
-  ov.innerHTML=`<form class="modal" novalidate><h2>${esc(titulo)}</h2>${sub?`<div class="small muted">${sub}</div>`:''}<div class="fgrid">${h}</div><div class="err" id="fErr"></div><div class="mfoot">${onDel?'<button type="button" class="btn warn sm" id="fDel" style="margin-right:auto">Excluir</button>':''}<button type="button" class="btn sec" id="fCan">Cancelar</button><button class="btn" type="submit">Salvar</button></div></form>`;
-  document.body.appendChild(ov);
+  ov.innerHTML=`<form class="modal" novalidate><h2>${esc(titulo)}</h2>${sub?(subNota?`<div class="note am small notaDest" role="note" style="margin:8px 0 4px">⚠ ${sub}</div>`:`<div class="small muted">${sub}</div>`):''}<div class="fgrid">${h}</div><div class="err" id="fErr"></div><div class="mfoot">${onDel?'<button type="button" class="btn warn sm" id="fDel" style="margin-right:auto">Excluir</button>':''}<button type="button" class="btn sec" id="fCan">Cancelar</button><button class="btn" type="submit">Salvar</button></div></form>`;
+  document.body.appendChild(ov);ov.querySelectorAll('input[type=date]').forEach(dmEnh); // V135: máscara dd/mm/aaaa no computador
   const g=k=>ov.querySelector('#f_'+k);
   campos.forEach(c=>{const el=g(c.k);if(!el)return;
     if(c.t==='money'){el.addEventListener('blur',()=>{if(el.value.trim()!=='')el.value=brl(parseBRL(el.value),1)})}
@@ -1411,7 +1425,11 @@ function openForm({titulo,sub,campos,val={},onSave,onDel}){
   campos.forEach(c=>{if(!c.aviso)return;const el=g(c.k);if(el)el.addEventListener('blur',avisar)});
   avisar();
   ov.querySelectorAll('[data-calc]').forEach(b=>b.onclick=()=>calcKm(g(b.dataset.calc),avisar));
-  ov.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{const el=ov.querySelector('#'+b.dataset.cal);if(!el)return;el.focus();try{el.showPicker();return}catch(e){}abreCal(el)});
+  // V135: veículo que faltou na lista: cadastra por cima do lançamento e volta com ele escolhido (nada digitado se perde)
+  ov.querySelectorAll('[data-vnovo]').forEach(b=>b.onclick=()=>{const sel=ov.querySelector('#'+b.dataset.vnovo);if(!sel)return;const antes=new Set(VEICS());
+    formVeic({novo:1,aoSalvar:nomes=>{const add=nomes.filter(n=>!antes.has(n)),ns=VEICS(),cur=sel.value;sel.innerHTML=ns.map(n=>`<option>${esc(n)}</option>`).join('');
+      sel.value=add[0]||(ns.includes(cur)?cur:ns[0]||'');ov.__tocado=1;sel.dispatchEvent(new Event('change',{bubbles:true}));const er=ov.querySelector('#fErr');if(er)er.textContent='';try{sel.focus()}catch(e){}}})});
+  ov.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{const el=ov.querySelector('#'+b.dataset.cal);if(!el)return;el.focus();if(!el.__dm){try{el.showPicker();return}catch(e){}}abreCal(el)});
   // V131: Enter num campo não salva nem fecha o lançamento: passa para o próximo campo; só o botão Salvar grava
   ov.querySelector('form').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const t=e.target;
     if(t.tagName==='TEXTAREA'||t.tagName==='BUTTON'||(t.tagName==='INPUT'&&['button','submit','checkbox'].includes(t.type)))return;
@@ -1767,7 +1785,7 @@ function formMulta(r){
   // V126: sem veículo cadastrado, a multa abre normalmente e o veículo é cadastrado por cima dela (nada do que foi digitado se perde)
   r=r||{veiculo:cfg().veiculoPadrao||'',infrator:NOME_USR||(cfg().cnh&&cfg().cnh.titular)||cfg().condutores[0]||''};
   const semV=!VEICS().length;
-  const f=openForm({titulo:r.id?'Editar multa':'Nova multa',sub:TXT_MULTA_ORIENTA,
+  const f=openForm({titulo:r.id?'Editar multa':'Nova multa',sub:TXT_MULTA_ORIENTA,subNota:1,
     campos:[{k:'notif',l:'Data da notificação',t:'date',full:1},{k:'ocorr',l:'Data da infração',t:'date',req:1,help:' '},{k:'hora',l:'Hora da Infração',t:'text',ph:'hh:mm'},
       {k:'orgao',l:'Órgão autuador',t:'text',list:['Detran DF','DER DF','PRF','ANTT','DNIT']},{k:'auto',l:'Auto Infração',t:'text'},
       {k:'veiculo',l:'Veículo',t:'select',op:semV?['']:VEICS(),full:1},
@@ -1798,9 +1816,10 @@ function formMulta(r){
   f.g('ocorr').addEventListener('input',ex);f.g('ocorr').addEventListener('change',ex);ex();
   const NIV={3:'leve',4:'média',5:'grave',7:'gravíssima'};
   const ajudaPts=()=>{const h=f.ov.querySelector('#h_pontos');if(!h)return;const n=parseInt(f.g('pontos').value,10)||0,oc=f.g('ocorr').value,inf=f.g('infrator').value;
-    const p=pontosCnh(r.id,n?{ocorr:oc||hoje(),pontos:n,infrator:inf}:null);
+    const p=pontosCnh(r.id,n?{ocorr:oc||hoje(),pontos:n,infrator:inf}:null,inf);
     const niv=n?(NIV[n]?`Infração ${NIV[n]} (${n} pontos). `:'Pontos fora da tabela (3 leve, 4 média, 5 grave, 7 gravíssima). '):'';
     let t;if(!p.temCnh)t='Limite em 12 meses: 20 pontos com 2 ou mais gravíssimas, 30 com 1 gravíssima e 40 sem gravíssimas; com EAR na CNH, 40. Cadastre sua CNH no seu perfil (círculo no topo) > Meu perfil.';
+    else if(p.outro)t=`Este condutor não é o titular da CNH do perfil. Regra geral: ${p.grav?p.grav+' gravíssima'+(p.grav===1?'':'s')+', ':'sem gravíssima, '}limite ${p.lim} e ele está com ${p.pts} ponto${p.pts===1?'':'s'}. Se a CNH dele tem EAR, o limite é 40.`;
     else if(p.ear)t=`Limite de 40 pontos em 12 meses (sua CNH tem EAR). Você está com ${p.pts} pontos válidos.`;
     else t=`Limite em 12 meses: 20 pontos com 2 ou mais gravíssimas, 30 com 1 gravíssima, 40 sem gravíssimas. Você tem ${p.grav} gravíssima${p.grav===1?'':'s'}: seu limite é ${p.lim} e você está com ${p.pts} pontos.`;
     h.textContent=niv+t+(p.temCnh&&p.pts>=p.lim?' ⚠ Limite atingido.':'')};
@@ -2182,26 +2201,52 @@ function statusMulta(r){
   const hj=hoje();const exp=r.ocorr?(()=>{const d=new Date(r.ocorr+'T12:00:00');d.setFullYear(d.getFullYear()+1);return isoOf(d)})():'';
   return{exp,ativa:exp&&exp>hj,paga:!!r.pagto};
 }
+// V135: card de pontos por condutor. Titular: limite pelo perfil (EAR) e pelas gravíssimas. Outro condutor: regra geral, sem presumir EAR.
+function cardPontos(c,o,dias){
+  const cn=cfg().cnh||{},tit=(cn.titular||cfg().condutores[0]||'').trim().toLowerCase(),ehTit=c==='—'||!tit||c.trim().toLowerCase()===tit;
+  const earConh=!!(PERFIL_MOT&&PERFIL_MOT.cnh_ear)||!!cn.validade||!!cn.ear,earV=PERFIL_MOT&&PERFIL_MOT.cnh_ear?PERFIL_MOT.cnh_ear==='sim':!!cn.ear;
+  const exp=`Próxima expiração: ${o.prox.p} pts em ${fmtBR(o.prox.exp)} (${dias(o.prox.exp)} dias)`;
+  const grv=o.g?`${o.g} gravíssima${o.g===1?'':'s'}`:'sem gravíssima';
+  let lim=null,why='';
+  if(ehTit){if(earConh){lim=earV?40:o.g>=2?20:o.g===1?30:40;why=earV?'Limite 40: sua CNH tem EAR':`Limite ${lim} (${grv})`}else why='Cadastre sua CNH em Meu perfil para ver o limite'}
+  else{lim=o.g>=2?20:o.g===1?30:40;why=`Regra geral: ${grv}, limite ${lim}. Se a CNH desse condutor tem EAR, o limite é 40.`}
+  const r=lim?o.p/lim:0,cls=!lim?'':r>=1?'vcd':r>=.75?'atn':'',ico=cls==='vcd'?'🚨 ':cls==='atn'?'⚠️ ':'';
+  return kpi(ico+'Pontos ativos na CNH · '+esc(c)+(ehTit&&c!=='—'&&cfg().condutores.length>1?' (você)':''),lim?`${o.p} / ${lim} pts`:o.p+' pts',`${esc(why)}<br>${exp}`,cls)
+}
 function vMultas(){
   const L=S.tb_multas.filter(fVeic).slice().sort((a,b)=>(b.ocorr||'').localeCompare(a.ocorr||''));
   const hj=hoje();const cond={};
-  S.tb_multas.forEach(r=>{const s=statusMulta(r);if(s.ativa&&r.pontos){const c=r.infrator||'—';cond[c]=cond[c]||{p:0,prox:null};cond[c].p+=(+r.pontos||0);if(!cond[c].prox||s.exp<cond[c].prox.exp)cond[c].prox={exp:s.exp,p:+r.pontos||0}}});
+  S.tb_multas.forEach(r=>{const s=statusMulta(r);if(s.ativa&&r.pontos){const c=r.infrator||'—';cond[c]=cond[c]||{p:0,g:0,prox:null};cond[c].p+=(+r.pontos||0);if(+r.pontos===7)cond[c].g++;if(!cond[c].prox||s.exp<cond[c].prox.exp)cond[c].prox={exp:s.exp,p:+r.pontos||0}}});
   const pagas=L.filter(r=>r.pagto),abertas=L.filter(r=>!r.pagto);
   const porV={};L.forEach(r=>{porV[r.veiculo]=porV[r.veiculo]||{n:0,v:0};porV[r.veiculo].n++;porV[r.veiculo].v+=+(r.vPago??r.vDesc??r.vOrig)||0});
   const dias=iso=>Math.ceil((new Date(iso+'T12:00:00')-new Date(hj+'T12:00:00'))/864e5);
-  let h=`<div class="toolbar">${veicPicker()}<span class="sp"></span><button class="btn sm" data-new="multa">＋ Multas</button></div>
+  if(!abertas.length)UI.multaAb=false;
+  const venc=abertas.filter(r=>r.venc&&r.venc<hj).sort((a,b)=>a.venc.localeCompare(b.venc)),aVencer=abertas.filter(r=>r.venc&&r.venc>=hj).sort((a,b)=>a.venc.localeCompare(b.venc));
+  const plM=(n,um,pl)=>n===1?um:pl,nAb=abertas.length,totAb=brl(sum(abertas,r=>r.vDesc??r.vOrig));
+  const quando=d=>{const n=dias(d);return n===0?'vence hoje':n===1?'vence amanhã':'vence em '+fmtBR(d)+' ('+n+' dias)'};
+  const JAN=15,perto=aVencer.filter(r=>dias(r.venc)<=JAN),semV=abertas.filter(r=>!r.venc),temAlerta=venc.length>0||perto.length>0;
+  let subAb='';
+  if(venc.length){const n=-dias(venc[0].venc);subAb=`${venc.length===1?'Venceu':venc.length+' vencidas; a mais antiga venceu'} em ${fmtBR(venc[0].venc)} (há ${n} ${n===1?'dia':'dias'})`+(perto.length?` · próxima: ${fmtBR(perto[0].venc)}`:'')}
+  else if(perto.length)subAb=(perto.length===nAb?'A primeira ':'A próxima ')+quando(perto[0].venc);
+  if(semV.length)subAb+=(subAb?' · ':'')+semV.length+' '+plM(semV.length,'sem vencimento informado','sem vencimento informado');
+  const subCard=`${nAb} ${plM(nAb,'multa','multas')}`+(venc.length?` · ${venc.length} ${plM(venc.length,'vencida','vencidas')}`:aVencer.length?` · ${quando(aVencer[0].venc)}`:'')+(semV.length?` · ${semV.length} sem vencimento informado`:'');
+  const btnAb=`<button type="button" class="btn sm sec" data-multaab="1">${UI.multaAb?'✕ Mostrar todas':'Ver só as em aberto'}</button>`;
+  const aviso=temAlerta?`<div class="mAlerta${venc.length?' vcd':''}" role="alert"><span class="mI" aria-hidden="true">${venc.length?'🚨':'⚠️'}</span><div class="mT"><b>${nAb} ${plM(nAb,'multa em aberto','multas em aberto')} · ${totAb}</b><span>${esc(subAb)}</span></div>${btnAb}</div>`:'';
+  const LT=UI.multaAb&&nAb?abertas.slice().sort((a,b)=>(a.venc||'9999').localeCompare(b.venc||'9999')):L;
+  const selo=UI.multaAb&&nAb?`<div class="mFiltro">Só em aberto · ${UI.veic!=='Todos'?esc(UI.veic)+' · ':''}${nAb} de ${L.length}</div>`:'';
+  let h=`<div class="toolbar">${veicPicker()}<span class="sp"></span>${nAb&&!temAlerta?btnAb:''}<button class="btn sm" data-new="multa">＋ Multas</button></div>${aviso}
   <div class="grid cards" style="margin-bottom:12px">
-    ${kpi('Em aberto',brl(sum(abertas,r=>r.vDesc??r.vOrig)),abertas.length+' multa(s)',abertas.length?'hl':'')}
+    ${kpi((temAlerta?(venc.length?'🚨 ':'⚠️ '):'')+'Em aberto',totAb,subCard,temAlerta?(venc.length?'vcd':'atn'):'')}
     ${kpi('Já pago',brl(sum(pagas,r=>r.vPago)),pagas.length+' multa(s)')}
-    ${Object.entries(cond).map(([c,o])=>kpi('Pontos ativos na CNH · '+esc(c),o.p+' pts',(o.p>=40?'⚠ atingiu 40 · ':o.p>=20?'⚠ atenção aos limites · ':'')+`Próxima expiração: ${o.prox.p} pts em ${fmtBR(o.prox.exp)} (${dias(o.prox.exp)} dias)`,o.p>=20?'hl':'')).join('')||kpi('Pontos ativos na CNH','0 pts','Nenhum ponto nos últimos 12 meses')}
+    ${Object.entries(cond).map(([c,o])=>cardPontos(c,o,dias)).join('')||kpi('Pontos ativos na CNH','0 pts','Nenhum ponto nos últimos 12 meses')}
     ${Object.entries(porV).map(([v,o])=>kpi(esc(v),brl(o.v),o.n+' multa(s) no total')).join('')}
   </div>
   <div class="note" style="margin-bottom:12px">Os pontos ficam na CNH por <b>12 meses contados da data da infração</b> e expiram no dia seguinte a completar esse prazo. Limites de suspensão do CTB: 20 pontos (com 2+ gravíssimas), 30 (com 1 gravíssima) ou 40 (sem gravíssima); quem tem EAR na CNH fica no limite de 40.</div>`;
   if(!L.length)return h+'<div class="card empty">Nenhuma multa lançada.</div>';
-  h+=`<div class="card"><div class="tblwrap"><table class="tbl"><tr><th>Data da infração</th><th>Descrição da Infração</th><th>Veículo</th><th>Responsável</th><th class="r">Pontuação</th><th>Pontos expiram em</th><th class="r">Valor</th><th>Pagamento</th><th></th></tr>
-  ${L.map(r=>{const s=statusMulta(r);const d=s.exp?dias(s.exp):0;
+  h+=`${selo}<div class="card"><div class="tblwrap"><table class="tbl"><tr><th>Data da infração</th><th>Descrição da Infração</th><th>Veículo / Responsável</th><th class="r">Pontos</th><th>Pontos expiram em</th><th class="r">Valor</th><th>Vencimento</th><th>Pagamento</th><th></th></tr>
+  ${LT.map(r=>{const s=statusMulta(r);const d=s.exp?dias(s.exp):0;
     const val=!r.pontos?'<span class="tag g">sem pontos</span>':!s.exp?'—':s.ativa?`<b class="num">${fmtBR(s.exp)}</b><div><span class="tag a">⚠ ativos · faltam ${d} dias</span></div>`:`<span class="num">${fmtBR(s.exp)}</span><div><span class="tag b">✓ expirados</span></div>`;
-    return `<tr><td class="num">${fmtBR(r.ocorr)}${r.hora?' às '+esc(r.hora):''}<div class="small muted">${esc(r.orgao||'')}${r.auto?' · '+esc(r.auto):''}</div>${r.notif?`<div class="small muted">notificação ${fmtBR(r.notif)}</div>`:''}</td><td>${esc(r.motivo||'')}${r.local?`<div class="small muted">${esc(r.local)}</div>`:''}${r.vaf?`<div class="small muted">${fmtNum(r.vaf)} km/h${r.vperm?' (permitida '+fmtNum(r.vperm)+')':''}</div>`:''}</td><td>${esc(r.veiculo)}</td><td>${esc(r.infrator||'')}</td><td class="r num">${r.pontos||'—'}</td><td>${val}</td><td class="r num">${brl(r.vPago??r.vDesc??r.vOrig)}${r.vOrig&&r.vDesc?`<div class="small muted">multa ${brl(r.vOrig)}</div>`:''}</td><td>${s.paga?`<span class="tag b">✓ paga ${fmtD(r.pagto)}</span>`:`<span class="tag a">⚠ a pagar${r.venc?' até '+fmtD(r.venc):''}</span>`}</td><td style="white-space:nowrap"><button class="ib" data-ed="tb_multas:${r.id}" aria-label="Editar">✎</button> <button class="ib" data-del="tb_multas:${r.id}" aria-label="Excluir">🗑</button></td></tr>`}).join('')}</table></div></div>`;
+    return `<tr${s.paga?'':` class="mAb" data-ed="tb_multas:${r.id}"`}><td class="num">${fmtBR(r.ocorr)}${r.hora?' às '+esc(r.hora):''}<div class="small muted">${esc(r.orgao||'')}${r.auto?' · '+esc(r.auto):''}</div>${r.notif?`<div class="small muted">notificação ${fmtBR(r.notif)}</div>`:''}</td><td>${esc(r.motivo||'')}${r.local?`<div class="small muted">${esc(r.local)}</div>`:''}${r.vaf?`<div class="small muted">${fmtNum(r.vaf)} km/h${r.vperm?' (permitida '+fmtNum(r.vperm)+')':''}</div>`:''}</td><td>${esc(r.veiculo)}${r.infrator?`<div class="small muted">${esc(r.infrator)}</div>`:''}</td><td class="r num">${r.pontos||'—'}</td><td>${val}</td><td class="r num" style="white-space:nowrap">${brl(r.vPago??r.vDesc??r.vOrig)}${r.vOrig&&r.vDesc?`<div class="small muted">multa ${brl(r.vOrig)}</div>`:''}</td><td class="num" style="white-space:nowrap">${r.venc?fmtBR(r.venc):s.paga?'—':'<span class="tag g">sem vencimento</span>'}</td><td>${s.paga?`<span class="tag b">✓ paga ${fmtD(r.pagto)}</span>`:`<span class="tag ${r.venc&&r.venc<hj?'r':'a'}">${r.venc&&r.venc<hj?'🚨 vencida há '+(-dias(r.venc))+(dias(r.venc)===-1?' dia':' dias'):'⚠ a pagar'}</span><div><button type="button" class="btn sm sec" style="margin-top:6px" data-multapaga="${r.id}" title="Marcar como paga">✓ Paguei</button></div>`}</td><td style="white-space:nowrap"><button class="ib" data-ed="tb_multas:${r.id}" aria-label="Editar">✎</button> <button class="ib" data-del="tb_multas:${r.id}" aria-label="Excluir">🗑</button></td></tr>`}).join('')}</table></div></div>`;
   h+=`<div class="note am small" style="margin-top:12px">\u26A0 ${TXT_SEM_ORGAO}</div>`;
   return h;
 }
@@ -2838,8 +2883,8 @@ function formCfg(){
 }
 function formVeic(opt){opt=opt||{};
   const ov=document.createElement('div');ov.className='ov';
-  const draw=()=>{ov.innerHTML=`<div class="modal"><h2>Veículos</h2><div class="small muted">Marque como ativo os que você usa hoje (aparecem nas manutenções previstas). Marca, modelo e motorização ajudam ${recVe('rodacalc')?'a RodaCalc ':'o app '}a sugerir o consumo do seu veículo.</div>
-    ${tmp.map((v,i)=>`<div class="card" style="margin-top:10px;padding:10px"><div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+  const draw=()=>{ov.innerHTML=`<div class="modal"><h2>${opt.novo?'Novo veículo':'Veículos'}</h2><div class="small muted">${opt.novo?'Cadastre o veículo que faltava na lista. Ao salvar, você volta ao lançamento com ele já escolhido. ':'Marque como ativo os que você usa hoje (aparecem nas manutenções previstas). '}Marca, modelo e motorização ajudam ${recVe('rodacalc')?'a RodaCalc ':'o app '}a sugerir o consumo do seu veículo.</div>
+    ${tmp.map((v,i)=>opt.novo&&i<orig.length?'':`<div class="card" style="margin-top:10px;padding:10px"><div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
       <div class="field"><label>Veículo</label><div class="vbox"><input class="inp" data-vi="${i}" data-vk="nome" data-vsug="1" autocomplete="off" value="${esc(v.nome)}" placeholder="Digite para buscar (ex.: fa)"><button type="button" class="vcar" data-vcar="${i}" tabindex="-1" aria-label="Abrir a lista de veículos">▾</button><div class="vsug hidden" data-vsl="${i}" role="listbox"></div></div></div>
       <div class="field"><label>Tipo</label><select class="inp" data-vi="${i}" data-vk="tipo"><option value="carro"${(v.tipo||'carro')==='carro'?' selected':''}>Carro</option><option value="moto"${v.tipo==='moto'?' selected':''}>Moto</option>${ifoodOn()||v.tipo==='bicicleta'?`<option value="bicicleta"${v.tipo==='bicicleta'?' selected':''}>Bicicleta</option>`:''}</select></div>
       <div class="field"><label>Marca</label><input class="inp" data-vi="${i}" data-vk="marca" value="${esc(v.marca||'')}" placeholder="Ex.: Fiat"></div>
@@ -2848,7 +2893,7 @@ function formVeic(opt){opt=opt||{};
       <div class="field"><label>Km atual</label><input class="inp num" inputmode="numeric" data-vi="${i}" data-vk="kmAtual" data-vkm="1" value="${esc(v.kmAtual?fmtNum(parseBRL(v.kmAtual)):'')}" placeholder="Hodômetro"></div></div>
       <details style="margin-top:6px"${v.desc||v.desde?' open':''}><summary class="small muted" style="cursor:pointer">Descrição e “desde”</summary><div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:6px"><div class="field"><label>Descrição</label><input class="inp" data-vi="${i}" data-vk="desc" value="${esc(v.desc||'')}"></div><div class="field"><label>Desde</label><input class="inp" type="date" data-vi="${i}" data-vk="desde" max="${hoje()}" value="${esc(v.desde||'')}"></div></div></details>
       <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-vi="${i}" data-vk="ativo"${v.ativo?' checked':''}> Ativo</label></div>`).join('')}
-    <button class="btn sec sm" id="vAdd" style="margin-top:8px">＋ Adicionar veículo</button><div class="small muted" style="margin-top:6px">Renomear um veículo atualiza os lançamentos dele.<br><b>Km atual:</b> o número que está no hodômetro hoje. Informe agora e depois atualize no Painel, em “Corrigir km”; ele alimenta os avisos de Troca de óleo e Revisão.<br><b>Elétrico:</b> os lançamentos pedem kWh e não oferecem troca de óleo.</div>
+    ${opt.novo?'':'<button class="btn sec sm" id="vAdd" style="margin-top:8px">＋ Adicionar veículo</button>'}<div class="small muted" style="margin-top:6px">Renomear um veículo atualiza os lançamentos dele.<br><b>Km atual:</b> o número que está no hodômetro hoje. Informe agora e depois atualize no Painel, em “Corrigir km”; ele alimenta os avisos de Troca de óleo e Revisão.<br><b>Elétrico:</b> os lançamentos pedem kWh e não oferecem troca de óleo.</div>
     <div class="mfoot"><button class="btn sec" id="vCan">Cancelar</button><button class="btn" id="vOk">Salvar</button></div></div>`;
     ov.querySelectorAll('[data-vsug]').forEach(inp=>{const i=+inp.dataset.vi,box=ov.querySelector(`[data-vsl="${i}"]`);
       let cur=[];const fecha=()=>box.classList.add('hidden');
@@ -2864,15 +2909,16 @@ function formVeic(opt){opt=opt||{};
         else if(e.key==='Enter'){if(vis&&n>=0){e.preventDefault();const d=box.querySelectorAll('[data-k]')[n];if(d)escolhe(d.dataset.k)}}
         else if(e.key==='Escape'&&vis){e.preventDefault();e.stopPropagation();fecha()}});inp.addEventListener('focus',()=>{if(inp.dataset.sk){delete inp.dataset.sk;return}if(!tmp[i].marca)mostra()});inp.addEventListener('blur',()=>setTimeout(fecha,150))});
     ov.querySelectorAll('[data-vkm]').forEach(el=>el.addEventListener('input',()=>{const d=el.value.replace(/\D/g,'');el.value=d?fmtNum(+d):''}));
-    ov.querySelector('#vCan').onclick=()=>ov.__fechar();ov.querySelector('#vAdd').onclick=()=>{ler();const vz=tmp.findIndex(v=>!(v.nome||'').trim());if(vz>=0){toast('Preencha o veículo em branco antes de adicionar outro.');const el=ov.querySelector(`[data-vi="${vz}"][data-vk="nome"]`);if(el){el.dataset.sk='1';el.scrollIntoView({block:'center'});el.focus()}return}tmp.push({nome:'',desc:'',desde:'',ativo:true,kmAtual:'',_k0:'',tipo:'carro',marca:'',modelo:'',motor:'flex'});draw()};
-    ov.querySelector('#vOk').onclick=()=>{ler();const nomes=tmp.map(v=>v.nome.trim());if(nomes.some(n=>!n)||new Set(nomes).size!==nomes.length){toast('Nomes vazios ou repetidos.');return}
+    ov.querySelector('#vCan').onclick=()=>ov.__fechar();if(ov.querySelector('#vAdd'))ov.querySelector('#vAdd').onclick=()=>{ler();const vz=tmp.findIndex(v=>!(v.nome||'').trim());if(vz>=0){toast('Preencha o veículo em branco antes de adicionar outro.');const el=ov.querySelector(`[data-vi="${vz}"][data-vk="nome"]`);if(el){el.dataset.sk='1';el.scrollIntoView({block:'center'});el.focus()}return}tmp.push({nome:'',desc:'',desde:'',ativo:true,kmAtual:'',_k0:'',tipo:'carro',marca:'',modelo:'',motor:'flex'});draw()};
+    ov.querySelector('#vOk').onclick=()=>{ler();const nomes=tmp.map(v=>v.nome.trim());if(nomes.some(n=>!n)||new Set(nomes).size!==nomes.length){toast(opt.novo?(nomes.some(n=>!n)?'Informe o nome do veículo.':'Já existe um veículo com esse nome (mesmo inativo). Use outro nome.'):'Nomes vazios ou repetidos.');return}
       {const fx=tmp.findIndex(v=>v.desde&&v.desde>hoje());if(fx>=0){toast('A data “Desde” de “'+(tmp[fx].nome||'veículo')+'” não pode ser futura.');const el=ov.querySelector(`[data-vi="${fx}"][data-vk="desde"]`);if(el){const dt=el.closest('details');if(dt)dt.open=true;el.scrollIntoView({block:'center'});el.focus()}return}}
       orig.forEach((o,i)=>{const n=tmp[i]&&tmp[i].nome;if(n&&n!==o.nome)['tb_corridas','tb_repasses','tb_carona','tb_custos','tb_multas'].forEach(tb=>{let mud=false;S[tb].forEach(r=>{if(r.veiculo===o.nome){r.veiculo=n;mud=true}});if(mud)salvar(tb)})});
       tmp.forEach(v=>{if(v.pendente&&(v.desc||'').trim()!==VEIC_PEND)delete v.pendente;const k=Math.round(parseBRL(v.kmAtual))||0;if(k>0&&String(v.kmAtual)!==String(v._k0)){v.kmRef=k;v.kmRefData=hoje()}delete v.kmAtual;delete v._k0;v.tipo=v.tipo||'carro';v.marca=(v.marca||'').trim();v.modelo=(v.modelo||'').trim();v.motor=v.motor||'flex'});cfg().veiculos=tmp;cfg().ok_veic=true;if(!nomes.includes(cfg().veiculoPadrao))cfg().veiculoPadrao=nomes[0];salvar('tb_config');audit('Edição','Veículos',nomes.join(', '));ov.remove();render();toast('Veículos salvos');if(opt.aoSalvar)opt.aoSalvar(nomes)}};
-  const orig=JSON.parse(JSON.stringify(cfg().veiculos));let tmp=JSON.parse(JSON.stringify(orig));if(!tmp.length)tmp.push({nome:'',desc:'',desde:'',ativo:true,tipo:'carro',marca:'',modelo:'',motor:'flex'});tmp.forEach(v=>{const e=v.nome?kmVeiculo(v.nome):null;v._k0=v.kmAtual=e?fmtNum(e.km):''});
+  const orig=JSON.parse(JSON.stringify(cfg().veiculos));let tmp=JSON.parse(JSON.stringify(orig));if(!tmp.length||opt.novo)tmp.push({nome:'',desc:'',desde:'',ativo:true,tipo:'carro',marca:'',modelo:'',motor:'flex'});tmp.forEach(v=>{const e=v.nome?kmVeiculo(v.nome):null;v._k0=v.kmAtual=e?fmtNum(e.km):''});
   const ler=()=>{ov.querySelectorAll('[data-vi]').forEach(el=>{const v=tmp[+el.dataset.vi];v[el.dataset.vk]=el.type==='checkbox'?el.checked:el.value});tmp.forEach(v=>{if(v.tipo==='bicicleta'&&!['semmotor','eletrico'].includes(v.motor))v.motor='semmotor';else if(v.tipo!=='bicicleta'&&v.motor==='semmotor')v.motor='flex'})};
   ov.__fechar=()=>fechaComPerda(ov,()=>{cfg().veiculos=orig;ov.remove()});
   document.body.appendChild(ov);draw();marcaPerda(ov);
+  if(opt.novo&&window.innerWidth>700){const el=ov.querySelector(`[data-vi="${orig.length}"][data-vk="nome"]`);if(el)setTimeout(()=>{try{el.focus()}catch(e){}},0)}
   ['input','change'].forEach(ev=>ov.addEventListener(ev,e=>{if(e.isTrusted)ov.__tocado=1},true));
   ov.addEventListener('mousedown',e=>{if(e.target===ov&&!ov.__tocado&&!sujo(ov))ov.__fechar()});
 }
@@ -5672,6 +5718,7 @@ async function montaAdmin(){const box=$('#admBox');if(!box)return;const sub=UI.a
 const admVe=()=>invIsAdmin&&(!VISAO||['principal','master','admin'].includes(VISAO));
 function admUi(){
   ['#tabAdmin','#fabAdm'].forEach(i=>{const b=$(i);if(b)b.classList.toggle('hidden',!admVe())});
+  {const ap=$('#atuPag');if(ap)ap.classList.toggle('hidden',!(ehPrincipalReal()&&!VISAO))} // V135: só o admin supremo (fora da simulação de visão)
   const fa=$('#fabAju');if(fa)fa.classList.toggle('hidden',!(admVe()&&ehMaster()));
   const ff=$('#fabFun');if(ff)ff.classList.toggle('hidden',!(admVe()&&ehPrincipal()));
   const fi=$('#fabInd');if(fi)fi.classList.toggle('hidden',!(admVe()&&ehPrincipal()));
@@ -6194,6 +6241,7 @@ function navInicia(){if(NAV_ON)return;NAV_ON=true;if(!(history.state&&history.st
 function navRegistraAba(){ // chamado no render: guarda o caminho das abas
   navSalva();
   if(UI.tab===navUlt)return;
+  UI.multaAb=false;
   if(UI.tab==='painel'){NAVT.length=0}else if(!navRev&&navUlt){if(NAVT[NAVT.length-1]!==navUlt)NAVT.push(navUlt);if(NAVT.length>30)NAVT.shift()}
   navRev=false;navUlt=UI.tab;
 }
@@ -6335,7 +6383,7 @@ const GUIA=[
    m:'Custos do veículo e comparação com o mês passado, resultado líquido, combustível, custo e lucro por km, alertas de manutenção.',acts:[['＋ Custos',()=>formCusto()]]},
  {get t(){return '🚗 '+mvNome()},rec:'pessoal',x:()=>`Na aba <b>${mvNome()}</b> você vê quanto o veículo custa: no <b>mês</b>, por <b>dia</b>, por <b>km</b> e o total registrado, com a divisão entre custos <b>fixos</b> (parcela, seguro, IPVA, estacionamento) e <b>variáveis</b> (combustível, manutenção). O custo por km precisa de ao menos 2 leituras de km do veículo, informadas nos custos.<br><br>• <b>Trajetos da rotina:</b> toque em <b>＋ Trajeto</b>, escolha o tipo (casa ↔ trabalho, casa ↔ escola, academia...), digite só os km de ida (a volta é marcada) e escolha os dias por mês. O Rodaliq mostra quanto cada trajeto custa por mês.<br>• <b>Viagens pessoais:</b> toque em <b>＋ Simular</b> para ver quanto uma viagem vai custar antes de viajar (o combustível é estimado pelo consumo médio do veículo e pelo último preço pago; informe as pessoas para ver o valor por pessoa) ou em <b>＋ Registrar viagem feita</b> para guardar o que gastou. Ao registrar, o app lança o combustível e o pedágio em Custos por você. O desgaste é só uma estimativa. É só o seu custo, sem ganhos e sem divisão com passageiros.<br>• <b>Lembretes:</b> IPVA, seguro, revisão ou o que quiser, com repetição anual. As despesas programadas, a CNH e a troca de óleo e revisão por km aparecem sozinhas. A urgência aparece em cor e também em texto.<br>• <b>Uso do veículo:</b> a proporção do mês entre ${usoTrab()?'trabalho, ':''}pessoal e família, pelo que você marcou em cada custo, inclusive ao marcar como paga uma despesa programada.`,
    m:()=>recVe('corridas')?'Nada: o '+mvNome()+' só lê os custos. A parte de trabalho dos custos marcados entra no resultado do Painel.':'É a base do seu Painel: custo do mês, por dia e por km.',acts:[['🚗 Abrir Meu veículo',()=>{UI.tab='meuveiculo';render()}]]},
- {t:'🚨 Multas',x:`Lance cada multa na aba <b>Multas</b>, com data, descrição, pontuação e vencimento. Hora, local e velocidades (permitida e aferida) são opcionais. O <b>Responsável pela Infração</b> vem com o seu nome e pode ser trocado. Quando preencher a data de pagamento, ela entra sozinha nos custos do mês.<br><br>⚠ ${TXT_SEM_ORGAO}`,
+ {t:'🚨 Multas',x:`Lance cada multa na aba <b>Multas</b>, com data, descrição, pontuação e vencimento. Hora, local e velocidades (permitida e aferida) são opcionais. O <b>Responsável pela Infração</b> vem com o seu nome e pode ser trocado. Quando preencher a data de pagamento, ela entra sozinha nos custos do mês.<br><br><b>Prazos:</b> preencha o <b>vencimento do boleto</b>. Se houver multa vencida ou que vence em até 15 dias, aparece no topo uma faixa de alerta (vermelha se já venceu, amarela se vai vencer), com o botão <b>Ver só as em aberto</b>. Sem vencimento informado, a multa aparece como “sem vencimento”. Nas multas em aberto, o botão <b>✓ Paguei</b> já preenche a data de pagamento de hoje e o valor, e tocar na linha abre a edição.<br><br><b>Pontos:</b> o card mostra os pontos e o limite (por exemplo, <b>14 / 40 pts</b>). No seu caso, o limite vem do seu perfil (EAR e gravíssimas). Para outro condutor, vale a regra geral do CTB pelas gravíssimas dele; se a CNH dele tem EAR, o limite é 40.<br><br>⚠ ${TXT_SEM_ORGAO}`,
    m:'Pontos da CNH, alertas de vencimento e de limite de pontos, custos do mês (quando paga).',acts:[['＋ Multas',()=>formMulta()]]},
  {t:'🧮 RodaCalc (preço da corrida particular)',rec:'rodacalc',x:`Na aba <b>RodaCalc</b>, informe o km e o tempo da corrida particular e o app calcula o <b>preço sugerido</b>, o mínimo (abaixo dele dá prejuízo) e uma contraproposta quando o passageiro propõe um valor. Nada do que você digita ali é gravado.<br><br><b>Custo por km:</b> vem dos seus Custos. Se você ainda não tem lançamentos, toque em <b>🧮 Estimar meu custo por km</b>: o painel já vem preenchido com médias de mercado do seu veículo, de acordo com o cadastro dele: combustível ou recarga, com o preço da sua região. Sem veículo cadastrado, a RodaCalc mostra <b>＋ Cadastrar veículo</b> e, ao salvar, volta para a calculadora com o veículo escolhido, você ajusta o que souber e toca em <b>Usar este valor</b>. É só uma estimativa: quando lançar os seus custos reais, a RodaCalc usa os seus dados.`,
    m:'Preço sugerido, mínimo, lucro estimado, contraproposta e custo por km estimado.'},
@@ -6351,7 +6399,7 @@ const GUIA=[
    m:'Nada: só lê o que você já lançou.'},
  {t:'🚗 Meu perfil (opcional)',x:`Conte <b>como você usa o seu veículo</b> (${nivelVe('pessoal')?'uso pessoal e família, ':''}corridas, entregas) e, se quiser, se a sua CNH tem <b>EAR</b>, qual veículo você usa e, se quiser, a <b>validade</b> e a categoria da CNH: o app avisa quando a renovação se aproximar e quando os pontos chegarem perto do limite. Você muda tudo quando quiser, em <b>⚙ Opções › Meu perfil</b>.<br><br>⚠ ${TXT_SEM_ORGAO}`,acts:[['🚗 Abrir Meu perfil de motorista',()=>formCnh()]]},
  {t:'📊 Para acompanhar',x:()=>`${recVe('corridas')?`<b>Painel:</b> meta, ganhos, custos, resultado, previsão${rv('reservas',' e despesas programadas',' do mês')}. Troque o mês e o veículo no topo.<br><br><b>Abas:</b> o Painel, as Corridas${rv('ifood',', o iFood')}${rv('carona',' e as Viagens e caronas')} vêm primeiro, nessa ordem`:`<b>Painel:</b> o custo do veículo no mês, por dia e por km, a divisão entre custos fixos e variáveis, o uso (pessoal e família) e os lembretes. Troque o mês e o veículo no topo.<br><br><b>Abas:</b> o Painel e o ${mvNome()} vêm primeiro`}; as demais seguem em ordem alfabética${rv('relatorios',' e Relatórios fica por último')}. O campo <b>🔎 Buscar aba</b> filtra pelo nome: digite e toque Enter para abrir a primeira.<br><br><b>🔔 Sino:</b> alertas (${rv('impostos','DARF, ')}multas, CNH, manutenção e lembrete de backup), os mais urgentes primeiro, e as novidades. Toque num cartão para abrir; ele vira lido. Roda cheia = não lida, vazada = lida, vermelha com “!” = importante.<br><br><b>⚡ Atalhos:</b> todos os lançamentos num toque. Arraste o botão para onde preferir.`,m:'Tudo o que você lança aparece no Painel.'},
- {t:'⚙ Opções, backup e conta',x:()=>`Em <b>⚙ Opções</b> ficam veículos, ${usoTrab()?'metas, ':'preferências, '}tema, backup e este guia.<br><br><b>🌓 Tema:</b> claro, escuro ou automático (segue o aparelho). Vale só para o aparelho em que você escolheu.<br><br>${canalLigado()?'<b>✉️ Falar com o Rodaliq:</b> canal direto com o responsável pelo app. A resposta chega em até 2 dias úteis, com aviso no sino. Lá também há <b>🐞 Reportar problema</b>. Não escreva CPF, número da CNH nem dados bancários.<br><br>':''}<b>💾 Backup:</b> exporte pelo menos a cada 30 dias e guarde o arquivo fora do aparelho; o sino avisa quando passar disso. Ao importar um backup, o app baixa antes um arquivo com os seus dados atuais e guarda uma cópia por 7 dias: se mudar de ideia, use <b>↩ Desfazer última importação</b>.<br><br><b>🔑 Senha:</b> esqueceu? Use “Esqueci minha senha”, na tela de entrada.<br><br><b>🔄 Atualizar a página:</b> o app volta para a mesma tela em que você estava, sem ir para o início.<br><br><b>🗑 Sair do app:</b> se um dia quiser, use ⚙ Opções &gt; Excluir minha conta.`}
+ {t:'⚙ Opções, backup e conta',x:()=>`Em <b>⚙ Opções</b> ficam veículos, ${usoTrab()?'metas, ':'preferências, '}tema, backup e este guia.<br><br><b>🌓 Tema:</b> claro, escuro ou automático (segue o aparelho). Vale só para o aparelho em que você escolheu.<br><br>${canalLigado()?'<b>✉️ Falar com o Rodaliq:</b> canal direto com o responsável pelo app. A resposta chega em até 2 dias úteis, com aviso no sino. Lá também há <b>🐞 Reportar problema</b>. Não escreva CPF, número da CNH nem dados bancários.<br><br>':''}<b>💾 Backup:</b> exporte pelo menos a cada 30 dias e guarde o arquivo fora do aparelho; o sino avisa quando passar disso. Ao importar um backup, o app baixa antes um arquivo com os seus dados atuais e guarda uma cópia por 7 dias: se mudar de ideia, use <b>↩ Desfazer última importação</b>.<br><br><b>🔑 Senha:</b> esqueceu? Use “Esqueci minha senha”, na tela de entrada.<br><br><b>🔄 Atualizar a página:</b> o app volta para a mesma tela em que você estava, sem ir para o início. Quando sai uma versão nova, um aviso aparece no topo da tela com o botão <b>Atualizar</b>; se tocar em <b>Depois</b>, ele volta a avisar mais tarde.<br><br><b>📅 Datas:</b> no computador, digite no formato dd/mm/aaaa e use o Backspace para apagar, caractere por caractere; no celular abre o calendário do aparelho.<br><br><b>🗑 Sair do app:</b> se um dia quiser, use ⚙ Opções &gt; Excluir minha conta.`}
 ];
 function primeiroAcesso(auto,ini){
   const c=cfg(),DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];let passo=0;const G=GUIA.filter(g=>(!g.rec||recVe(g.rec))&&(!g.aba||!abaOff(g.aba)));
@@ -6862,7 +6910,7 @@ function guiaEntregas(){
   const ov=document.createElement('div');ov.className='ov';ov.id='gdEnt';document.body.appendChild(ov);
   const bike=()=>ehBikeV(cfg().veiculoPadrao),PES=!usoTrab();
   const TX={
-    veic:()=>PES?'Cadastre o seu veículo. É com ele que o Rodaliq calcula quanto você gasta por mês, por dia e por km.':`Cadastre ${bike()?'a sua bicicleta (comum ou elétrica)':'o seu veículo (moto ou bicicleta)'}. É com ele que o Rodaliq separa os seus custos e ganhos.`,
+    veic:()=>(PES?'Cadastre o seu veículo. É com ele que o Rodaliq calcula quanto você gasta por mês, por dia e por km.':`Cadastre ${bike()?'a sua bicicleta (comum ou elétrica)':'o seu veículo (moto ou bicicleta)'}. É com ele que o Rodaliq separa os seus custos e ganhos.`)+' Se esquecer de cadastrar, o botão ＋ Novo veículo, ao lado do campo Veículo nos lançamentos, cadastra na hora e você volta ao lançamento sem perder o que digitou.',
     meta:()=>'Defina quanto você quer ganhar por dia e em quais dias da semana. A meta do Painel soma o iFood com os outros ganhos.',
     dia:()=>'Feche o seu primeiro dia de corridas com a quilometragem rodada.',
     ifd:()=>'Lance o ganho do seu primeiro dia no iFood: valor do dia, número de entregas e tempo online. Se ainda não trabalhou hoje, pode lançar um dia anterior.',
@@ -7338,6 +7386,55 @@ function render(){
   agBind();atualizaSino();if(!$('#bellMenu').classList.contains('hidden'))renderSino();
 }
 $('#tabAdmin').onclick=()=>abrirAdmin();
+// V135: ↻ Atualizar no topo (só AS): recarrega a página, pega a versão nova do app e volta para a mesma tela e aba
+$('#atuPag').onclick=()=>{try{navSalva()}catch(e){}location.reload()};
+// V135: aviso de versão nova para todos (só em produção). Cada implantação publica version.json ({"v":"Vnnn"}); o app confere ao abrir,
+// ao voltar para o primeiro plano e a cada 30 min. Só se a versão publicada for maior que a do app aparece a faixa "Nova versão disponível".
+const verNum=v=>parseInt(String(v||'').replace(/\D/g,''),10)||0;
+let VER_NEG={n:0,t:0},VER_AT=0;
+async function verCheck(forcar){
+  try{if(!forcar&&!invProd())return;
+    if(!forcar&&(!LOGADO||document.visibilityState!=='visible'||Date.now()-VER_AT<120000))return;
+    VER_AT=Date.now();let t0=0;try{t0=+sessionStorage.getItem('rq_nv_t')||0}catch(e){}
+    if(!forcar&&Date.now()-t0<600000)return; // acabou de atualizar: não pergunta de novo (evita laço se o navegador ainda tiver a página antiga)
+    const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json(),n=verNum(j&&j.v);
+    if(n>verNum(VERSAO)&&!(VER_NEG.n===n&&Date.now()-VER_NEG.t<4*3600000))verAviso(j.v)}catch(e){}}
+function verAviso(v){
+  if(document.getElementById('novaVer'))return;const d=document.createElement('div');d.id='novaVer';d.className='novaVer';d.setAttribute('role','status');
+  d.innerHTML=`<span>🔄 Nova versão do Rodaliq disponível.</span><button class="btn sm" id="nvOk" type="button">Atualizar</button><button class="btn sec sm" id="nvDep" type="button">Depois</button>`;
+  document.body.appendChild(d);
+  d.querySelector('#nvDep').onclick=()=>{VER_NEG={n:verNum(v),t:Date.now()};d.remove()};
+  d.querySelector('#nvOk').onclick=async()=>{
+    if(document.querySelector('.ov')&&!(await confirma('Há uma janela aberta com dados que podem não ter sido salvos. Atualizar agora vai perder o que não foi salvo. Atualizar mesmo?','Atualizar')))return;
+    try{sessionStorage.setItem('rq_nv_t',String(Date.now()))}catch(e){}try{navSalva()}catch(e){}location.reload()}}
+if(invProd()){setTimeout(()=>verCheck(),6000);setInterval(()=>verCheck(),1800000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(()=>verCheck(),1500)})}
+
+// V135: no computador (mouse e teclado) o campo de data vira texto com máscara dd/mm/aaaa, para o Backspace apagar um caractere por vez
+// (o campo de data nativo do navegador apaga o pedaço inteiro). O valor continua em aaaa-mm-dd para o resto do app; o 📅 abre o calendário.
+// No celular fica o seletor de data nativo, como antes.
+const DM_ON=(()=>{try{return matchMedia('(hover:hover) and (pointer:fine)').matches}catch(e){return false}})();
+const dmD=Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value'),dmSet=dmD.set,dmGet=dmD.get,ISO_RE=/^\d{4}-\d{2}-\d{2}$/;
+const dmBr=iso=>iso?iso.slice(8)+'/'+iso.slice(5,7)+'/'+iso.slice(0,4):'';
+function dmIso(d){if(d.length!==8)return '';const dd=+d.slice(0,2),mm=+d.slice(2,4),yy=+d.slice(4,8);
+  if(yy<1900||mm<1||mm>12||dd<1||dd>new Date(yy,mm,0).getDate())return '';return yy+'-'+pad(mm)+'-'+pad(dd)}
+function dmFmt(d,fwd){let o=d.slice(0,2);if(d.length>2)o+='/'+d.slice(2,4);if(d.length>4)o+='/'+d.slice(4,8);if(fwd&&(d.length===2||d.length===4))o+='/';return o}
+function dmEnh(el){
+  if(!DM_ON||!el||el.__dm||el.type!=='date')return;
+  const iso0=ISO_RE.test(el.value||'')?el.value:'';el.__dm=1;el.__st=iso0;
+  el.type='text';el.inputMode='numeric';el.maxLength=10;el.placeholder='dd/mm/aaaa';if(!el.getAttribute('autocomplete'))el.setAttribute('autocomplete','off');
+  Object.defineProperty(el,'value',{configurable:true,get(){return this.__st},set(v){v=String(v==null?'':v);this.__st=ISO_RE.test(v)?v:'';dmSet.call(this,dmBr(this.__st))}});
+  dmSet.call(el,dmBr(iso0))}
+document.addEventListener('input',e=>{const el=e.target;if(!el||!el.__dm)return;
+  const raw=dmGet.call(el),pos=el.selectionStart==null?raw.length:el.selectionStart;
+  let d=ISO_RE.test(raw.trim())?dmBr(raw.trim()).replace(/\D/g,''):raw.replace(/\D/g,'').slice(0,8);
+  const antes=raw.slice(0,pos).replace(/\D/g,'').length,out=dmFmt(d,e.inputType==='insertText'&&pos>=raw.length);
+  dmSet.call(el,out);let c=0,n=0;while(c<out.length&&n<antes){if(/\d/.test(out[c]))n++;c++}
+  if(pos>=raw.length||ISO_RE.test(raw.trim()))c=out.length;try{el.setSelectionRange(c,c)}catch(x){}
+  const novo=dmIso(d);if(novo!==el.__st){el.__st=novo;el.dispatchEvent(new Event('change',{bubbles:true}))}},true);
+document.addEventListener('focusout',e=>{const el=e.target;if(!el||!el.__dm)return;const t=dmGet.call(el).trim();
+  if(t&&!el.__st&&!el.__avD){el.__avD=1;toast('Data incompleta ou inválida. Use dd/mm/aaaa.');setTimeout(()=>{el.__avD=0},1500)}},true);
+if(DM_ON){const dmVarre=r=>{if(!r||!r.querySelectorAll)return;if(r.matches&&r.matches('input[type=date]'))dmEnh(r);r.querySelectorAll('input[type=date]').forEach(dmEnh)};
+  dmVarre(document);new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(dmVarre))).observe(document.body,{childList:true,subtree:true})}
 $('#donoBtn').onclick=()=>formApoiar();
 {const qa=$('#tabQ'),nav=$('#tabs');let vz=null;
   const filtra=()=>{const t=semAc(qa.value);let n=0;nav.querySelectorAll('.tab').forEach(b=>{if(b.classList.contains('hidden')){delete b.dataset.bq;return}const ok=!t||semAc(b.textContent).includes(t);b.dataset.bq=ok?'1':'0';if(ok)n++});
@@ -7382,7 +7479,9 @@ $('#view').addEventListener('click',e=>{
     if(a==='passos-fim'){if(simEnt())SIM_ENT.off=true;else{cfg().passosOk=true;salvar('tb_config')}render();toast(usoTrab()?'Tudo certo! Bom trabalho nas entregas.':'Tudo certo! Seu veículo está configurado.');return}
     if(a==='passos-off'){if(simEnt())SIM_ENT.off=true;else{cfg().passosOk=true;salvar('tb_config')}render();toast('Primeiros passos dispensado. O guia continua em ⚙ Opções.');return}
     if(a.startsWith('passo:')){const p=PASSOS_TODOS[a.slice(6)];if(p){if(simEnt()){SIM_ENT.feitos.add(p.k);render()}p.go()}return}}
-  const t=e.target.closest('[data-irdia],[data-voltarep],[data-mp],[data-grp],[data-sub],[data-new],[data-ed],[data-del],[data-carne],[data-cpg],[data-cex],[data-ano],[data-rel]');if(!t)return;
+  const t=e.target.closest('[data-irdia],[data-voltarep],[data-mp],[data-grp],[data-sub],[data-new],[data-ed],[data-del],[data-carne],[data-cpg],[data-cex],[data-ano],[data-rel],[data-multaab],[data-multapaga]');if(!t)return;
+  if(t.dataset.multaab){UI.multaAb=!UI.multaAb;render();return}
+  if(t.dataset.multapaga){const r=S.tb_multas.find(x=>x.id===t.dataset.multapaga);if(!r)return;const c=JSON.parse(JSON.stringify(r));c.pagto=hoje();if(c.vPago==null)c.vPago=c.vDesc??c.vOrig??null;formMulta(c);return}
   if(t.dataset.irdia){const [sec,id]=t.dataset.irdia.split(':');const r=S.tb_repasses.find(x=>x.id===id);if(!r)return;UI.voltaRep={sec,id,ymVolta:r.data.slice(0,7)};UI.tab=sec;UI.sub[sec]='diario';UI.mes=(r.ini||r.data).slice(0,7);render();window.scrollTo(0,0);return}
   if(t.dataset.voltarep){const v=UI.voltaRep;UI.voltaRep=null;if(v){UI.tab=v.sec;UI.sub[v.sec]='repasses';UI.mes=v.ymVolta;UI.open[v.sec==='ifood'?'ifr':'rep']=v.ymVolta}render();window.scrollTo(0,0);return}
   if(t.dataset.cpg){carnePagoRapido(t.dataset.cpg);return}
