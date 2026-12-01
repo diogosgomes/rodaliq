@@ -7485,6 +7485,7 @@ $('#atuPag').onclick=()=>{try{navSalva()}catch(e){}location.reload()};
 // V135: aviso de versão nova para todos (só em produção). Cada implantação publica version.json ({"v":"Vnnn"}); o app confere ao abrir,
 // ao voltar para o primeiro plano e a cada 30 min. Só se a versão publicada for maior que a do app aparece a faixa "Nova versão disponível".
 const verNum=v=>parseInt(String(v||'').replace(/\D/g,''),10)||0;
+const CORRECAO=1; // número da última correção direta já contida nesta página; version.json traz {"v":"Vnnn","c":n} e o app avisa quando c publicado > CORRECAO
 let VER_NEG={n:0,t:0},VER_AT=0;
 async function verCheck(forcar){
   try{if(!forcar&&!invProd())return;
@@ -7492,12 +7493,13 @@ async function verCheck(forcar){
     VER_AT=Date.now();let t0=0;try{t0=+sessionStorage.getItem('rq_nv_t')||0}catch(e){}
     if(!forcar&&Date.now()-t0<600000)return; // acabou de atualizar: não pergunta de novo (evita laço se o navegador ainda tiver a página antiga)
     const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const j=await r.json(),n=verNum(j&&j.v);
-    if(n>verNum(VERSAO)&&!(VER_NEG.n===n&&Date.now()-VER_NEG.t<4*3600000))verAviso(j.v)}catch(e){}}
-function verAviso(v){
+    if(n>verNum(VERSAO)){if(!(VER_NEG.n===n&&Date.now()-VER_NEG.t<4*3600000))verAviso(j.v);return}
+    const c=+(j&&j.c)||0;if(n===verNum(VERSAO)&&c>CORRECAO&&!(VER_NEG.n===1e6+c&&Date.now()-VER_NEG.t<4*3600000))verAviso(j.v,c)}catch(e){}}
+function verAviso(v,c){
   if(document.getElementById('novaVer'))return;const d=document.createElement('div');d.id='novaVer';d.className='novaVer';d.setAttribute('role','status');
-  d.innerHTML=`<span>🔄 Nova versão do Rodaliq disponível.</span><button class="btn sm" id="nvOk" type="button">Atualizar</button><button class="btn sec sm" id="nvDep" type="button">Depois</button>`;
+  d.innerHTML=`<span>${c?'🔄 Atualização disponível: melhorias e correções. Atualize para usar a versão mais recente.':'🔄 Nova versão do Rodaliq disponível.'}</span><button class="btn sm" id="nvOk" type="button">Atualizar</button><button class="btn sec sm" id="nvDep" type="button">Depois</button>`;
   document.body.appendChild(d);
-  d.querySelector('#nvDep').onclick=()=>{VER_NEG={n:verNum(v),t:Date.now()};d.remove()};
+  d.querySelector('#nvDep').onclick=()=>{VER_NEG={n:c?1e6+c:verNum(v),t:Date.now()};d.remove()};
   d.querySelector('#nvOk').onclick=async()=>{
     if(document.querySelector('.ov')&&!(await confirma('Há uma janela aberta com dados que podem não ter sido salvos. Atualizar agora vai perder o que não foi salvo. Atualizar mesmo?','Atualizar')))return;
     try{sessionStorage.setItem('rq_nv_t',String(Date.now()))}catch(e){}try{navSalva()}catch(e){}location.reload()}}
