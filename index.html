@@ -77,7 +77,7 @@ main{max-width:1200px;margin:0 auto;padding:16px}
 .toolbar .sp{flex:1}
 .mpick{display:flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:2px}
 .mpick button{border:0;background:none;cursor:pointer;padding:5px 9px;border-radius:7px;font-weight:700}
-.mpick button:hover{background:var(--blueSoft)}
+.mpick button:hover{background:var(--blueSoft)}.mpick button:disabled{opacity:.35;cursor:default;background:none}
 .mpick span{min-width:110px;text-align:center;font-weight:600}
 select.inp.auto{width:auto;padding:7px 10px}
 h2{font-size:15px;margin:0 0 10px}
@@ -1873,7 +1873,7 @@ function posFabMenu(){const f=$('#fab').getBoundingClientRect(),m=$('#fabMenu'),
 function fab(){const m=$('#fabMenu');m.classList.toggle('hidden');if(!m.classList.contains('hidden'))posFabMenu()}
 
 /* ---------- componentes ---------- */
-function monthPicker(){return `<div class="mpick"><button data-mp="-1" aria-label="Mês anterior">‹</button><span>${mesNome(UI.mes)}</span><button data-mp="1" aria-label="Próximo mês">›</button></div>`}
+function monthPicker(min){const lock=!!min&&UI.mes<=min;return `<div class="mpick"${min?` data-min="${min}"`:''}><button data-mp="-1" aria-label="Mês anterior"${lock?' disabled':''}>‹</button><span>${mesNome(UI.mes)}</span><button data-mp="1" aria-label="Próximo mês">›</button></div>`}
 function veicPicker(){return `<select class="inp auto" id="vPick">${['Todos',...VEICS()].map(v=>`<option${v===UI.veic?' selected':''}>${v==='Todos'?'Todos os veículos':esc(v)}</option>`).join('')}</select>`}
 function kpi(l,v,s,cls=''){return `<div class="card kpi ${cls}"><div class="l">${moRot(l)}</div><div class="v num">${v}</div>${s?`<div class="s">${s}</div>`:''}</div>`}
 function groups(lista,{key,chave,cab,linha,vazio,todos}){
@@ -7200,7 +7200,7 @@ function mvKpis(ym){
     ${kpi('Custo do mês',brl(M.total),M.L.length+(M.L.length===1?' lançamento':' lançamentos'),'hl')}
     ${kpi('Custo por dia',M.total?brl(M.total/dias):'—',ym===mesAtual()?'até hoje':'no mês')}
     ${kpi('Custo por km',ck?brl(ck.v):'—',ck?'nos últimos 12 meses':'Informe o km do veículo nos custos')}
-    ${kpi('Total registrado',brl(sum(todos,r=>r.valor)),prim?'desde '+fmtBR(prim).slice(3):'Nenhum custo lançado')}
+    ${kpi('Total registrado',brl(sum(todos,r=>r.valor)),prim?'todos os meses · desde '+fmtBR(prim).slice(3):'Nenhum custo lançado')}
   </div>`}
 function mvDistribuicao(ym){
   const M=mvMes(ym);if(!M.total)return `<div class="card"><h2>Para onde vai o dinheiro</h2><div class="empty">Nenhum custo neste mês. Lance combustível, parcela, seguro e outros gastos para ver a divisão.</div></div>`;
@@ -7368,19 +7368,23 @@ function formLembrete(r){
       rastro('salvou:meuveiculo');salvar('tb_config');render()},
     onDel:r.id?()=>{cfg().lembretes=mvLembretesCad().filter(x=>x.id!==r.id);salvar('tb_config');render()}:null})}
 // ---- telas
+// V137+: o Meu veículo não navega para meses anteriores ao início do veículo (menor entre a data "Desde" e o primeiro custo/multa dos veículos escolhidos)
+function mvInicio(){const ds=[];mvVeics().forEach(nome=>{const v=cfg().veiculos.find(x=>x.nome===nome);if(v&&/^\d{4}-\d{2}/.test(v.desde||''))ds.push(v.desde);todasDespesas().forEach(r=>{if(r.veiculo===nome&&r.data)ds.push(r.data)})});const m=ds.map(d=>d.slice(0,7)).sort()[0];return m&&m<=mesAtual()?m:mesAtual()}
+function mvAntes(mn){const vs=mvVeics();return `<div class="card"><h2>${vs.length===1?esc(vs[0]):'Seus veículos'}</h2><div class="small muted" style="margin:6px 0 10px">${vs.length===1?'Este veículo tem':'Os seus veículos têm'} lançamentos a partir de <b>${mesNome(mn)}</b>. Antes disso não há o que mostrar.</div><button class="btn sm" data-mv="ir-inicio">Ir para ${mesNome(mn)}</button></div>`}
+function mvTopo(ym){const mn=mvInicio();return ym<mn?mvAntes(mn):`${mvKpis(ym)}${mvDistribuicao(ym)}<div style="height:12px"></div>${mvUsoHtml(ym)}`}
 function vMeuVeiculo(){
   if(!VEICS().length)return `<div class="card"><h2>${esc(mvNome())}</h2><div class="small muted" style="margin:6px 0 10px">Cadastre o seu veículo para ver quanto ele custa por mês, por dia e por km.</div><button class="btn" data-mv="veicform">＋ Cadastrar veículo</button></div>`;
   const ym=UI.mes;
-  return `<div class="toolbar">${monthPicker()}<span class="sp"></span><button class="btn sm" data-new="custo">＋ Custos</button></div>${mvChips()}
-    ${mvKpis(ym)}${mvDistribuicao(ym)}<div style="height:12px"></div>${mvUsoHtml(ym)}<div style="height:12px"></div>${mvTrajetosHtml()}<div style="height:12px"></div>${mvViagensHtml()}<div style="height:12px"></div>${mvLembretesHtml()}
+  return `<div class="toolbar">${monthPicker(mvInicio())}<span class="sp"></span><button class="btn sm" data-new="custo">＋ Custos</button></div>${mvChips()}
+    ${mvTopo(ym)}<div style="height:12px"></div>${mvTrajetosHtml()}<div style="height:12px"></div>${mvViagensHtml()}<div style="height:12px"></div>${mvLembretesHtml()}
     <div class="small muted" style="margin:10px 0"><button class="lnk" data-mv="ajuste">Depreciação do veículo</button> · usada na estimativa de desgaste das viagens.</div>
     <div class="small muted" style="margin:10px 0"><button class="lnk" data-mv="passos">▶ Ver o passo a passo de configuração</button></div>`}
 function vPainelPessoal(){ // Painel de quem usa o veículo só no dia a dia: custo do veículo, sem ganhos, metas nem impostos
   if(!VEICS().length)return `<div class="card"><h2>Bem-vindo ao Rodaliq</h2><div class="small muted" style="margin:6px 0 10px">Cadastre o seu veículo para ver quanto ele custa por mês, por dia e por km.</div><button class="btn" data-mv="veicform">＋ Cadastrar veículo</button></div>${cardPassos()}`;
   const ym=UI.mes;
-  return `${cardPassos()}<div class="toolbar">${monthPicker()}<span class="sp"></span><button class="btn sm" data-new="custo">＋ Custos</button></div>${mvChips()}
+  return `${cardPassos()}<div class="toolbar">${monthPicker(mvInicio())}<span class="sp"></span><button class="btn sm" data-new="custo">＋ Custos</button></div>${mvChips()}
     ${(()=>{if(!caronaOn())return '';const c=caronaMes(ym);return c.length?`<div class="note small" style="margin-bottom:10px">🚗 Você lançou <b>${c.length}</b> ${c.length===1?'viagem ou carona':'viagens e caronas'} neste mês (<b>${brl(sum(c,r=>r.valor))}</b>). Esse valor não entra em meta nem é tratado como ganho. <button class="lnk" data-mv="ir-carona">Abrir Viagens e caronas</button></div>`:''})()}
-    ${mvKpis(ym)}${mvDistribuicao(ym)}<div style="height:12px"></div>${mvUsoHtml(ym)}<div style="height:12px"></div>${mvLembretesHtml(4)}
+    ${mvTopo(ym)}<div style="height:12px"></div>${mvLembretesHtml(4)}
     <div class="small muted" style="margin:10px 0"><button class="lnk" data-mv="ir-mv">Ver ${esc(mvNome())} completo</button></div>`}
 $('#view').addEventListener('click',e=>{
   const b=e.target.closest('[data-mv]');if(!b)return;const [a,x]=b.dataset.mv.split(/:(.*)/s);
@@ -7400,6 +7404,7 @@ $('#view').addEventListener('click',e=>{
   if(a==='ajuste')return formMvAjuste();
   if(a==='veicform')return formVeic();
   if(a==='ir-mv'){UI.tab='meuveiculo';render();window.scrollTo(0,0)}
+  if(a==='ir-inicio'){UI.mes=mvInicio();render()}
   if(a==='ir-carona'){UI.tab='carona';render();window.scrollTo(0,0)}
 });
 // ---- relatório "Custo do meu veículo" (quem não usa corridas nem entregas)
@@ -7558,7 +7563,7 @@ $('#view').addEventListener('click',e=>{
   if(t.dataset.cex){carneExcluir(t.dataset.cex);return}
   if(t.dataset.rel){relAcao(t);return}
   if(t.dataset.del){const [tb,id]=t.dataset.del.split(':');const r=S[tb].find(x=>x.id===id);if(!r)return;confirma('Excluir este lançamento?<br><b>'+esc(resumoReg(tb,r))+'</b>','Excluir').then(ok=>{if(ok){remover(tb,id);toast('Lançamento excluído')}});return}
-  if(t.dataset.mp){const n=addMes(UI.mes,+t.dataset.mp);if(n>mesAtual()){toast('Mês futuro');return}UI.mes=n;render()}
+  if(t.dataset.mp){const n=addMes(UI.mes,+t.dataset.mp),mn=(t.closest('.mpick')||{dataset:{}}).dataset.min;if(n>mesAtual()){toast('Mês futuro');return}if(mn&&n<mn){toast('Não há lançamentos antes de '+mesNome(mn));return}UI.mes=n;render()}
   else if(t.dataset.grp){const k=t.dataset.grp;UI.open[k]=UI.open[k]===t.dataset.m?null:t.dataset.m;render()}
   else if(t.dataset.sub){const [a,b]=t.dataset.sub.split(':');UI.sub[a]=b;render()}
   else if(t.dataset.new){({corrida:formCorrida,repasse:formRepasse,carona:formCarona,custo:formCusto,multa:formMulta,ifood:formIfood,ifoodRep:formRepasseIfood})[t.dataset.new]()}
