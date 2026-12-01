@@ -7205,7 +7205,7 @@ function mvKpis(ym){
     ${kpi('Custo do mês',brl(M.total),M.L.length+(M.L.length===1?' lançamento':' lançamentos'),'hl')}
     ${kpi('Custo por dia',M.total?brl(M.total/dias):'—',ym===mesAtual()?'até hoje':'no mês')}
     ${kpi('Custo por km',ck?brl(ck.v):'—',ck?'nos últimos 12 meses':'Informe o km do veículo nos custos')}
-    ${kpi('Total registrado',brl(sum(todos,r=>r.valor)),prim?'todos os meses · desde '+fmtBR(prim).slice(3):'Nenhum custo lançado')}
+    ${(()=>{const ate=todos.filter(r=>r.data<=ym+'-31');return kpi('Acumulado',brl(sum(ate,r=>r.valor)),!prim?'Nenhum custo lançado':ate.length?'do 1º lançamento ('+fmtBR(prim).slice(3)+') até este mês':'Nenhum lançamento até este mês')})()}
   </div>`}
 function mvDistribuicao(ym){
   const M=mvMes(ym);if(!M.total)return `<div class="card"><h2>Para onde vai o dinheiro</h2><div class="empty">Nenhum custo neste mês. Lance combustível, parcela, seguro e outros gastos para ver a divisão.</div></div>`;
