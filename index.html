@@ -7582,7 +7582,7 @@ $('#view').addEventListener('click',e=>{
   if(t.dataset.cex){carneExcluir(t.dataset.cex);return}
   if(t.dataset.rel){relAcao(t);return}
   if(t.dataset.del){const [tb,id]=t.dataset.del.split(':');const r=S[tb].find(x=>x.id===id);if(!r)return;confirma('Excluir este lançamento?<br><b>'+esc(resumoReg(tb,r))+'</b>','Excluir').then(ok=>{if(ok){remover(tb,id);toast('Lançamento excluído')}});return}
-  if(t.dataset.mp){const n=addMes(UI.mes,+t.dataset.mp),mn=(t.closest('.mpick')||{dataset:{}}).dataset.min;if(n>mesAtual()){toast('Mês futuro');return}if(mn&&n<mn){toast('Não há lançamentos antes de '+mesNome(mn));return}UI.mes=n;render()}
+  if(t.dataset.mp){const n=addMes(UI.mes,+t.dataset.mp),mn=(t.closest('.mpick')||{dataset:{}}).dataset.min;if(n>mesAtual()){toast('Mês futuro');return}if(mn&&n<mn&&+t.dataset.mp<0){toast('Não há lançamentos antes de '+mesNome(mn));return}UI.mes=n;render()}
   else if(t.dataset.grp){const k=t.dataset.grp;UI.open[k]=UI.open[k]===t.dataset.m?null:t.dataset.m;render()}
   else if(t.dataset.sub){const [a,b]=t.dataset.sub.split(':');UI.sub[a]=b;render()}
   else if(t.dataset.new){({corrida:formCorrida,repasse:formRepasse,carona:formCarona,custo:formCusto,multa:formMulta,ifood:formIfood,ifoodRep:formRepasseIfood})[t.dataset.new]()}
