@@ -1651,7 +1651,8 @@ function voltaBanner(sec){const v=UI.voltaRep;if(!v||v.sec!==sec)return '';const
   return `<div class="note am" style="margin-bottom:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><span style="flex:1;min-width:200px"><b>Conferindo o repasse de ${fmtD(r.data)}</b>${r.ini&&r.fim?' (período '+fmtD(r.ini)+' a '+fmtD(r.fim)+')':''}. Lance ou corrija os dias desse período e volte para conferir.</span><button type="button" class="chip on" data-voltarep="1">← Voltar aos repasses</button></div>`}
 function vIfood(){
   const sub=UI.sub.ifood||'diario',meta=cfg().metaDiaria,ym=UI.mes,br=!foraBR();
-  let h=`<div class="toolbar"><div class="subtabs" style="margin:0"><button class="chip${sub==='diario'?' on':''}" data-sub="ifood:diario">Diário</button><button class="chip${sub==='repasses'?' on':''}" data-sub="ifood:repasses">Repasses semanais</button></div>${monthPicker()}${veicPicker()}<span class="sp"></span>${sub==='diario'?'<button class="btn sm" data-new="ifood">＋ iFood</button>':'<button class="btn sm" data-new="ifoodRep">＋ Repasse</button>'}</div>`;
+  if(sub==='diario'){const g=mesGuard();if(g)return g}
+  let h=`<div class="toolbar"><div class="subtabs" style="margin:0"><button class="chip${sub==='diario'?' on':''}" data-sub="ifood:diario">Diário</button><button class="chip${sub==='repasses'?' on':''}" data-sub="ifood:repasses">Repasses semanais</button></div>${monthPicker(mesIni())}${veicPicker()}<span class="sp"></span>${sub==='diario'?'<button class="btn sm" data-new="ifood">＋ iFood</button>':'<button class="btn sm" data-new="ifoodRep">＋ Repasse</button>'}</div>${mesNota()}`;
   if(sub==='diario'){h+=voltaBanner('ifood');
     const L=S.tb_corridas.filter(fVeic).filter(fIfood),m=doMes(L,ym),hj=L.filter(r=>r.data===hoje());
     const dias=new Set(m.map(r=>r.data)).size,vm=sum(m,r=>r.valor),vg=sum(m,r=>r.viagens),mn=sum(m,r=>r.min),pdm=porDia(ym),bat=Object.values(pdm).filter(v=>v>=meta).length;
@@ -1909,6 +1910,7 @@ function cmpMesPassado(ym,vAtual){
 }
 /* ---------- telas ---------- */
 function vPainel(){
+  {const g=mesGuard();if(g)return g}
   const ym=UI.mes,G=ganhosMes(ym),car=caronaMes(ym),cus=doMes(despTrab(),ym).filter(fVeic),meta=cfg().metaDiaria,IF=ifoodMes(ym),pif=porDiaIf(ym);
   const vCar=sum(car,r=>r.valor),vIf=IF.valor,vCus=sum(cus,r=>r.valor),res=G.valor+vCar+vIf-vCus;
   const pd=porDia(ym),pa=porDiaApps(ym),pcr=porDiaCar(ym),n=diasNoMes(ym),hj=hoje();const carHoje=pcr[hj]||0,appsHoje=pa[hj]||0;
@@ -1948,7 +1950,7 @@ function vPainel(){
       ${kpi(T.lucro>=0?'📈 Lucro até hoje':'📉 Prejuízo até hoje',`<span class="${T.lucro>=0?'pos':'neg'}">${brl(T.lucro)}</span>`,T.ganho?'Ganhos − despesas · margem '+Math.round(T.lucro/T.ganho*100)+'%':'Ganhos − despesas','hl')}
     </div>
   </div>
-  <div class="toolbar">${monthPicker()}${veicPicker()}</div>
+  <div class="toolbar">${monthPicker(mesIni())}${veicPicker()}</div>${mesNota()}
   ${bloco('🎯 Meta do mês',filtroTxt+' · a meta soma '+(()=>{const n=[];if(legPerf('corridas',G.valor))n.push('Uber','99');if(ifoodOn()&&legPerf('ifood',vIf))n.push('iFood');if(caronaOn()&&legPerf('carona',vCar))n.push('Viagens e caronas');return n.length>1?n.slice(0,-1).join(', ')+' e '+n[n.length-1]:(n[0]||'seus ganhos')})(),`
     ${ehMesAtual?kpi('Hoje · meta diária',brl(hojeV)+' <span class="small muted">/ '+brl(meta)+'</span>',(hojeV>=meta?'✓ Meta batida':'Faltam '+brl(meta-hojeV))+'<br>'+legJunta(legParte('corridas',appsHoje,'Uber + 99 '),legParte('carona',carHoje,'Viagens e caronas '),legParte('ifood',pif[hj]||0,'iFood '))+`<div class="bar${hojeV>=meta?'':' am'}"><i style="width:${Math.min(100,hojeV/meta*100)}%"></i></div>`,'hl'):''}
     ${kpi('Meta do mês',brl(vMeta)+' <span class="small muted">/ '+brl(metaMes)+'</span>',(vMeta>=metaMes?'✓ Meta do mês batida':'Faltam '+brl(faltaMes)+(restam&&ehMesAtual?' · '+brl(faltaMes/restam)+'/dia nos '+restam+' dias restantes':''))+'<br>'+legJunta(legParte('corridas',G.valor,'Uber + 99 '),legParte('carona',vCar,'Viagens e caronas '),legParte('ifood',vIf,'iFood '))+`<div class="bar${pctMes>=100?'':' am'}"><i style="width:${pctMes}%"></i></div>`)}
@@ -2130,7 +2132,8 @@ function cardKm(){
 }
 function vCorridas(){
   const sub=UI.sub.corridas,meta=cfg().metaDiaria;
-  let h=`<div class="toolbar"><div class="subtabs" style="margin:0"><button class="chip${sub==='diario'?' on':''}" data-sub="corridas:diario">Diário</button><button class="chip${sub==='repasses'?' on':''}" data-sub="corridas:repasses">Repasses semanais</button></div>${monthPicker()}${veicPicker()}<span class="sp"></span>${sub==='diario'?'<button class="btn sm" data-new="corrida">＋ Corridas</button>':'<button class="btn sm" data-new="repasse">＋ Repasse</button>'}</div>`;
+  if(sub==='diario'){const g=mesGuard();if(g)return g}
+  let h=`<div class="toolbar"><div class="subtabs" style="margin:0"><button class="chip${sub==='diario'?' on':''}" data-sub="corridas:diario">Diário</button><button class="chip${sub==='repasses'?' on':''}" data-sub="corridas:repasses">Repasses semanais</button></div>${monthPicker(mesIni())}${veicPicker()}<span class="sp"></span>${sub==='diario'?'<button class="btn sm" data-new="corrida">＋ Corridas</button>':'<button class="btn sm" data-new="repasse">＋ Repasse</button>'}</div>${mesNota()}`;
   const ym=UI.mes;
   if(sub==='diario'){h+=voltaBanner('corridas');
     const L=S.tb_corridas.filter(fVeic).filter(fPlat);
@@ -2176,10 +2179,11 @@ function vCorridas(){
   return h;
 }
 function vCarona(){
+  {const g=mesGuard();if(g)return g}
   const L=S.tb_carona.filter(fVeic),ym=UI.mes,m=caronaMes(ym);
   const TI=cfg().caronaIda||'',TV=cfg().caronaVolta||'',ida=TI?m.filter(r=>r.sentido===TI):[],vol=TV?m.filter(r=>r.sentido===TV):[];
   const comb=sum(custosMes(ym).filter(r=>r.cat==='Combustível'),r=>r.valor);
-  let h=`<div class="toolbar">${monthPicker()}${veicPicker()}<span class="sp"></span><button class="btn sm" data-new="carona">＋ Viagem ou carona</button></div>
+  let h=`<div class="toolbar">${monthPicker(mesIni())}${veicPicker()}<span class="sp"></span><button class="btn sm" data-new="carona">＋ Viagem ou carona</button></div>${mesNota()}
   <div class="grid cards" style="margin-bottom:12px">
     ${(()=>{const hj=S.tb_carona.filter(fVeic).filter(r=>r.data===hoje());return kpi('Recebido hoje',brl(sum(hj,r=>r.valor)),hj.length?hj.length+(hj.length===1?' viagem · ':' viagens · ')+sum(hj,r=>r.passageiros)+' passageiros':'Nenhuma viagem ou carona hoje','hl')})()}
     ${kpi('Recebido no mês',brl(sum(m,r=>r.valor)),m.length+(m.length===1?' viagem':' viagens'),'hl')}
@@ -2206,11 +2210,12 @@ function vCustos(){
   const c=UI.sub.custos;let L=[...todasDespesas().filter(fVeic),...(usoTrab()||c==='Alimentação'?alimDesp():[])].filter(r=>c==='Todos'||r.cat===c);
   // V131: busca em qualquer mês/ano (texto + período), respeitando categoria e veículo escolhidos
   const B=UI.cB=UI.cB||{q:'',per:'todos',de:'',ate:''},anoH=hoje().slice(0,4),perOk=B.per!=='todos'&&!(B.per==='int'&&!B.de&&!B.ate),busca=!!B.q.trim()||perOk;
+  if(!busca){const g=mesGuard();if(g)return g}
   if(perOk){const [d0,d1]=B.per==='ano'?[anoH+'-01-01',anoH+'-12-31']:B.per==='anoAnt'?[(anoH-1)+'-01-01',(anoH-1)+'-12-31']:[B.de||'0000-01-01',B.ate||'9999-12-31'];L=L.filter(r=>r.data>=d0&&r.data<=d1)}
   if(B.q.trim()){const nz=t=>String(t==null?'':t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),tk=nz(B.q).split(/\s+/).filter(Boolean);
     L=L.filter(r=>{const v=+r.valor||0,hay=nz([r.desc,r.fornecedor,r.cat==='Combustível'&&ehRec2(r)?'recarga':'',r.cat,r.veiculo,r.pgto,r.obs,r.tipoAl,r.combustivel,String(v),v.toFixed(2).replace('.',','),brl(v)].join(' | '));return tk.every(t=>hay.includes(t))})}
   const ym=UI.mes,m=custosMes(ym);const comb=m.filter(r=>r.cat==='Combustível');const lt=sum(comb.filter(ehLt),r=>r.litros),vl=sum(comb.filter(ehLt),r=>r.valor);
-  let h=`<div class="toolbar">${monthPicker()}${veicPicker()}<span class="sp"></span><button class="btn sm" data-new="custo">＋ Custos</button></div>
+  let h=`<div class="toolbar">${monthPicker(mesIni())}${veicPicker()}<span class="sp"></span><button class="btn sm" data-new="custo">＋ Custos</button></div>${mesNota()}
   <div class="grid cards" style="margin-bottom:12px">
     ${kpi('Custos no mês',brl(sum(m,r=>r.valor)),m.length+(m.length===1?' lançamento':' lançamentos'),'hl')}
     ${usoTrab()?(()=>{const al=alimDesp().filter(r=>String(r.data).startsWith(ym));return kpi('🍽 Alimentação',brl(sum(al,r=>r.valor)),'fora do custo do veículo · veja em Relatórios, item 3'+(al.length?' · '+al.length+(al.length===1?' lançamento':' lançamentos'):''))})():''}
@@ -7369,20 +7374,33 @@ function formLembrete(r){
     onDel:r.id?()=>{cfg().lembretes=mvLembretesCad().filter(x=>x.id!==r.id);salvar('tb_config');render()}:null})}
 // ---- telas
 // V137+: o Meu veículo não navega para meses anteriores ao início do veículo (menor entre a data "Desde" e o primeiro custo/multa dos veículos escolhidos)
-function mvInicio(){const ds=[];mvVeics().forEach(nome=>{const v=cfg().veiculos.find(x=>x.nome===nome);if(v&&/^\d{4}-\d{2}/.test(v.desde||''))ds.push(v.desde);todasDespesas().forEach(r=>{if(r.veiculo===nome&&r.data)ds.push(r.data)})});const m=ds.map(d=>d.slice(0,7)).sort()[0];return m&&m<=mesAtual()?m:mesAtual()}
+function iniMes(sel,todos){const ds=[];cfg().veiculos.filter(v=>sel.includes(v.nome)).forEach(v=>{if(/^\d{4}-\d{2}/.test(v.desde||''))ds.push(v.desde)});
+  [...S.tb_corridas,...S.tb_carona,...(S.tb_repasses||[]),...todasDespesas()].forEach(r=>{if(r.data&&(todos||sel.includes(r.veiculo)))ds.push(r.data)});
+  const m=ds.map(d=>d.slice(0,7)).sort()[0];return m&&m<=mesAtual()?m:mesAtual()}
+const veicTodos=v=>!v||v==='Todos'||!VEICS().includes(v);
+function mvInicio(){return iniMes(mvVeics(),veicTodos(UI.mv))}
+// limite de navegação das abas com seletor de mês (Painel, Corridas, iFood, Viagens e caronas, Custos): início dos veículos escolhidos
+const mesIni=()=>iniMes(veicTodos(UI.veic)?VEICS():[UI.veic],veicTodos(UI.veic));
+// aviso quando um veículo com lançamentos não tem a data "Desde": sem ela o início vem do primeiro lançamento
+function mesNota(sel){sel=sel||(veicTodos(UI.veic)?VEICS():[UI.veic]);const todos=sel.length===VEICS().length&&veicTodos(UI.veic);
+  const f=cfg().veiculos.filter(v=>sel.includes(v.nome)&&v.ativo!==false&&!/^\d{4}-\d{2}/.test(v.desde||'')&&(S.tb_corridas.some(r=>r.veiculo===v.nome)||S.tb_carona.some(r=>r.veiculo===v.nome)||todasDespesas().some(r=>r.veiculo===v.nome))).map(v=>v.nome);
+  if(!f.length)return '';
+  return `<div class="note small" role="status" style="margin-bottom:10px">⚠ ${f.length===1?'O veículo':'Os veículos'} <b>${f.map(esc).join(', ')}</b> ${f.length===1?'não tem':'não têm'} a data <b>“Desde”</b> preenchida. Sem ela, o Rodaliq usa o primeiro lançamento como início. <button class="lnk" data-mv="veicform">Preencher em Veículos</button></div>`}
+function mesGuard(){const mn=mesIni();if(UI.mes>=mn)return '';const todos=veicTodos(UI.veic);
+  return `<div class="toolbar">${monthPicker(mn)}${veicPicker()}</div>${mesNota()}<div class="card"><h2>${todos?'Seus veículos':esc(UI.veic)}</h2><div class="small muted" style="margin:6px 0 10px">${todos?'Os seus veículos têm':'Este veículo tem'} lançamentos a partir de <b>${mesNome(mn)}</b>. Antes disso não há o que mostrar.</div><button class="btn sm" data-mv="ir-ini">Ir para ${mesNome(mn)}</button></div>`}
 function mvAntes(mn){const vs=mvVeics();return `<div class="card"><h2>${vs.length===1?esc(vs[0]):'Seus veículos'}</h2><div class="small muted" style="margin:6px 0 10px">${vs.length===1?'Este veículo tem':'Os seus veículos têm'} lançamentos a partir de <b>${mesNome(mn)}</b>. Antes disso não há o que mostrar.</div><button class="btn sm" data-mv="ir-inicio">Ir para ${mesNome(mn)}</button></div>`}
 function mvTopo(ym){const mn=mvInicio();return ym<mn?mvAntes(mn):`${mvKpis(ym)}${mvDistribuicao(ym)}<div style="height:12px"></div>${mvUsoHtml(ym)}`}
 function vMeuVeiculo(){
   if(!VEICS().length)return `<div class="card"><h2>${esc(mvNome())}</h2><div class="small muted" style="margin:6px 0 10px">Cadastre o seu veículo para ver quanto ele custa por mês, por dia e por km.</div><button class="btn" data-mv="veicform">＋ Cadastrar veículo</button></div>`;
   const ym=UI.mes;
-  return `<div class="toolbar">${monthPicker(mvInicio())}<span class="sp"></span><button class="btn sm" data-new="custo">＋ Custos</button></div>${mvChips()}
+  return `<div class="toolbar">${monthPicker(mvInicio())}<span class="sp"></span><button class="btn sm" data-new="custo">＋ Custos</button></div>${mvChips()}${mesNota(mvVeics())}
     ${mvTopo(ym)}<div style="height:12px"></div>${mvTrajetosHtml()}<div style="height:12px"></div>${mvViagensHtml()}<div style="height:12px"></div>${mvLembretesHtml()}
     <div class="small muted" style="margin:10px 0"><button class="lnk" data-mv="ajuste">Depreciação do veículo</button> · usada na estimativa de desgaste das viagens.</div>
     <div class="small muted" style="margin:10px 0"><button class="lnk" data-mv="passos">▶ Ver o passo a passo de configuração</button></div>`}
 function vPainelPessoal(){ // Painel de quem usa o veículo só no dia a dia: custo do veículo, sem ganhos, metas nem impostos
   if(!VEICS().length)return `<div class="card"><h2>Bem-vindo ao Rodaliq</h2><div class="small muted" style="margin:6px 0 10px">Cadastre o seu veículo para ver quanto ele custa por mês, por dia e por km.</div><button class="btn" data-mv="veicform">＋ Cadastrar veículo</button></div>${cardPassos()}`;
   const ym=UI.mes;
-  return `${cardPassos()}<div class="toolbar">${monthPicker(mvInicio())}<span class="sp"></span><button class="btn sm" data-new="custo">＋ Custos</button></div>${mvChips()}
+  return `${cardPassos()}<div class="toolbar">${monthPicker(mvInicio())}<span class="sp"></span><button class="btn sm" data-new="custo">＋ Custos</button></div>${mvChips()}${mesNota(mvVeics())}
     ${(()=>{if(!caronaOn())return '';const c=caronaMes(ym);return c.length?`<div class="note small" style="margin-bottom:10px">🚗 Você lançou <b>${c.length}</b> ${c.length===1?'viagem ou carona':'viagens e caronas'} neste mês (<b>${brl(sum(c,r=>r.valor))}</b>). Esse valor não entra em meta nem é tratado como ganho. <button class="lnk" data-mv="ir-carona">Abrir Viagens e caronas</button></div>`:''})()}
     ${mvTopo(ym)}<div style="height:12px"></div>${mvLembretesHtml(4)}
     <div class="small muted" style="margin:10px 0"><button class="lnk" data-mv="ir-mv">Ver ${esc(mvNome())} completo</button></div>`}
@@ -7405,6 +7423,7 @@ $('#view').addEventListener('click',e=>{
   if(a==='veicform')return formVeic();
   if(a==='ir-mv'){UI.tab='meuveiculo';render();window.scrollTo(0,0)}
   if(a==='ir-inicio'){UI.mes=mvInicio();render()}
+  if(a==='ir-ini'){UI.mes=mesIni();render()}
   if(a==='ir-carona'){UI.tab='carona';render();window.scrollTo(0,0)}
 });
 // ---- relatório "Custo do meu veículo" (quem não usa corridas nem entregas)
