@@ -457,6 +457,14 @@ svg text{font-family:Inter,system-ui,sans-serif}
   .kpi .v{font-size:18px}
   .hbars .it{grid-template-columns:90px 1fr 80px}
   .row .dt{min-width:58px}
+  /* linhas de lista no celular: data + valor + botões em cima, conteúdo em largura inteira embaixo (corrige aperto e sobreposição) */
+  .row:has(>.dt){gap:6px 10px;align-items:center}
+  .row:has(>.dt) .dt{order:1;flex:1 1 auto}
+  .row:has(>.dt) .val{order:2}
+  .row:has(>.dt) .act{order:3}
+  .row:has(>.dt) .main{order:4;flex:1 1 100%}
+  .row:has(>.dt) .rowDia{order:5;margin-top:0}
+  .mhead b.num{white-space:nowrap}
 }
 .pcCard{border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:9px;background:var(--card)}.pcT1{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}.pcTag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--amberSoft);color:var(--amberInk);border:1px solid var(--amber)}.pcOf{margin-top:6px;padding:6px 9px;border-radius:9px;background:var(--blueSoft);font-weight:600;font-size:13.5px}.pcBt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.pcBt a.btn{text-decoration:none}.pcCt{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;align-items:center}.pcCt select{flex:0 0 150px}.pcCt input{flex:1 1 150px;min-width:0}.pcMd .ajBd{overflow-y:auto}
 body:has(#admPage) .fab,body:has(#ajuPage) .fab{z-index:61}body:has(#admPage) .fabMenu,body:has(#ajuPage) .fabMenu{z-index:62}body:has(#admPage) .ov:not(.admPage) ~ .fabWrap .fab,body:has(.ov:not(.admPage)) .fabWrap .fab{visibility:hidden}
