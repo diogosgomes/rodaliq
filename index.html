@@ -75,6 +75,8 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdro
 .tab.on{color:var(--blue);border-bottom-color:var(--blue)}.tabs .tabGrp{flex:0 0 auto;display:flex;gap:2px;align-items:stretch;border:1.5px dashed var(--blue);border-radius:12px;padding:0 6px;margin:2px 8px 2px 0}.tabs .tabGrp:not(:has(.tab:not(.hidden):not([data-bq="0"]))){display:none}
 main{max-width:1200px;margin:0 auto;padding:16px}
 main#view{padding-bottom:92px}
+.inp.sugerido{border-style:dashed;border-width:2px}
+.dest{background:var(--amberSoft);color:var(--amberInk);border-bottom:2px solid var(--amber);border-radius:3px;padding:0 4px;font-weight:800}
 .svAv{position:sticky;z-index:19;margin:0 0 10px;padding:10px 12px;border:2px solid #8a4b00;border-left-width:8px;border-radius:10px;background:#fff3dc;color:#3b2200}.svAv>b{display:block;font-size:14px}.svAv .small{font-size:13px;margin:3px 0 8px;line-height:1.35}.svAv .btn{margin-right:6px}.svAv .inp{margin-bottom:8px}.svAv .svE{color:#8a1c00;font-weight:700;font-size:13px;margin:0 0 6px}
 html[data-tema="escuro"] .svAv{background:#3b2a10;color:#ffe9c4;border-color:#d99a3c}
 .toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
@@ -612,6 +614,7 @@ body:has(#admPage) .fab,body:has(#ajuPage) .fab{z-index:61}body:has(#admPage) .f
         <button data-m="termos">📄 Termos e privacidade</button>
         <button data-m="excluir">🗑 Excluir minha conta</button>
         <button data-m="veic">🚗 Veículos</button>
+        <button data-m="perc" class="hidden">🧭 Percursos</button>
         <button data-m="parc" class="hidden">🤝 Parceiros do Rodaliq</button>
         <div class="sep"></div>
         <button data-m="falar" class="hidden">✉️ Falar com o Rodaliq<span class="mCount hidden" id="falarN"></span></button>
@@ -682,7 +685,7 @@ body:has(#admPage) .fab,body:has(#ajuPage) .fab{z-index:61}body:has(#admPage) .f
 
 <script>
 "use strict";
-const VERSAO='V138';
+const VERSAO='V139';
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1609,16 +1612,96 @@ function formRepasse(r){
     onSave:o=>{if(o.ini&&o.fim&&o.ini>o.fim)return'O início do período é depois do fim.';upsert('tb_repasses',Object.assign({id:r.id||uid('r')},o))},
     onDel:r.id?()=>remover('tb_repasses',r.id):null});
 }
+/* V139: percursos da carona (cadastro próprio, como os veículos). Lista em cfg().percursos [{nome,km}]; quem tinha ida e volta cadastrados os recebe como os dois primeiros. */
+function percursos(){const c=cfg();if(Array.isArray(c.percursos))return c.percursos;return [c.caronaIda,c.caronaVolta].map(x=>String(x||'').trim()).filter(Boolean).map(nome=>({nome}))}
+function percInverso(n){const m=String(n||'').match(/^(.*?)\s*(>|→|->)\s*(.*)$/);return m&&m[1].trim()&&m[3].trim()?m[3].trim()+' '+m[2]+' '+m[1].trim():null}
+function percOrd(){const ini=isoOf(new Date(Date.now()-120*864e5)),n={};(S.tb_carona||[]).forEach(r=>{if(r.data>=ini)n[r.sentido]=(n[r.sentido]||0)+1});
+  return percursos().map((p,i)=>[p,i]).sort((a,b)=>((n[b[0].nome]||0)-(n[a[0].nome]||0))||a[1]-b[1]).map(x=>x[0])}
+function percGrava(lista){const c=cfg();c.percursos=lista.map(p=>({nome:String(p.nome).trim(),...(+p.km>0?{km:+p.km}:{})}));c.caronaIda=(c.percursos[0]||{}).nome||'';c.caronaVolta=(c.percursos[1]||{}).nome||'';salvar('tb_config');audit('Edição','Configurações','Percursos da carona: '+(c.percursos.map(p=>p.nome).join(' | ')||'nenhum'))}
+function percPrender(ov){ // mesmo padrão dos outros cadastros: depois de digitar, sair pede confirmação (Cancelar e clique fora)
+  ['input','change'].forEach(ev=>ov.addEventListener(ev,e=>{if(e.isTrusted)ov.__tocado=1},true));
+  marcaPerda(ov);ov.__fechar=()=>fechaComPerda(ov,()=>ov.remove());
+  ov.addEventListener('mousedown',e=>{if(e.target===ov)ov.__fechar()})}
+function formPercursoNovo(aoSalvar){
+  const ov=document.createElement('div');ov.className='ov';
+  ov.innerHTML=`<div class="modal" style="max-width:520px"><h2>Novo percurso</h2><div class="small muted">Cadastre o percurso que faltava na lista. Ao salvar, você volta ao lançamento com ele já escolhido.</div>
+    <form id="pnF"><div class="fgrid" style="margin-top:10px"><div class="field full"><label>Percurso *</label><input class="inp" id="pnN" autocomplete="off" placeholder="Ex.: Valparaíso > Park Shopping"></div>
+    <div class="field"><label>Km usual (opcional)</label><input class="inp num" inputmode="decimal" id="pnK" placeholder="Ex.: 38,5"></div></div>
+    <label id="pnIW" class="hidden" style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="pnI" checked> <span id="pnIT"></span></label>
+    <div class="small" id="pnE" style="color:var(--bad,#c0392b);margin-top:8px"></div>
+    <div class="mfoot"><button type="button" class="btn sec" id="pnC">Cancelar</button><button class="btn" type="submit">Salvar</button></div></form></div>`;
+  document.body.appendChild(ov);percPrender(ov);const q=i=>ov.querySelector(i);
+  const atu=()=>{const inv=percInverso(q('#pnN').value);q('#pnIW').classList.toggle('hidden',!inv);q('#pnIW').style.display=inv?'flex':'none';q('#pnIT').innerHTML=inv?'Criar também o inverso: <b>'+esc(inv)+'</b>':''};
+  q('#pnN').addEventListener('input',atu);atu();q('#pnC').onclick=ov.__fechar;
+  q('#pnK').addEventListener('blur',e=>{if(e.target.value.trim()!=='')e.target.value=fmtNum(parseBRL(e.target.value))});
+  q('#pnF').onsubmit=e=>{e.preventDefault();const nome=q('#pnN').value.trim(),km=q('#pnK').value.trim()===''?null:parseBRL(q('#pnK').value),er=q('#pnE');
+    if(!nome){er.textContent='Preencha: Percurso';return}
+    const lista=[...percursos()],ja=n=>lista.some(p=>p.nome.toLowerCase()===n.toLowerCase());
+    if(ja(nome)){er.textContent='Já existe um percurso com esse nome.';return}
+    if(km!=null&&!(km>0)){er.textContent='Km usual: digite um número maior que zero ou deixe em branco.';return}
+    lista.push({nome,km});const inv=percInverso(nome);if(inv&&q('#pnI').checked&&!ja(inv))lista.push({nome:inv,km});
+    percGrava(lista);ov.remove();if(aoSalvar)aoSalvar(nome)}}
+function formPercursos(){
+  const ov=document.createElement('div');ov.className='ov';document.body.appendChild(ov);
+  let tmp=percursos().map(p=>({orig:p.nome,nome:p.nome,km:p.km?fmtNum(p.km):''}));
+  const ler=()=>ov.querySelectorAll('[data-pi]').forEach(el=>{const t=tmp[+el.dataset.pi];if(t)t[el.dataset.pk]=el.value});
+  const draw=()=>{ov.innerHTML=`<div class="modal"><h2>Percursos</h2><div class="small muted">Os percursos aparecem no campo Sentido de Viagens e caronas, com o mais usado primeiro. O Km usual só vale para o primeiro lançamento; depois vale o Km do último lançamento do percurso.</div>
+    ${tmp.length?tmp.map((p,i)=>`<div class="card" style="margin-top:10px;padding:10px"><div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))"><div class="field"><label>Percurso</label><input class="inp" data-pi="${i}" data-pk="nome" autocomplete="off" value="${esc(p.nome)}" placeholder="Ex.: Centro > Aeroporto"></div><div class="field"><label>Km usual</label><input class="inp num" inputmode="decimal" data-pi="${i}" data-pk="km" value="${esc(p.km)}" placeholder="Opcional"></div></div>
+      <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button type="button" class="btn sec sm" data-pinv="${i}">↔ Criar inverso</button><button type="button" class="btn sec sm" data-pdel="${i}">🗑 Excluir</button></div></div>`).join(''):'<div class="empty" style="margin-top:10px">Nenhum percurso cadastrado.</div>'}
+    <button type="button" class="btn sec sm" id="pAdd" style="margin-top:8px">＋ Adicionar percurso</button><div class="small muted" style="margin-top:6px">Renomear um percurso atualiza os lançamentos dele. Excluir não apaga os lançamentos.</div><div class="small" id="pErr" style="color:var(--bad,#c0392b);margin-top:6px"></div>
+    <div class="mfoot"><button class="btn sec" id="pCan">Cancelar</button><button class="btn" id="pOk">Salvar</button></div></div>`;
+    ov.querySelector('#pCan').onclick=ov.__fechar;
+    ov.querySelector('#pAdd').onclick=()=>{ler();const vz=tmp.findIndex(p=>!p.nome.trim());if(vz>=0){toast('Preencha o percurso em branco antes de adicionar outro.');return}tmp.push({orig:null,nome:'',km:''});ov.__tocado=1;draw();const el=ov.querySelector(`[data-pi="${tmp.length-1}"][data-pk="nome"]`);if(el){el.scrollIntoView({block:'center'});el.focus()}};
+    ov.querySelectorAll('[data-pinv]').forEach(b=>b.onclick=()=>{ler();const i=+b.dataset.pinv,inv=percInverso(tmp[i].nome);if(!inv){toast('Para criar o inverso, escreva o percurso como Origem > Destino.');return}
+      if(tmp.some(p=>p.nome.trim().toLowerCase()===inv.toLowerCase())){toast('O inverso já está na lista.');return}tmp.splice(i+1,0,{orig:null,nome:inv,km:tmp[i].km});ov.__tocado=1;draw()});
+    ov.querySelectorAll('[data-pdel]').forEach(b=>b.onclick=async()=>{ler();const i=+b.dataset.pdel,p=tmp[i];
+      if(!await confirma(`O percurso <b>${esc(p.nome||'em branco')}</b> sai da lista. Os lançamentos que já usaram esse nome <b>continuam como estão</b>.`,'Excluir percurso',{titulo:'Excluir percurso?',perigo:true}))return;
+      if(p.orig!=null)percGrava(percursos().filter(x=>x.nome!==p.orig));tmp.splice(i,1);draw();toast('Percurso excluído')});
+    ov.querySelector('#pOk').onclick=()=>{ler();const er=ov.querySelector('#pErr'),lista=tmp.filter(p=>p.nome.trim()),vistos=new Set();
+      for(const p of lista){const k=p.nome.trim().toLowerCase();if(vistos.has(k)){er.textContent='Há dois percursos com o nome "'+p.nome.trim()+'".';return}vistos.add(k);
+        if(p.km.trim()!==''&&!(parseBRL(p.km)>0)){er.textContent='Km usual de "'+p.nome.trim()+'": digite um número maior que zero ou deixe em branco.';return}}
+      let ren=0;lista.forEach(p=>{const n=p.nome.trim();if(p.orig!=null&&p.orig!==n){S.tb_carona.forEach(r=>{if(r.sentido===p.orig){r.sentido=n;ren++}})}});
+      if(ren)salvar('tb_carona');percGrava(lista.map(p=>({nome:p.nome,km:p.km.trim()===''?0:parseBRL(p.km)})));ov.remove();toast('Percursos salvos');render()};
+    ov.querySelectorAll('[data-pi][data-pk="km"]').forEach(el=>el.addEventListener('blur',()=>{if(el.value.trim()!==''&&parseBRL(el.value)>0)el.value=fmtNum(parseBRL(el.value))}))};
+  percPrender(ov);draw()}
 function formCarona(r,dataPadrao){
   if(!(r&&r.id)&&semVeiculo())return;
-  const pc=cfg().precoCarona||0,ti=cfg().caronaIda||'',tv=cfg().caronaVolta||'',ops=[ti,tv].filter(Boolean);
-  r=r||{data:dataPadrao||hoje(),sentido:ti,veiculo:cfg().veiculoPadrao,passageiros:3,valor:3*pc};
-  const f=openForm({titulo:r.id?'Editar viagem ou carona':'Nova viagem ou carona',sub:pc?`Soma na meta diária e no Resultado líquido. Valor sugerido: passageiros × ${brl(pc)} (ajuste em Opções › Metas e preferências).`:'Soma na meta diária e no Resultado líquido. Dica: informe o preço por passageiro e os trajetos em ⚙ Opções › Metas e preferências.',
-    campos:[{k:'data',l:'Data',t:'date',req:1},ops.length?{k:'sentido',l:'Sentido',t:'select',op:[...new Set([...ops,'Outro',...(r.sentido&&!ops.includes(r.sentido)&&r.sentido!=='Outro'?[r.sentido]:[])])]}:{k:'sentido',l:'Trajeto',t:'text',ph:'Ex.: Centro → Aeroporto'},
+  const pc=cfg().precoCarona||0,ops=percOrd().map(p=>p.nome);
+  r=r||{data:dataPadrao||hoje(),sentido:ops[0]||'',veiculo:cfg().veiculoPadrao,passageiros:3,valor:3*pc};
+  // V139: em lançamento novo, o Km vem do último lançamento do mesmo percurso e veículo (ou do Km usual do percurso); sempre editável
+  const kmPref=(se,ve)=>{const l=(S.tb_carona||[]).map((x,i)=>[x,i]).filter(([x])=>x.sentido===se&&x.veiculo===ve&&+x.km>0).sort((p,q)=>(q[0].data>p[0].data?1:q[0].data<p[0].data?-1:q[1]-p[1]))[0];
+    if(l)return {km:l[0].km,data:l[0].data};const pr=percursos().find(p=>p.nome===se);return pr&&+pr.km>0?{km:pr.km,usual:1}:null};
+  const ultReg=(se,ve)=>(S.tb_carona||[]).map((x,i)=>[x,i]).filter(([x])=>x.sentido===se&&x.veiculo===ve&&+x.passageiros>0).sort((p,q)=>(q[0].data>p[0].data?1:q[0].data<p[0].data?-1:q[1]-p[1]))[0];
+  const pasPref=(se,ve)=>{const l=ultReg(se,ve);return l?{n:+l[0].passageiros,v:pc?(+l[0].passageiros)*pc:+l[0].valor||0}:null};
+  const novoC=!r.id,u0=novoC?kmPref(r.sentido,r.veiculo):null,p0=novoC?pasPref(r.sentido,r.veiculo):null;if(u0&&(r.km==null||r.km===''))r=Object.assign({},r,{km:u0.km});
+  if(p0)r=Object.assign({},r,{passageiros:p0.n,valor:p0.v});
+  const f=openForm({titulo:r.id?'Editar viagem ou carona':'Nova viagem ou carona',sub:pc?`Soma na meta diária e no Resultado líquido. Valor sugerido: passageiros × ${brl(pc)} (ajuste em Opções › Metas e preferências).`:'Soma na meta diária e no Resultado líquido. Dica: informe o preço por passageiro em ⚙ Opções › Metas e preferências e os percursos em ⚙ Opções › Percursos.',
+    campos:[{k:'data',l:'Data',t:'date',req:1},ops.length||(r.sentido&&r.id)?{k:'sentido',l:'Sentido',t:'select',op:[...new Set([...ops,...(r.sentido&&!ops.includes(r.sentido)?[r.sentido]:[])])]}:{k:'sentido',l:'Trajeto',t:'text',ph:'Ex.: Centro > Aeroporto'},
       {k:'passageiros',l:'Passageiros',t:'int'},{k:'valor',l:'Valor recebido (R$)',t:'money',req:1},
       {k:'km',l:'Km rodados (opcional)',t:'num',help:AJUDA_KM_CAR,calc:1,aviso:AV_KM},{k:'veiculo',l:'Veículo',t:'select',op:VEICS()},{k:'obs',l:'Observação (embarque/desembarque)',t:'textarea',full:1}],
     val:r,onSave:o=>upsert('tb_carona',Object.assign({id:r.id||uid('c')},o)),onDel:r.id?()=>remover('tb_carona',r.id):null});
   f.g('passageiros').addEventListener('input',e=>{if(!pc)return;const n=parseInt(e.target.value,10)||0;f.g('valor').value=brl(n*pc,1)});
+  const ov=f.g('sentido').closest('.ov'),se=f.g('sentido'),wr=se.closest('[data-w]');if(se.tagName==='SELECT'&&r.sentido&&!ops.includes(r.sentido))se.dataset.leg=r.sentido;
+  // botão ＋ Novo percurso ao lado do Sentido, como o ＋ Novo veículo
+  {wr.classList.add('full');const row=document.createElement('div');row.className='veRow';se.parentNode.insertBefore(row,se);row.appendChild(se);
+    row.insertAdjacentHTML('beforeend','<button type="button" class="btn sec sm veNovo" aria-label="Cadastrar um novo percurso">＋ Novo<span class="vnX">&nbsp;percurso</span></button>');
+    row.querySelector('.veNovo').onclick=()=>formPercursoNovo(nome=>{if(se.tagName==='SELECT'){const ns=percOrd().map(p=>p.nome);se.innerHTML=[...new Set([...ns,...(se.dataset.leg?[se.dataset.leg]:[])])].map(n=>`<option>${esc(n)}</option>`).join('')}se.value=nome;ov.__tocado=1;se.dispatchEvent(new Event('change',{bubbles:true}));const er=ov.querySelector('#fErr');if(er)er.textContent=''})}
+  if(novoC){const kmEl=f.g('km'),h=document.createElement('span');h.className='small muted';h.style.cssText='display:block;margin:4px 0';
+    const hp=kmEl.closest('[data-w]').querySelector('#h_km');hp.parentNode.insertBefore(h,hp);let auto=!!u0,mexeu=false;
+    const mostra=u=>{if(u){kmEl.value=fmtNum(u.km);h.innerHTML=u.usual?'↺ Km usual do percurso ('+fmtNum(u.km)+' km). <b class="dest">Edite se o percurso mudou.</b>':'↺ Preenchido com o último lançamento deste sentido ('+fmtNum(u.km)+' km, de '+fmtD(u.data)+'). <b class="dest">Edite se o percurso mudou.</b>';auto=true}else{if(auto&&!mexeu)kmEl.value='';h.textContent='';auto=false}};
+    mostra(u0);
+    kmEl.addEventListener('input',()=>{mexeu=true;auto=false;h.textContent=''});
+    const troca=()=>{if(mexeu)return;mostra(kmPref(f.g('sentido').value,f.g('veiculo').value))};
+    f.g('sentido').addEventListener('change',troca);f.g('sentido').addEventListener('input',troca);f.g('veiculo').addEventListener('change',troca)
+    // passageiros (e o valor) também vêm do último lançamento do percurso, com destaque para o motorista conferir
+    const pEl=f.g('passageiros'),vEl=f.g('valor'),ph=document.createElement('span');ph.className='small muted';ph.style.cssText='display:block;margin:4px 0';pEl.closest('[data-w]').appendChild(ph);
+    let pAuto=!!p0,pMexeu=false,vMexeu=false;
+    const pMostra=u=>{if(u){pEl.value=String(u.n);if(!vMexeu)vEl.value=brl(u.v,1);pEl.classList.add('sugerido');ph.innerHTML='↺ Do último lançamento deste sentido ('+u.n+(u.n===1?' passageiro':' passageiros')+'). <b class="dest">Confira se mudou.</b>';pAuto=true}else{if(pAuto&&!pMexeu){pEl.value='3';if(!vMexeu)vEl.value=brl(3*pc,1)}pEl.classList.remove('sugerido');ph.textContent='';pAuto=false}};
+    pMostra(p0);
+    pEl.addEventListener('input',e=>{if(e.isTrusted){pMexeu=true;pAuto=false;pEl.classList.remove('sugerido');ph.textContent=''}});
+    vEl.addEventListener('input',e=>{if(e.isTrusted)vMexeu=true});
+    const pTroca=()=>{if(pMexeu)return;pMostra(pasPref(f.g('sentido').value,f.g('veiculo').value))};
+    f.g('sentido').addEventListener('change',pTroca);f.g('sentido').addEventListener('input',pTroca);f.g('veiculo').addEventListener('change',pTroca)}
 }
 
 /* ---------- V115: 🛵 iFood (entregador) — mesmas tabelas de corridas e repasses, com plataforma 'iFood' ---------- */
@@ -2199,15 +2282,14 @@ function vCorridas(){
 function vCarona(){
   {const g=mesGuard();if(g)return g}
   const L=S.tb_carona.filter(fVeic),ym=UI.mes,m=caronaMes(ym);
-  const TI=cfg().caronaIda||'',TV=cfg().caronaVolta||'',ida=TI?m.filter(r=>r.sentido===TI):[],vol=TV?m.filter(r=>r.sentido===TV):[];
+  const porP=Object.values(m.reduce((o,r)=>{const k=r.sentido||'Sem percurso';(o[k]=o[k]||{n:k,rows:[]}).rows.push(r);return o},{})).sort((x,y)=>sum(y.rows,r=>r.valor)-sum(x.rows,r=>r.valor));
   const comb=sum(custosMes(ym).filter(r=>r.cat==='Combustível'),r=>r.valor);
   let h=`<div class="toolbar">${monthPicker(mesIni())}${veicPicker()}<span class="sp"></span><button class="btn sm" data-new="carona">＋ Viagem ou carona</button></div>${mesNota()}
   <div class="grid cards" style="margin-bottom:12px">
     ${(()=>{const hj=S.tb_carona.filter(fVeic).filter(r=>r.data===hoje());return kpi('Recebido hoje',brl(sum(hj,r=>r.valor)),hj.length?hj.length+(hj.length===1?' viagem · ':' viagens · ')+sum(hj,r=>r.passageiros)+' passageiros':'Nenhuma viagem ou carona hoje','hl')})()}
     ${kpi('Recebido no mês',brl(sum(m,r=>r.valor)),m.length+(m.length===1?' viagem':' viagens'),'hl')}
     ${kpi('Passageiros',sum(m,r=>r.passageiros),m.length?'média '+(sum(m,r=>r.passageiros)/m.length).toFixed(1).replace('.',',')+' por viagem':'')}
-    ${TI?kpi(esc(TI),brl(sum(ida,r=>r.valor)),ida.length+' viagens'):''}
-    ${TV?kpi(esc(TV),brl(sum(vol,r=>r.valor)),vol.length+' viagens'):''}
+    ${porP.map(g=>kpi(esc(g.n),brl(sum(g.rows,r=>r.valor)),g.rows.length+(g.rows.length===1?' viagem':' viagens')+(sum(g.rows,r=>r.km)?' · '+fmtNum(sum(g.rows,r=>r.km))+' km':''))).join('')}
     ${kpiComb('Viagens e caronas × '+nomeEn(),'o total de viagens e caronas',sum(m,r=>r.valor),comb)}
   </div>`;
   h+=groups(L,{key:'data',chave:'car',vazio:'Nenhuma viagem ou carona lançada.',
@@ -2964,14 +3046,15 @@ async function gerarDocx(M,geradoEm){
 /* ---------- opções ---------- */
 function formCfg(){
   const c=cfg();
-  openForm({titulo:usoTrab()?'Metas e preferências':'Preferências',campos:[...(usoTrab()?[{k:'metaDiaria',l:'Meta diária (R$)',t:'money',req:1}]:[]),...(caronaOn()?[{k:'precoCarona',l:'Preço para rateio entre os passageiros (R$)',t:'money'},{k:'caronaIda',l:'Trajeto de ida da carona',t:'text',ph:'Ex.: Centro → Aeroporto'},{k:'caronaVolta',l:'Trajeto de volta da carona',t:'text',ph:'Ex.: Aeroporto → Centro'}]:[]),
+  const fc=openForm({titulo:usoTrab()?'Metas e preferências':'Preferências',campos:[...(usoTrab()?[{k:'metaDiaria',l:'Meta diária (R$)',t:'money',req:1}]:[]),...(caronaOn()?[{k:'precoCarona',l:'Preço para rateio entre os passageiros (R$)',t:'money',help:'Os percursos da carona (ida, volta e outros) ficam em <a href="#" data-goperc style="color:var(--blue,#1f6feb);font-weight:700;text-decoration:underline">⚙ Opções &gt; 🧭 Percursos</a>. Toque para abrir.'}]:[]),
     ...(usoTrab()?[{k:'dias',l:'Dias que contam para a meta',t:'text',full:1,help:'Números separados por vírgula: 0=Dom, 1=Seg … 6=Sáb. Hoje: '+c.diasMeta.map(d=>WD[d]).join(', ')}]:[]),
     {k:'veiculoPadrao',l:'Veículo padrão nos lançamentos',t:'select',op:VEICS()},
     {k:'pais',l:'País onde você roda',t:'select',op:[...new Set(PAISES.map(p=>p[1]).concat(['Outro país']))],help:'Fora do Brasil, as telas só do Brasil ('+(recVe('impostos')?'Impostos/Carnê-Leão, ':'')+'Multas, CNH) ficam ocultas.'},
     {k:'moeda',l:'Moeda de exibição',t:'select',op:Object.keys(MOEDAS).map(k=>k+' – '+MOEDAS[k][2]),help:'Muda só o símbolo e o formato dos valores. Não converte nada.'}],
     val:{metaDiaria:c.metaDiaria,precoCarona:c.precoCarona,caronaIda:c.caronaIda||'',caronaVolta:c.caronaVolta||'',dias:c.diasMeta.join(','),veiculoPadrao:c.veiculoPadrao,pais:c.pais&&c.pais!=='OUT'?c.pais:(c.pais==='OUT'?'Outro país':'Brasil'),moeda:moedaCod()+' – '+MOEDAS[moedaCod()][2]},
     onSave:o=>{const d=usoTrab()?[...new Set(o.dias.split(/[,; ]+/).map(Number).filter(x=>x>=0&&x<=6))].sort():c.diasMeta;if(!d.length)return'Informe ao menos um dia.';
-      Object.assign(c,{...(usoTrab()?{metaDiaria:o.metaDiaria}:{}),...(caronaOn()?{precoCarona:o.precoCarona||0,caronaIda:(o.caronaIda||'').trim(),caronaVolta:(o.caronaVolta||'').trim()}:{}),diasMeta:d,veiculoPadrao:o.veiculoPadrao,pais:o.pais,moeda:String(o.moeda||'BRL').split(' ')[0],ok_meta:true});salvar('tb_config');audit('Edição','Configurações',`Meta diária ${brl(c.metaDiaria)} · carona ${brl(c.precoCarona)}/pass. · veículo padrão ${c.veiculoPadrao}`);render();toast('Preferências salvas')}});
+      Object.assign(c,{...(usoTrab()?{metaDiaria:o.metaDiaria}:{}),...(caronaOn()?{precoCarona:o.precoCarona||0}:{}),diasMeta:d,veiculoPadrao:o.veiculoPadrao,pais:o.pais,moeda:String(o.moeda||'BRL').split(' ')[0],ok_meta:true});salvar('tb_config');audit('Edição','Configurações',`Meta diária ${brl(c.metaDiaria)} · carona ${brl(c.precoCarona)}/pass. · veículo padrão ${c.veiculoPadrao}`);render();toast('Preferências salvas')}});
+  {const a=fc&&fc.g('precoCarona')&&fc.g('precoCarona').closest('.ov').querySelector('[data-goperc]');if(a)a.onclick=e=>{e.preventDefault();formPercursos()}}
 }
 function formVeic(opt){opt=opt||{};
   const ov=document.createElement('div');ov.className='ov';
@@ -3723,6 +3806,7 @@ function aplicaAjustes(){{const mc=document.getElementById('mCfg');if(mc)mc.text
   {const vb=document.querySelector('.menu [data-m="prevap"]');if(vb)vb.classList.toggle('hidden',!ehPrincipalReal())}
   {const ab=document.querySelector('.menu [data-m="avisos"]');if(ab)ab.classList.toggle('hidden',!ehPrincipalReal())}
   {const ov=document.getElementById('optVer');if(ov){const eu=String(LOGADO||'').toLowerCase()===ADMIN_MASTER;ov.classList.toggle('hidden',!eu);const n=document.getElementById('optVerN');if(n)n.textContent=VERSAO}} // versão no fim de Opções: só para o admin principal
+  {const pc=document.querySelector('.menu [data-m="perc"]');if(pc)pc.classList.toggle('hidden',!caronaOn())}
   const pb=document.querySelector('.menu [data-m="parc"]');if(pb)pb.classList.toggle('hidden',recOff('parceiros'));
   {const w=document.getElementById('whoName');if(w){let sl=document.getElementById('whoSelo');if(!sl){sl=document.createElement('span');sl.id='whoSelo';sl.className='selo';sl.textContent='💚 Apoiador';w.insertAdjacentElement('afterend',sl)}const ver=VISAO?VISAO==='apoiador':(SOU_APOIADOR&&!ehMaster()&&!invIsAdmin);sl.classList.toggle('hidden',!ver);const hs=document.getElementById('hdrSelo');if(hs)hs.classList.toggle('hidden',!ver)}}
   document.querySelectorAll('[data-fab="carne"]').forEach(e=>e.classList.toggle('hidden',recOff('impostos')));
@@ -6467,7 +6551,7 @@ const GUIA=[
    m:()=>'Meta do dia e do mês, calendário, ganhos, R$/hora, R$/viagem, R$/km, previsão do mês'+rv('impostos',' e Carnê-Leão')+'.',acts:[['⚡ Lançar meu primeiro dia',()=>fecharDia()],['＋ Corridas',()=>formCorrida()]]},
  {t:'🧾 Repasses semanais',rec:'corridas',aba:'corridas',x:()=>`É o valor que a Uber ou a 99 deposita na sua conta a cada semana. Lançar o repasse permite <b>conferir</b> se bate com a soma dos dias lançados${rv('impostos',' e ajuda a calcular o Carnê-Leão quando não há extrato')}.`,
    m:()=>'Conciliação na aba Corridas'+rv('impostos',' e base do Carnê-Leão')+'. Repasse com aviso âmbar (sem dias lançados ou com diferença) tem um botão que leva ao Diário nas datas do repasse: lance ou corrija os dias e volte para conferir.',acts:[['＋ Repasse semanal',()=>formRepasse()]]},
- {t:'🧑‍🤝‍🧑 Viagens e caronas',rec:'carona',aba:'carona',x:()=>`Se você divide o custo do trajeto (combustível e pedágio) com amigos ou colegas, por exemplo no caminho para o trabalho, ou usa a <b>BlaBlaCar</b> para Viagens, lance cada viagem na aba <b>Viagens e caronas</b>.<br><br>Ou se você dirige no dia a dia e só quer acompanhar o custo do seu veículo, esta aba também é para você.<br><br>A Viagens e carona também tem <b>km rodados</b>, com a mesma calculadora 🧮 das Corridas. Vale preencher todos os campos.${rv('impostos',`<br><br><b>Sobre o imposto.</b> Não existe norma específica da Receita Federal sobre carona solidária. O Rodaliq parte do princípio de que dividir o custo do trajeto é rateio, não ganho — e rateio não aumenta o seu patrimônio! Esta é uma interpretação, não uma orientação oficial: confirme com um Contador antes de decidir.${refBloco(REF_CARONA)}`)}`,
+ {t:'🧑‍🤝‍🧑 Viagens e caronas',rec:'carona',aba:'carona',x:()=>`Se você divide o custo do trajeto (combustível e pedágio) com amigos ou colegas, por exemplo no caminho para o trabalho, ou usa a <b>BlaBlaCar</b> para Viagens, lance cada viagem na aba <b>Viagens e caronas</b>.<br><br>Ou se você dirige no dia a dia e só quer acompanhar o custo do seu veículo, esta aba também é para você.<br><br>A Viagens e carona também tem <b>km rodados</b>, com a mesma calculadora 🧮 das Corridas. Vale preencher todos os campos.<br><br><b>Menos digitação.</b> Ao escolher o sentido, o app já preenche o <b>Km rodados</b> e os <b>Passageiros</b> (com o valor do rateio) com o último lançamento do mesmo sentido e veículo; os campos sugeridos trazem um aviso destacado. Confira e edite se mudou.<br><br><b>Percursos.</b> Cadastre os seus trajetos (por exemplo, o de todo dia e o de fim de semana) em <b>＋ Novo percurso</b>, ao lado do Sentido, ou em ⚙ Opções &gt; 🧭 Percursos, onde também dá para renomear, criar o inverso e excluir. O <b>Km usual</b> é opcional e vale só para o primeiro lançamento do percurso. Na lista de Sentido, o mais usado vem primeiro; no Painel, cada percurso do mês ganha o seu cartão.${rv('impostos',`<br><br><b>Sobre o imposto.</b> Não existe norma específica da Receita Federal sobre carona solidária. O Rodaliq parte do princípio de que dividir o custo do trajeto é rateio, não ganho — e rateio não aumenta o seu patrimônio! Esta é uma interpretação, não uma orientação oficial: confirme com um Contador antes de decidir.${refBloco(REF_CARONA)}`)}`,
    m:()=>'Card de Viagens e caronas, meta do dia e do mês'+rv('impostos',', Carnê-Leão')+'.',acts:[['＋ Viagem ou carona',()=>formCarona()]]},
  {t:'🛵 iFood (entregador)',rec:'ifood',aba:'ifood',x:()=>`Se você faz entregas pelo <b>iFood</b>, lance o ganho de cada dia na aba <b>🛵 iFood</b> (<b>＋ iFood</b>) ou em <b>⚡ Atalhos &gt; iFood (lançar o dia)</b>: valor do dia, entregas, tempo online, <b>km rodados</b> (com a calculadora 🧮) e o veículo. Cada dia pode ter um lançamento por veículo.<br><br><b>Repasses semanais:</b> é o que o iFood deposita na sua conta. Lance em <b>⚡ Atalhos &gt; iFood (repasse semanal)</b> (ou na subaba <b>Repasses semanais</b>) para <b>conferir</b> com a soma dos dias. Os repasses <b>não somam na meta</b>, para não contar o mesmo dinheiro duas vezes: servem para conferir${rv('impostos',' e para o Carnê-Leão')}.<br><br><b>Veículo:</b> em ⚙ Opções &gt; Veículos você pode cadastrar <b>Carro, Moto ou Bicicleta</b> (comum ou elétrica). Em Custos há categorias para quem entrega: bag/mochila térmica, celular e plano de dados e equipamento de proteção. Quando o veículo escolhido é uma <b>bicicleta</b>, a lista de categorias mostra só o que serve para ela (manutenção, seguro, parcela/aluguel, bag, celular e plano de dados, equipamento e, na elétrica, <b>recarga da bateria</b>); combustível, troca de óleo, revisão, IPVA, estacionamento, lavagem e multa saem da lista. Carro e moto continuam com tudo.<br><br><b>Primeiros passos:</b> se você marcou <b>Entregas</b> em ⚙ Meu perfil, o card do Painel passa a mostrar os passos de entregador (veículo, meta, primeiro lançamento no iFood, % de tributação, primeiro custo e perfil); quem anda de bicicleta não precisa lançar abastecimento nem km.<br><br><b>Meta:</b> o iFood soma na meta do dia junto com Uber, 99${rv('carona',' e Viagens e caronas')}, e entra no Painel${rv('relatorios',', nos relatórios')} e no custo-benefício por veículo.${foraBR()||!recVe('impostos')?'':`<br><br><b>Imposto:</b> na própria aba iFood, o card <b>🧾 Imposto do iFood</b> tem o <b>% de Tributação</b> (padrão 10%, nunca abaixo de 10%): altere só conforme a orientação do seu <b>Contador</b>. O valor é salvo ao apertar Enter ou sair do campo. A opção <b>Enviar iFood para o Carnê-Leão</b> liga ou desliga o iFood na base do imposto: desligue se a sua operadora logística já desconta o imposto na fonte.<br><br>${TXT_IFOOD_EST}<br><br>${TXT_IFOOD_OL}${refBloco(REF_IFOOD)}`}`,
    m:()=>'Meta do dia e do mês, card do iFood, calendário, resultado líquido, R$/hora e R$/entrega'+rv('relatorios',', relatórios')+rv('impostos',' e Carnê-Leão (se a opção Enviar iFood para o Carnê-Leão estiver ligada)')+'.',acts:[['＋ iFood (lançar o dia)',()=>formIfood()],['＋ Repasse semanal',()=>formRepasseIfood()]]},
@@ -7087,7 +7171,7 @@ function janelaPessoal(){
     if(id==='pjGo'){ov.remove();guiaEntregas()}});
 }
 // V128: backup, exportação e importação só tratam o que a pessoa enxerga pelos níveis das funcionalidades; o que está oculto fica como está
-const CFG_FEAT={carona:['precoCarona','caronaIda','caronaVolta','carneCarona'],ifood:['ifoodTrib','ifoodTribRev','ifoodCarne','entJanelaVista'],agenda:['agenda'],reservas:['reservas'],impostos:['descontoSimplificado'],pessoal:['trajetos','viagens','lembretes','mvAjuste','pesJanelaVista']};
+const CFG_FEAT={carona:['precoCarona','caronaIda','caronaVolta','percursos','carneCarona'],ifood:['ifoodTrib','ifoodTribRev','ifoodCarne','entJanelaVista'],agenda:['agenda'],reservas:['reservas'],impostos:['descontoSimplificado'],pessoal:['trajetos','viagens','lembretes','mvAjuste','pesJanelaVista']};
 function dadosVis(){const o={};
   TBS.forEach(t=>{
     if(t==='tb_carona'){if(caronaOn())o[t]=S[t];return}
@@ -7627,7 +7711,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('#fabWrap'))$('#fabMe
 $('#optBtn').onclick=e=>{e.stopPropagation();$('#bellMenu').classList.add('hidden');$('#perfMenu').classList.add('hidden');const m=$('#optMenu');m.classList.toggle('hidden');if(!m.classList.contains('hidden'))posMenu(m,$('#optBtn'))};
 window.addEventListener('scroll',()=>{['bellMenu','optMenu','perfMenu'].forEach(id=>{const m=document.getElementById(id);if(m&&!m.classList.contains('hidden')&&window.innerWidth<=640)posMenu(m,document.getElementById(id==='bellMenu'?'bellBtn':id==='perfMenu'?'perfBtn':'optBtn'))})},{passive:true});
 document.addEventListener('click',e=>{if(!e.target.closest('#optWrap'))$('#optMenu').classList.add('hidden');if(!e.target.closest('#perfWrap'))$('#perfMenu').classList.add('hidden');if(!e.target.closest('#bellWrap'))$('#bellMenu').classList.add('hidden')});
-const MENU_ACOES={foto:formFoto,falar:formFalar,apoio:formApoiar,corrigir:async()=>{try{await ajuCarregar()}catch(e){}formCorrigir()},excluir:formExcluirConta,cfg:formCfg,veic:formVeic,parc:formParceiros,cnh:formCnh,tema:formTema,onb:()=>primeiroAcesso(false),termos:()=>verTermos(),aud:verAuditoria,pass:formSenha,mfa:mfaTela,prevap:()=>prevApoiador(true),avisos:()=>formAvisos(),exp:exportar,imp:()=>$('#impFile').click(),desf:desfazImportacao,out:sair};
+const MENU_ACOES={foto:formFoto,falar:formFalar,apoio:formApoiar,corrigir:async()=>{try{await ajuCarregar()}catch(e){}formCorrigir()},excluir:formExcluirConta,cfg:formCfg,veic:formVeic,perc:formPercursos,parc:formParceiros,cnh:formCnh,tema:formTema,onb:()=>primeiroAcesso(false),termos:()=>verTermos(),aud:verAuditoria,pass:formSenha,mfa:mfaTela,prevap:()=>prevApoiador(true),avisos:()=>formAvisos(),exp:exportar,imp:()=>$('#impFile').click(),desf:desfazImportacao,out:sair};
 const menuClique=id=>e=>{const b=e.target.closest('[data-m]');if(!b)return;$(id).classList.add('hidden');const f=MENU_ACOES[b.dataset.m];if(f)f()};
 $('#optMenu').onclick=menuClique('#optMenu');
 $('#perfMenu').onclick=menuClique('#perfMenu');
