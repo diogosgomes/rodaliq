@@ -6672,14 +6672,16 @@ function termosAvisoAtualizado(previa,nv){
   const o=document.createElement('div');o.className='ov';o.style.zIndex='75';
   o.innerHTML=`<div class="modal" style="max-width:440px"><h2>📄 Atualizamos os Termos e a Política</h2><p class="small">Agora você também vê <b>${esc(lista)}</b>. Incluímos nos Termos e na Política o que muda para você: o que o recurso faz e, se for o caso, quais dados ele guarda. Nada muda no que você já usava. Qualquer dúvida é só falar com a gente pelo e-mail <b>${TERMOS_MAIL}</b>.</p><div class="mfoot"><button class="btn sec" id="tvL">Ler</button><button class="btn" id="tvO">De acordo</button></div></div>`;
   document.body.appendChild(o);o.__fechar=()=>{};
-  o.querySelector('#tvO').onclick=()=>{if(!previa){const a=cfg().aceite||{};cfg().aceite=Object.assign({},a,{tags:termosTagsVistas(),tagsEm:new Date().toISOString()});salvar('tb_config');audit('Termos atualizados','Configurações','📄 De acordo na atualização: '+lista+' · versão de '+termosRot(TERMOS_V))}o.remove()};
+  o.querySelector('#tvO').onclick=()=>{if(!previa){const a=cfg().aceite||{},F=termosFlags(),vis=nv.filter(x=>F[x.tag]).map(x=>x.nome); // V144: o histórico só cita o que a pessoa realmente enxerga na hora do "De acordo"
+      cfg().aceite=Object.assign({},a,{tags:termosTagsVistas(F),tagsEm:new Date().toISOString()});salvar('tb_config');audit('Termos atualizados','Configurações','📄 De acordo na atualização'+(vis.length?': '+(vis.length>1?vis.slice(0,-1).join(', ')+' e '+vis[vis.length-1]:vis[0]):'')+' · versão de '+termosRot(TERMOS_V))}o.remove()};
   o.querySelector('#tvL').onclick=()=>verTermos('termos')}
 async function aceiteDoPedido(){ // V130: se a pessoa já aceitou no pedido de convite, o aceite vale (com data e hora do envio) e não pede de novo
   try{if(cfg().aceite&&cfg().aceite.versao)return;if(!invProd()||!DB)return;const {data,error}=await DB.rpc('rodaliq_meu_aceite');if(error||!data||!data.v||!data.em)return;
     cfg().aceite={versao:data.v,em:data.em,origem:'pedido',tags:Array.isArray(data.t)?data.t:[]};salvar('tb_config');
     const d=new Date(data.em),p=n=>String(n).padStart(2,'0');
     audit('Termos aceitos','Configurações','📄 Termos aceitos no pedido de convite em '+p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())+' · versão de '+termosRot(data.v))}catch(e){}}
-function checarTermos(){return aceiteDoPedido().then(()=>checarTermos0())}
+let AJU_CARGA=null; // os níveis das funcionalidades (AJU.rec) precisam estar carregados antes de comparar o que a pessoa vê com o que já aceitou
+function checarTermos(){return Promise.resolve(AJU_CARGA).catch(()=>{}).then(()=>aceiteDoPedido()).then(()=>checarTermos0())}
 function checarTermos0(){return new Promise(res=>{
   const a=cfg().aceite;
   if(a&&a.versao===TERMOS_V){const F=termosFlags(),nv=TERMOS_SECOES.filter(s=>F[s.tag]&&!(a.tags||[]).includes(s.tag));if(nv.length)termosAvisoAtualizado(false,nv);return res(true)}
