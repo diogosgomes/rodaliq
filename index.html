@@ -3715,7 +3715,7 @@ async function senAdminRender(box){
     UI.senF='atendido';await excAdminCache(true);atualizaSino();senAdminRender(box);admContagens()})}
 /* ---------- V55: 🤝 Apoiadores — contribuição voluntária. Não trava nada e não existe cobrança ---------- */
 // V56: ajustes guardados no banco (tb_ajustes), para mudar sem subir versão nova
-const AJU_PADRAO={ativo:true,nivel:'todos',pix:'contato@rodaliq.com.br',valores:[10,25,50],sugerido:25,aviso:true,dias:30,apDias:30,rec:{agenda:'master',ifood:'master',carona:'todos',pessoal:'todos',impostos:'todos',parceiros:'master',relatorios:'todos',reservas:'todos',rodacalc:'master',agimp:'master',foto:'master'},msg60:null,auto:{geral:'on',correcao:'manual'}};
+const AJU_PADRAO={ativo:true,nivel:'todos',pix:'contato@rodaliq.com.br',valores:[10,25,50],sugerido:25,aviso:true,dias:30,apDias:30,rec:{agenda:'supremo',ifood:'todos',carona:'supremo',pessoal:'todos',impostos:'supremo',parceiros:'supremo',relatorios:'supremo',reservas:'supremo',rodacalc:'supremo',agimp:'supremo',foto:'supremo'},msg60:null,auto:{geral:'on',correcao:'manual'}};
 const MSG_APOIO='O Rodaliq é gratuito e vai continuar sendo. Se ele te ajuda, você pode contribuir com o que achar justo: a ajuda contribui para amenizar alguns custos como domínio, servidores e as melhorias. Seu acesso ao Rodaliq não está condicionado a sua colaboração!';
 const REC_NOMES={agenda:'🗓 Agenda do Motorista',ifood:'🛵 iFood (entregador)',carona:'🧑‍🤝‍🧑 Viagens e caronas',pessoal:'🚗 Uso pessoal e família (Meu veículo)',reservas:'📅 Despesas programadas',impostos:'🧾 Impostos (Carnê-Leão)',parceiros:'🤝 Parceiros do Rodaliq',relatorios:'📑 Relatórios',rodacalc:'🧮 RodaCalc por KM',agimp:'🗑 Remover importação da agenda',foto:'📷 Foto de perfil'};
 // V96: cada recurso tem 4 níveis, cada um incluindo os de cima — master, equipe (admins e colaboradores), apoiadores ou todos
@@ -3811,8 +3811,9 @@ async function ajuCarregar(){
   checarManutencao();
 
   try{
-    if(!invProd()){const d=await DB.doc('ajustes/apoio').get();if(d.exists&&d.data().v)AJU=Object.assign({},AJU_PADRAO,d.data().v)}
-    else{const {data}=await DB.from('tb_ajustes').select('valor').eq('chave','apoio').maybeSingle();if(data&&data.valor)AJU=Object.assign({},AJU_PADRAO,data.valor)}
+    if(!invProd()){const d=await DB.doc('ajustes/apoio').get();if(d.exists&&d.data().v)AJU=Object.assign({},AJU_PADRAO,d.data().v);AJU_OK=true}
+    else{const q=()=>DB.from('tb_ajustes').select('valor').eq('chave','apoio').maybeSingle();let r=await q();if(r.error||!r.data){await new Promise(z=>setTimeout(z,900));r=await q()} // uma segunda tentativa: logo após atualizar a página a sessão pode ainda não estar pronta
+      const data=r.data;if(data&&data.valor){AJU=Object.assign({},AJU_PADRAO,data.valor);AJU_OK=true}}
   }catch(e){AJU=Object.assign({},AJU_PADRAO)}
   if(!Array.isArray(AJU.valores)||!AJU.valores.length)AJU.valores=AJU_PADRAO.valores.slice();
   AJU.rec=recNorm(AJU.rec);
@@ -6681,11 +6682,12 @@ async function aceiteDoPedido(){ // V130: se a pessoa já aceitou no pedido de c
     cfg().aceite={versao:data.v,em:data.em,origem:'pedido',tags:Array.isArray(data.t)?data.t:[]};salvar('tb_config');
     const d=new Date(data.em),p=n=>String(n).padStart(2,'0');
     audit('Termos aceitos','Configurações','📄 Termos aceitos no pedido de convite em '+p(d.getDate())+'/'+p(d.getMonth()+1)+'/'+d.getFullYear()+' '+p(d.getHours())+':'+p(d.getMinutes())+' · versão de '+termosRot(data.v))}catch(e){}}
+let AJU_OK=false; // só vira true quando os níveis das funcionalidades foram lidos de verdade; sem isso o aviso dos Termos não aparece
 let AJU_CARGA=null; // os níveis das funcionalidades (AJU.rec) precisam estar carregados antes de comparar o que a pessoa vê com o que já aceitou
 function checarTermos(){return Promise.resolve(AJU_CARGA).catch(()=>{}).then(()=>aceiteDoPedido()).then(()=>checarTermos0())}
 function checarTermos0(){return new Promise(res=>{
   const a=cfg().aceite;
-  if(a&&a.versao===TERMOS_V){const F=termosFlags(),nv=TERMOS_SECOES.filter(s=>F[s.tag]&&!(a.tags||[]).includes(s.tag));if(nv.length)termosAvisoAtualizado(false,nv);return res(true)}
+  if(a&&a.versao===TERMOS_V){const F=termosFlags(),nv=TERMOS_SECOES.filter(s=>F[s.tag]&&!(a.tags||[]).includes(s.tag));if(nv.length&&AJU_OK)termosAvisoAtualizado(false,nv);return res(true)}
   const ov=document.createElement('div');ov.className='ov';ov.id='termosDlg';ov.style.zIndex='75';let at='termos';
   const draw=()=>{const ok=ov.querySelector('#tmOk')?.checked,TX=termosTextos();ov.innerHTML=`<div class="modal termos"><h2>Antes de continuar</h2>
     <p class="small muted">${a?'Os Termos de uso e a Política de privacidade foram atualizados.':'Para usar o Rodaliq, leia e aceite os Termos de uso e a Política de privacidade.'}</p>
