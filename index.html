@@ -77,7 +77,7 @@ header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);backdro
 main{max-width:1200px;margin:0 auto;padding:16px}
 main#view{padding-bottom:92px}
 .inp.sugerido{border-style:dashed;border-width:2px}
-.folga{margin-top:6px;font-size:12.5px}
+.folga{margin-top:6px;font-size:12.5px}.sdT{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.sdT th{text-align:left;font-size:12px;color:var(--muted);padding:6px 6px;border-bottom:1px solid var(--line)}.sdT td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}.sdT tr.sdP td{background:var(--amberSoft);color:var(--amberInk);font-weight:700;border-bottom:2px solid var(--amber)}.sdT td.n,.sdT th.n{text-align:right}.sdT tr.sdH td{font-weight:800}.tkRegra{border:0;cursor:pointer;font:inherit}.tkAv{margin:8px 0;padding:8px 10px;border:2px solid var(--amber);border-radius:8px;background:var(--amberSoft);color:var(--amberInk);font-size:12.5px}.tkAt{margin-top:8px;border:2px solid var(--blue);border-radius:10px;padding:10px 12px}
 .dest{background:var(--amberSoft);color:var(--amberInk);border-bottom:2px solid var(--amber);border-radius:3px;padding:0 4px;font-weight:800}
 .svAv{position:sticky;z-index:19;margin:0 0 10px;padding:10px 12px;border:2px solid #8a4b00;border-left-width:8px;border-radius:10px;background:#fff3dc;color:#3b2200}.svAv>b{display:block;font-size:14px}.svAv .small{font-size:13px;margin:3px 0 8px;line-height:1.35}.svAv .btn{margin-right:6px}.svAv .inp{margin-bottom:8px}.svAv .svE{color:#8a1c00;font-weight:700;font-size:13px;margin:0 0 6px}
 html[data-tema="escuro"] .svAv{background:#3b2a10;color:#ffe9c4;border-color:#d99a3c}
@@ -688,7 +688,7 @@ body:has(#admPage) .fab,body:has(#ajuPage) .fab{z-index:61}body:has(#admPage) .f
 
 <script>
 "use strict";
-const VERSAO='V141';
+const VERSAO='V142';
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -745,7 +745,7 @@ document.addEventListener('keydown',e=>{const k=e.key.toUpperCase();if(k==='F12'
 
 /* ---------- estado ---------- */
 const TBS=['tb_corridas','tb_repasses','tb_carona','tb_custos','tb_multas','tb_carne','tb_config'];
-const CFG_PADRAO={metaDiaria:150,diasMeta:[0,1,2,3,4,5,6],precoCarona:0,caronaIda:'',caronaVolta:'',veiculos:[],veiculoPadrao:'',descontoSimplificado:true,condutores:[],carneCarona:null}; // V48: usuário novo começa sem veículo e sem condutor
+const CFG_PADRAO={metaDiaria:150,diasMeta:[0,1,2,3,4,5,6],diasSemRodar:[],precoCarona:0,caronaIda:'',caronaVolta:'',veiculos:[],veiculoPadrao:'',descontoSimplificado:true,condutores:[],carneCarona:null}; // V48: usuário novo começa sem veículo e sem condutor
 // V48: configuração salva sem lista de veículos — recria os veículos usados nos lançamentos (para os filtros baterem) e pede para completar o cadastro
 const VEIC_PEND='Veículo não cadastrado: complete em ⚙ Opções > Veículos';
 function migraVeiculos(bruto){const c=cfg();let mud=false;
@@ -1366,7 +1366,92 @@ function porDiaCar(ym){const m={};caronaMes(ym).forEach(r=>{m[r.data]=(m[r.data]
 // V115: composição do total do dia (mesma soma da meta) para as linhas de Corridas, Caronas e iFood
 function textoDia(data){const ym=data.slice(0,7),p=[];const por={};doMes(S.tb_corridas,ym).filter(fVeic).filter(r=>r.data===data&&fPlat(r)).forEach(r=>{por[r.plataforma]=(por[r.plataforma]||0)+(+r.valor||0)});Object.entries(por).forEach(([k,v])=>p.push(k+' '+brl(v)));const i=porDiaIf(ym)[data]||0;if(i)p.push('iFood '+brl(i));const c=porDiaCar(ym)[data]||0;if(c)p.push('viagens '+brl(c));const t=porDia(ym)[data]||0;return p.length>1?`<div class="rowDia small muted">dia: ${brl(t)} = ${p.join(' + ')}</div>`:''}
 function porDia(ym){const m={...porDiaApps(ym)};Object.entries(porDiaCar(ym)).forEach(([d,v])=>{m[d]=(m[d]||0)+v});Object.entries(porDiaIf(ym)).forEach(([d,v])=>{m[d]=(m[d]||0)+v});return m}
-const diaConta=iso=>cfg().diasMeta.includes(new Date(iso+'T12:00:00').getDay());
+/* V142: dia marcado como "não rodei" sai da meta e da folga; se aparecer lançamento nesse dia, a marca deixa de valer. */
+const dowOk=iso=>cfg().diasMeta.includes(new Date(iso+'T12:00:00').getDay());
+const temLancDia=iso=>(S.tb_corridas||[]).some(r=>r.data===iso)||(S.tb_carona||[]).some(r=>r.data===iso);
+const semRodar=iso=>(cfg().diasSemRodar||[]).includes(iso)&&!temLancDia(iso);
+const diaConta=iso=>dowOk(iso)&&!semRodar(iso);
+/* Dia a dia da folga: do 1º lançamento do mês até hoje. Dia parado vale zero (desconta a meta quando termina); hoje só entra quando termina. */
+/* V142: Lucro por tanque. Ciclo = do abastecimento anterior até o abastecimento com tanque cheio seguinte (parcial soma no ciclo). Ganho = mesmas fontes da meta. */
+const tkOn=()=>usoTrab()&&(uberOn()||ifoodOn());
+const tkCampo=(v,i)=>tkOn()?`<div class="field"><label>Eu abasteço</label><select class="inp" data-vi="${i}" data-vk="abastece"><option value="fim"${(v.abastece||'fim')==='fim'?' selected':''}>no fim do dia</option><option value="inicio"${v.abastece==='inicio'?' selected':''}>no começo do dia</option></select></div>`:'';
+const tkNota=()=>tkOn()?`<div class="tkAv"><b>Onde isso muda o resultado:</b> só no cartão <b>Lucro por tanque</b> do Painel, que define de qual dia vêm os ganhos de cada ciclo. No fim do dia, o abastecimento fecha o ciclo junto com os ganhos desse mesmo dia; no começo do dia, os ganhos do dia do abastecimento ficam no ciclo seguinte. Não muda metas, relatórios, Carnê-Leão, Custos nem o custo por km.</div>`:'';
+function ciclosTanque(vn){
+  const vv=cfg().veiculos.find(x=>x.nome===vn),reg=vv&&vv.abastece==='inicio'?'inicio':'fim';
+  const L=S.tb_custos.filter(r=>r.veiculo===vn&&r.cat==='Combustível'&&r.data).sort((a,b)=>a.data.localeCompare(b.data)||((+a.km||0)-(+b.km||0))||String(a.id).localeCompare(String(b.id)));
+  const g={},add=(d,v,k)=>{(g[d]=g[d]||{a:0,i:0,c:0})[k]+=+v||0};
+  S.tb_corridas.filter(r=>r.veiculo===vn).forEach(r=>{if(fPlat(r)&&uberOn())add(r.data,r.valor,'a');else if(fIfood(r)&&ifoodOn())add(r.data,r.valor,'i')});
+  carVis().filter(r=>r.veiculo===vn).forEach(r=>add(r.data,r.valor,'c'));
+  const dd=(iso,n)=>{const t=new Date(iso+'T12:00:00');t.setDate(t.getDate()+n);return isoOf(t)};
+  const gSoma=(a,b)=>{const o={a:0,i:0,c:0};for(let d=a;d<=b;d=dd(d,1)){const x=g[d];if(x){o.a+=x.a;o.i+=x.i;o.c+=x.c}}return o};
+  const ciclos=[];let anc=null,acc=[];
+  L.forEach(r=>{acc.push(r);if(r.cheio===false)return;
+    if(anc){const ini=reg==='fim'?dd(anc.data,1):anc.data,fim=reg==='fim'?r.data:dd(r.data,-1);
+      const km=(+r.km>0&&+anc.km>0&&+r.km>+anc.km)?+r.km-+anc.km:(acc.every(x=>+x.kmTrecho>0)?sum(acc,x=>+x.kmTrecho):0);
+      const gn=gSoma(ini,fim),tot=gn.a+gn.i+gn.c,cu=sum(acc,x=>x.valor);
+      ciclos.push({ini,fim,g:gn,ganho:tot,cu,lucro:tot-cu,km,lt:sum(acc,x=>+x.litros||0),parc:acc.length>1})}
+    anc=r;acc=[]});
+  let aberto=null;
+  if(anc){const ini=reg==='fim'?dd(anc.data,1):anc.data,gn=ini<=hoje()?gSoma(ini,hoje()):{a:0,i:0,c:0};aberto={ini,g:gn,ganho:gn.a+gn.i+gn.c,cuParc:sum(acc,x=>x.valor)}}
+  return{reg,L,ciclos,aberto}}
+function cardTanque(vn,ym){
+  const T=ciclosTanque(vn);if(!T.L.length)return'';const cur=!ym||ym===mesAtual();
+  const sg=n=>(n<0?'− ':'')+brl(Math.abs(n)),nf=n=>n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const rot=T.reg==='inicio'?'abastecimento no começo do dia':'abastecimento no fim do dia';
+  const comp=g=>legJunta(g.a>0.005?legParte('corridas',g.a,'Uber + 99 '):null,g.c>0.005?legParte('carona',g.c,'Viagens e caronas '):null,g.i>0.005?legParte('ifood',g.i,'iFood '):null)||'sem ganhos lançados';
+  const todos=T.ciclos.slice().reverse(),cs=cur?todos:todos.filter(c=>c.fim.slice(0,7)===ym),mais=UI.tanqueMais,vis=mais?cs:cs.slice(0,4);
+  if(!cur&&!cs.length)return'';
+  const kms=todos.map(c=>c.km).filter(k=>k>0).sort((a,b)=>a-b),med=kms.length>=3?kms[Math.floor(kms.length/2)]:0;
+  const avs=[];
+  cs.forEach(c=>{if(c.ganho<=0.005)avs.push(`△ <b>Confira o ciclo ${fmtD(c.ini)} → ${fmtD(c.fim)}:</b> sem ganhos lançados nesse período. Lance os dias para ver o lucro.`);
+    else if(med&&c.km>med*1.8)avs.push(`△ <b>Confira o ciclo ${fmtD(c.ini)} → ${fmtD(c.fim)}:</b> ${fmtNum(c.km)} km, bem mais que o normal para um tanque. Pode faltar um abastecimento lançado.`)});
+  const ab=cur?T.aberto:null,iniTxt=ab?fmtD(ab.ini):'';
+  const abHtml=ab?`<div class="tkAt"><div class="small muted"><b>Ciclo atual</b> · desde ${iniTxt}</div><div style="font-size:22px;font-weight:800">${brl(ab.ganho)}</div><div class="small muted">ganhos até agora${ab.g.a||ab.g.i||ab.g.c?' · '+comp(ab.g):''}${ab.cuParc>0?' · abastecimentos parciais '+brl(ab.cuParc):''}. O lucro fecha no próximo abastecimento com tanque cheio.</div></div>`:(cur?'<div class="small muted">Lance o primeiro abastecimento com tanque cheio para começar a medir os ciclos.</div>':'');
+  const tb=vis.length?`<div style="overflow-x:auto"><table class="sdT"><thead><tr><th>Ciclo fechado</th><th class="n">Ganho</th><th class="n">Abastecimento</th><th class="n">Lucro</th><th class="n">Km</th><th class="n">Lucro/km</th></tr></thead><tbody>${vis.map(c=>{const sem=c.ganho<=0.005;return `<tr><td><b>${fmtD(c.ini)} → ${fmtD(c.fim)}</b></td><td class="n">${brl(c.ganho)}</td><td class="n">− ${brl(c.cu)}</td><td class="n">${sem?'—':`<b class="dest">${sg(c.lucro)}</b>`}</td><td class="n">${c.km?fmtNum(c.km)+' km':'—'}</td><td class="n">${!sem&&c.km?brl(c.lucro/c.km):'—'}</td></tr><tr><td colspan="6" class="small muted" style="padding-top:0">${comp(c.g)}${c.km&&c.lt?' · consumo '+nf(c.km/c.lt)+' km/l':''}${c.parc?' · inclui abastecimento parcial':''}</td></tr>`}).join('')}</tbody></table></div>`:(ab?'<div class="small muted" style="margin-top:8px">Ainda não há ciclo fechado: o primeiro fecha no próximo abastecimento com tanque cheio.</div>':'');
+  return `<div class="card" style="margin-bottom:10px"><h3 style="margin:0 0 4px">${esc(vn)}</h3><div class="small muted">Ganho = mesmas fontes da meta · <button class="dest tkRegra" type="button" onclick="formVeic()" title="Toque para mudar em Opções › Veículos">${rot}</button> <span class="muted">(toque para mudar)</span></div>${abHtml}${tb}${avs.slice(0,3).map(a=>`<div class="tkAv">${a}</div>`).join('')}${cs.length>4?`<button class="btn sm sec" type="button" style="margin-top:8px" onclick="UI.tanqueMais=!UI.tanqueMais;render()">${mais?'Ver menos ciclos':'Ver mais ciclos ›'}</button>`:''}<div class="small muted" style="margin-top:8px">Conta de quanto sobrou do combustível em cada tanque: não é renda nem base de imposto. Abastecimento parcial soma no ciclo seguinte.</div></div>`}
+function blocoTanque(ym){
+  if(!tkOn())return'';
+  const vs=cfg().veiculos.filter(v=>v.ativo!==false&&v.nome&&(UI.veic==='Todos'||v.nome===UI.veic)),h=vs.map(v=>cardTanque(v.nome,ym)).join(''),cur=!ym||ym===mesAtual();
+  if(!h&&!cur&&vs.some(v=>S.tb_custos.some(r=>r.veiculo===v.nome&&r.cat==='Combustível')))return bloco('⛽ Lucro por tanque','tanques fechados em '+mesNome(ym),`<div class="small muted" style="grid-column:1/-1">Nenhum tanque fechou em ${mesNome(ym)}. O ciclo entra no mês em que o abastecimento com tanque cheio o fecha.</div>`);
+  return h?bloco('⛽ Lucro por tanque',cur?'do abastecimento anterior até o seguinte com tanque cheio':'tanques fechados em '+mesNome(ym)+' (o ciclo entra no mês do abastecimento que o fecha)',`<div style="grid-column:1/-1">${h}</div>`):''}
+function folgaLinhas(pd,hj,meta){
+  const ks=Object.keys(pd).filter(d=>pd[d]>0).sort();if(!ks.length)return null;
+  const rows=[];let s=0,raw=0;
+  for(let d=ks[0];d<=hj;){
+    if(dowOk(d)){
+      const v=pd[d]||0,eh=d===hj;
+      if(semRodar(d))rows.push({d,v:0,dif:null,sal:s,k:'nao'});
+      else if(eh){const dif=v>0?v-meta:null;raw=s;rows.push({d,v,dif,sal:s+(dif||0),k:'hoje'})}
+      else{const dif=v-meta;s+=dif;rows.push({d,v,dif,sal:s,k:v>0?'ok':'parado'})}
+    }
+    const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+1);d=isoOf(t)}
+  if(!rows.some(r=>r.k==='hoje'))raw=s;
+  return{rows,raw}}
+async function naoRodei(d,desfaz){
+  const c=cfg(),l=new Set(c.diasSemRodar||[]);
+  if(desfaz){l.delete(d)}else{
+    if(d>=hoje()||temLancDia(d)){toast('Só dá para marcar um dia passado, sem lançamentos.');return}
+    const ok=await confirma('Marcar <b>'+fmtBR(d)+'</b> como dia sem rodar? Ele sai da conta da folga e da meta do mês ('+brl(c.metaDiaria)+' a menos). Você pode desfazer depois.','Marcar como não rodei');if(!ok)return;l.add(d)}
+  c.diasSemRodar=[...l].sort();salvar('tb_config');audit('Edição','Metas',(desfaz?'Dia voltou a contar: ':'Dia sem rodar: ')+fmtBR(d));
+  const ov=document.getElementById('ovSaldo');if(ov)ov.remove();render();modalSaldo()}
+function modalSaldo(){
+  const meta=cfg().metaDiaria,hj=hoje(),pd=porDia(hj.slice(0,7)),L=folgaLinhas(pd,hj,meta);
+  if(!L){toast('Ainda não há lançamentos neste mês.');return}
+  const sg=n=>(n<0?'− ':n>0?'+ ':'')+brl(Math.abs(n)),sl=n=>(n<0?'− ':'')+brl(Math.abs(n));
+  const tr=L.rows.map(r=>{const dia=fmtD(r.d)+(r.k==='hoje'?' <small>hoje</small>':'');
+    if(r.k==='parado')return `<tr class="sdP"><td>${dia}</td><td>sem lançamento<br><button class="btn sm sec" type="button" onclick="naoRodei('${r.d}')">Não rodei</button></td><td class="n">${sg(r.dif)}</td><td class="n">${sl(r.sal)}</td></tr>`;
+    if(r.k==='nao')return `<tr><td>${dia}</td><td><b>não rodei</b><br><button class="btn sm sec" type="button" onclick="naoRodei('${r.d}',1)">Desfazer</button></td><td class="n">fora da conta</td><td class="n">${sl(r.sal)}</td></tr>`;
+    if(r.k==='hoje')return `<tr class="sdH"><td>${dia}</td><td>${brl(r.v)}<br><small class="muted">dia em andamento</small></td><td class="n">${r.dif==null?'—':sg(r.dif)}</td><td class="n">${sl(r.sal)}</td></tr>`;
+    return `<tr><td>${dia}</td><td>${brl(r.v)}</td><td class="n">${sg(r.dif)}</td><td class="n">${sl(r.sal)}</td></tr>`}).join('');
+  const hojeR=L.rows.find(r=>r.k==='hoje'),fin=Math.max(0,hojeR?hojeR.sal:L.raw),neg=L.rows.some(r=>r.sal<-0.005),par=L.rows.some(r=>r.k==='parado');
+  const ov=parcModal(`<h2>Como chegamos a este saldo</h2><div class="small muted">${mesNome(hj.slice(0,7))} · meta diária ${brl(meta)} · dia parado vale zero</div>
+   <div style="overflow-x:auto"><table class="sdT"><thead><tr><th>Dia</th><th>Lançado</th><th class="n">Diferença</th><th class="n">Saldo</th></tr></thead><tbody>${tr}</tbody></table></div>
+   <p style="margin:12px 0 4px"><b>Saldo da folga: ${brl(fin)}</b>${fin>=meta?' (= '+Math.floor(fin/meta+1e-9)+' '+(Math.floor(fin/meta+1e-9)===1?'dia':'dias')+' de '+brl(meta)+')':''}</p>
+   ${neg?'<div class="small muted">O cartão não mostra saldo negativo; aqui ele aparece.</div>':''}
+   ${par?'<div class="small muted">Dia parado desconta '+brl(meta)+'. Se foi folga de verdade, toque em <b>Não rodei</b> e o dia sai da conta e da meta do mês.</div>':''}
+   <div class="mfoot"><button class="btn" type="button" onclick="this.closest('.ov').remove()">Fechar</button></div>`,{id:'ovSaldo',larg:560});
+  return ov}
+
 
 /* ---------- IR / Carnê-Leão ---------- */
 const IR={descSimpl:607.20,minDarf:10};
@@ -2029,20 +2114,20 @@ function vPainel(){
   const faltaMes=Math.max(0,metaMes-vMeta);
   // V140: folga do mês. Só dentro do mês e só para dia de meta; nunca vira dívida (mínimo zero). Texto neutro, sem alerta.
   const folgaTxt=(()=>{if(!ehMesAtual||!(meta>0)||!diaConta(hj))return'';
-    // V141: folga em R$ = soma de (lançado − meta) dos dias que contam, do 1º lançamento do mês até ontem.
-    // Dia parado (sem lançamento) vale zero e desconta a meta quando termina; o dia em andamento só entra quando termina.
-    // Nunca negativa; zera a cada mês.
-    const ks=Object.keys(pd).filter(d=>pd[d]>0).sort();if(!ks.length)return'';
-    let raw=0;for(let d=ks[0];d<hj;){if(diaConta(d))raw+=(pd[d]||0)-meta;const t=new Date(d+'T12:00:00');t.setDate(t.getDate()+1);d=isoOf(t)}
-    const ini=Math.max(0,raw),fim=Math.max(0,raw+hojeV-meta),batida=hojeV>=meta;
-    const v=batida?fim:ini;if(v<=0.005)return'';
+    // V141/V142: folga em R$ = soma de (lançado − meta) dos dias que contam, do 1º lançamento do mês até ontem.
+    // Dia parado vale zero e desconta a meta quando termina; "Não rodei" tira o dia da conta; hoje só entra quando termina. Nunca negativa; zera no mês.
+    const L=folgaLinhas(pd,hj,meta);if(!L)return'';
+    const raw=L.raw,ini=Math.max(0,raw),fim=Math.max(0,raw+hojeV-meta),batida=hojeV>=meta;
+    const lnk='<div class="folga"><button class="btn sm sec" type="button" onclick="modalSaldo()">Como chegamos a este saldo ›</button></div>';
+    const v=batida?fim:ini;
+    if(v<=0.005)return raw<-0.005?`<div class="folga">↪ Sem folga no momento: os dias parados descontaram a meta.</div>`+lnk:'';
     const n=Math.floor(v/meta+1e-9),eq=n>=1?` (= ${n} ${n===1?'dia':'dias'} de ${brl(meta)})`:'';
     const falta=Math.max(0,meta-ini-hojeV);
     let fim_txt;
     if(batida)fim_txt=` · média dos dias rodados <b>mantida</b>`;
     else if(falta>0.005)fim_txt=` · com ela, faltam só <b>${brl(falta)}</b> para manter a média dos dias rodados`;
     else fim_txt=` · se hoje terminar ${hojeV>0?'assim':'sem rodar'}: <b>${brl(fim)}</b>`;
-    return `<div class="folga">↪ Folga${batida?'':' acumulada'}: <b class="dest">${brl(v)}</b>${eq}${fim_txt}</div>`})();
+    return `<div class="folga">↪ Folga${batida?'':' acumulada'}: <b class="dest">${brl(v)}</b>${eq}${fim_txt}</div>`+lnk})();
   const necDia=restam>0?faltaMes/restam:0;
   const diasFolgaMes=restam>0&&faltaMes>0&&meta>0?Math.max(0,restam-Math.ceil(faltaMes/meta-1e-9)):0;
   const pctMes=metaMes?Math.min(100,vMeta/metaMes*100):0;
@@ -2084,6 +2169,7 @@ function vPainel(){
     ${uberOn()?kpi('R$ por hora',G.min?brl(G.valor/(G.min/60)):'—',G.min?minToHM(G.min)+' online':'Informe o tempo online'):''}
     ${uberOn()?kpi('R$ por viagem',G.viagens?brl(G.valor/G.viagens):'—',G.viagens?G.viagens+' viagens':''):''}
     ${(()=>{const km=kmMes(ym,G);if(!km)return '';const sk=caronasSemKm(ym);return kpi('R$ por km',brl((G.valor+vCar+vIf)/km),[...(uberOn()?['Uber/99']:[]),...(vIf?['iFood']:[]),...(caronaOn()?['viagens e caronas']:[])].join(' + ')+' ÷ '+fmtNum(km)+' km do mês'+(caronaOn()&&kmCarona(ym)?'<br>corridas '+fmtNum(G.km)+' km · viagens e caronas '+fmtNum(kmCarona(ym))+' km':'')+(caronaOn()&&sk?'<br><span class="am">⚠ '+sk+(sk===1?' viagem ou carona sem km informado':' viagens e caronas sem km informado')+'</span>':''))})()}`)}
+  ${blocoTanque(ym)}
   ${bloco('🧾 Despesas e resultado do mês',filtroTxt,`
     ${(()=>{const ce=cardsExtras(ym,G,vMeta,vCus,res,cus,pd,ehMesAtual,decorridos,n).split(/§1|§2/);return `<div class="grid cards pdTop">
     ${(()=>{const mu=cus.filter(r=>r.virtual);return kpi('Custos do veículo',brl(vCus),cus.length+(cus.length===1?' lançamento':' lançamentos')+(mu.length?'<br>inclui multas pagas '+brl(sum(mu,r=>r.valor)):'')+cmpMesPassado(ym,vCus))})()}
@@ -3086,7 +3172,7 @@ function formVeic(opt){opt=opt||{};
       <div class="field"><label>Marca</label><input class="inp" data-vi="${i}" data-vk="marca" value="${esc(v.marca||'')}" placeholder="Ex.: Fiat"></div>
       <div class="field"><label>Modelo</label><input class="inp" data-vi="${i}" data-vk="modelo" value="${esc(v.modelo||'')}" placeholder="Ex.: Fastback 1.0 Turbo"></div>
       <div class="field"><label>Motorização</label><select class="inp" data-vi="${i}" data-vk="motor">${MOTORES.filter(m=>m[0]!=='semmotor'||ifoodOn()||v.motor==='semmotor').map(m=>`<option value="${m[0]}"${(v.motor||motorDe(v.nome))===m[0]?' selected':''}>${m[1]}</option>`).join('')}</select></div>
-      <div class="field"><label>Km atual</label><input class="inp num" inputmode="numeric" data-vi="${i}" data-vk="kmAtual" data-vkm="1" value="${esc(v.kmAtual?fmtNum(parseBRL(v.kmAtual)):'')}" placeholder="Hodômetro"></div></div>${kmDica(v)}
+      <div class="field"><label>Km atual</label><input class="inp num" inputmode="numeric" data-vi="${i}" data-vk="kmAtual" data-vkm="1" value="${esc(v.kmAtual?fmtNum(parseBRL(v.kmAtual)):'')}" placeholder="Hodômetro"></div>${tkCampo(v,i)}</div>${kmDica(v)}${tkNota()}
       <details style="margin-top:6px"${v.desc||v.desde?' open':''}><summary class="small muted" style="cursor:pointer">Descrição e “desde”</summary><div class="fgrid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-top:6px"><div class="field"><label>Descrição</label><input class="inp" data-vi="${i}" data-vk="desc" value="${esc(v.desc||'')}"></div><div class="field"><label>Desde</label><input class="inp" type="date" data-vi="${i}" data-vk="desde" max="${hoje()}" value="${esc(v.desde||'')}"></div></div></details>
       <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" data-vi="${i}" data-vk="ativo"${v.ativo?' checked':''}> Ativo</label></div>`).join('')}
     ${opt.novo?'':'<button class="btn sec sm" id="vAdd" style="margin-top:8px">＋ Adicionar veículo</button>'}<div class="small muted" style="margin-top:6px">Renomear um veículo atualiza os lançamentos dele.<br><b>Km atual:</b> o número que está no hodômetro hoje; também pode ser corrigido no Painel, em “Corrigir km”. Alimenta os avisos de Troca de óleo e Revisão.<br><b>Elétrico:</b> os lançamentos pedem kWh e não oferecem troca de óleo.</div>
@@ -6565,7 +6651,8 @@ const GUIA=[
  {t:'💚 O copo no topo da tela',x:`O Rodaliq é gratuito e vai continuar sendo. O <b>copo</b> ao lado do logo é o jeito discreto de ajudar a manter o app no ar: toque nele se quiser contribuir com o que achar justo (Pix, sem cobrança e sem obrigação). Seu acesso nunca depende disso.<br><br>Escolha um valor, copie a chave Pix, faça o Pix pelo seu banco e avise no app. Na mesma tela você acompanha as suas contribuições, mês a mês. Contribuir continua opcional e o app segue completo para todo mundo.`,m:'Contribuição voluntária e opcional.'},
  {t:'🚗 Seu veículo',cfg:'veic'},
  {t:'👤 Seu perfil',x:()=>`O <b>círculo com as suas iniciais</b>, no topo da tela, abre o seu perfil: mostra com qual conta você está conectado e reúne o que é seu: ${recVe('foto')?'<b>Alterar foto</b>, ':''}<b>Corrigir meus dados</b>, <b>Trocar senha</b>, <b>Verificação em duas etapas</b> (para quem administra), <b>Meu perfil</b> e <b>Sair</b>. Em <b>⚙ Opções</b> ficam as coisas do app: backup, tema, veículos, metas e termos.${recVe('foto')?'<br><br><b>📷 Foto de perfil:</b> em <b>Alterar foto</b>, escolha uma imagem, ajuste o zoom e a posição arrastando, e toque em <b>Salvar foto</b>. Ela aparece no círculo do topo. Para tirar, use <b>Remover foto</b>.':''}`},
- {t:'🎯 Sua meta diária',rec:'corridas',x:()=>`Defina a sua meta de ganho por dia e em quais dias da semana você roda, em <b>⚙ Opções › Metas e preferências</b>. É de lá que saem a meta do dia e a do mês. No cartão <b>Hoje</b> do Painel, quando você ficou acima da meta, aparece a <b>folga</b>: a soma do quanto você passou da meta diária, do primeiro lançamento do mês até ontem, e quantos dias de meta ela equivale. Dia parado (sem lançamento) conta como zero e desconta a meta quando o dia termina, então a folga acompanha os dias de folga do cartão Meta do mês. O dia em andamento só entra quando termina; o cartão mostra quanto sobra se hoje terminar assim. A folga nunca fica negativa e zera a cada mês. No cartão <b>Meta do mês</b>, o <b>ritmo para a meta do mês</b> mostra quanto precisa render por dia nos dias que restam e, quando passa da sua meta diária, quanto acima ela está; quando dá para folgar, o cartão diz <b>quantos dias</b> você pode folgar e ainda bater a meta rodando o valor da meta diária nos outros. Para a conta ficar realista, deixe marcados só os dias da semana em que você costuma rodar. Ali você também escolhe o <b>país</b> e a <b>moeda de exibição</b> (só muda o símbolo e o formato, sem converter valores); fora do Brasil, as telas só do Brasil (${rv('impostos','Impostos, ')}Multas e CNH) ficam ocultas.${rv('impostos',`<br><br>As escolhas que mexem no imposto ficam nas abas: o <b>desconto simplificado</b> mensal, em <b>Impostos › Opções do Carnê-Leão</b>${rv('carona',', e a escolha de <b>Viagens e caronas entrarem no Carnê-Leão</b>, na aba <b>Viagens e caronas</b>')}. Elas seguem as referências oficiais listadas na aba <b>🧮 Impostos</b>.`)}`,cfg:'meta'},
+ {t:'🎯 Sua meta diária',rec:'corridas',x:()=>`Defina a sua meta de ganho por dia e em quais dias da semana você roda, em <b>⚙ Opções › Metas e preferências</b>. É de lá que saem a meta do dia e a do mês. No cartão <b>Hoje</b> do Painel, quando você ficou acima da meta, aparece a <b>folga</b>: a soma do quanto você passou da meta diária, do primeiro lançamento do mês até ontem, e quantos dias de meta ela equivale. Dia parado (sem lançamento) conta como zero e desconta a meta quando o dia termina, então a folga acompanha os dias de folga do cartão Meta do mês. O dia em andamento só entra quando termina; o cartão mostra quanto sobra se hoje terminar assim. A folga nunca fica negativa e zera a cada mês. Toque em <b>Como chegamos a este saldo</b> para ver, dia a dia, de onde vem o valor. Se um dia passado ficou sem lançamento porque você não rodou, toque em <b>Não rodei</b> nesse dia: ele sai da folga e da meta do mês (dá para desfazer). No cartão <b>Meta do mês</b>, o <b>ritmo para a meta do mês</b> mostra quanto precisa render por dia nos dias que restam e, quando passa da sua meta diária, quanto acima ela está; quando dá para folgar, o cartão diz <b>quantos dias</b> você pode folgar e ainda bater a meta rodando o valor da meta diária nos outros. Para a conta ficar realista, deixe marcados só os dias da semana em que você costuma rodar. Ali você também escolhe o <b>país</b> e a <b>moeda de exibição</b> (só muda o símbolo e o formato, sem converter valores); fora do Brasil, as telas só do Brasil (${rv('impostos','Impostos, ')}Multas e CNH) ficam ocultas.${rv('impostos',`<br><br>As escolhas que mexem no imposto ficam nas abas: o <b>desconto simplificado</b> mensal, em <b>Impostos › Opções do Carnê-Leão</b>${rv('carona',', e a escolha de <b>Viagens e caronas entrarem no Carnê-Leão</b>, na aba <b>Viagens e caronas</b>')}. Elas seguem as referências oficiais listadas na aba <b>🧮 Impostos</b>.`)}`,cfg:'meta'},
+ {t:'⛽ Lucro por tanque',rec:'corridas',on:()=>tkOn(),x:()=>`No <b>Painel</b>, o cartão <b>Lucro por tanque</b> mostra quanto sobrou em cada tanque: os ganhos do período entre um abastecimento e o próximo (com tanque cheio) menos o valor abastecido, com km, lucro por km e consumo. O <b>ganho</b> soma as mesmas fontes da meta, e a linha de baixo de cada ciclo mostra a composição. Abastecimento marcado como parcial soma no ciclo seguinte. Em <b>⚙ Opções › Veículos</b>, o campo <b>Eu abasteço</b> diz se você abastece <b>no fim do dia</b> (o abastecimento fecha o ciclo junto com os ganhos desse dia, o padrão) ou <b>no começo do dia</b> (os ganhos do dia ficam no ciclo seguinte). Isso muda só este cartão. Avisos △ indicam ciclo sem ganhos lançados ou com km muito acima do normal, que pode ser um abastecimento esquecido. É uma conta de uso, não renda nem base de imposto.`,cfg:'tanque'},
  {t:'🌎 Brasil e fora do Brasil',x:()=>`Em <b>⚙ Opções › ${usoTrab()?'Metas e preferências':'Preferências'}</b>, o campo <b>País onde você roda</b> muda o que o app mostra. A <b>moeda de exibição</b> é separada: só troca o símbolo e o formato dos valores, sem converter nada.<br><br><b>🇧🇷 No Brasil</b>, você vê tudo: ${rv('impostos','Impostos (Carnê-Leão e simulador), ')}Multas, Meu perfil e os atalhos de ${rv('impostos','Carnê-Leão e ')}multa.<br><br><b>🌍 Fora do Brasil</b> (<b>Outro país</b> ou outro país da lista), ficam ocultos o que só existe no Brasil: ${rv('impostos','as abas <b>Impostos</b> e <b>Multas</b>','a aba <b>Multas</b>')}, o <b>Meu perfil</b> e os atalhos de ${rv('impostos','Carnê-Leão e ')}multa.${recVe('carona')&&recVe('impostos')?' Na aba Viagens e caronas, o card de imposto de Viagens e caronas também some.':''}${recVe('ifood')?(recVe('impostos')?' Na aba iFood, o card de imposto some e o iFood continua para lançar o dia e os repasses.':''):''} ${recVe('corridas')?rv('relatorios','Corridas, Custos, Painel e Relatórios','Corridas, Custos e Painel'):rv('relatorios',mvNome()+', Custos, Painel e Relatórios',mvNome()+', Custos e Painel')} continuam funcionando.<br><br>Nada é apagado ao trocar o país: seus lançamentos continuam guardados, e voltar para <b>Brasil</b> traz tudo de volta.`,
    m:'Quais telas aparecem; o resto do Painel não muda.'},
  {t:'🚕 Seus ganhos (Uber e 99)',rec:'corridas',aba:'corridas',x:`Lance o ganho de cada dia em <b>Corridas &gt; ＋ Corridas</b> ou, mais rápido, em <b>⚡ Atalhos &gt; Lançar o dia (Uber + 99)</b>.<br>Preencha também viagens, tempo online e <b>km rodados</b>: sem km, os indicadores por km não aparecem.<br><br>A Uber e a 99 mostram o km <b>viagem por viagem</b>. Por isso o campo de km tem o botão <b>🧮</b> ao lado: digite (ou cole) um km por linha, que ele soma e devolve o total, com a opção de <b>Usar</b> ou de <b>Somar ao campo</b> se você já tinha lançado parte do dia.${refBloco(REF_GANHOS)}`,
@@ -6599,7 +6686,7 @@ const GUIA=[
  {t:'⚙ Opções, backup e conta',x:()=>`Em <b>⚙ Opções</b> ficam veículos, ${usoTrab()?'metas, ':'preferências, '}tema, backup e este guia.<br><br><b>🌓 Tema:</b> claro, escuro ou automático (segue o aparelho). Vale só para o aparelho em que você escolheu.<br><br>${canalLigado()?'<b>✉️ Falar com o Rodaliq:</b> canal direto com o responsável pelo app. A resposta chega em até 2 dias úteis, com aviso no sino. Lá também há <b>🐞 Reportar problema</b>. Não escreva CPF, número da CNH nem dados bancários.<br><br>':''}<b>💾 Backup:</b> exporte pelo menos a cada 30 dias e guarde o arquivo fora do aparelho; o sino avisa quando passar disso. Ao importar um backup, o app baixa antes um arquivo com os seus dados atuais e guarda uma cópia por 7 dias: se mudar de ideia, use <b>↩ Desfazer última importação</b>.<br><br><b>🔑 Senha:</b> esqueceu? Use “Esqueci minha senha”, na tela de entrada.<br><br><b>🔄 Atualizar a página:</b> o app volta para a mesma tela em que você estava, sem ir para o início. Quando sai uma versão nova, um aviso aparece no topo da tela com o botão <b>Atualizar</b>; se tocar em <b>Depois</b>, ele volta a avisar mais tarde.<br><br><b>⚠ Se um lançamento não for salvo:</b> um aviso fixo aparece no topo da tela. Não feche a página: o que você digitou continua nela. Toque em <b>Tentar de novo</b>; se a sessão tiver expirado, digite a sua senha ali mesmo (e o código de 6 números, se usar a verificação em duas etapas) e o app salva sem perder nada.<br><br><b>📅 Datas:</b> no computador, digite no formato dd/mm/aaaa e use o Backspace para apagar, caractere por caractere; no celular abre o calendário do aparelho.<br><br><b>🗑 Sair do app:</b> se um dia quiser, use ⚙ Opções &gt; Excluir minha conta.`}
 ];
 function primeiroAcesso(auto,ini){
-  const c=cfg(),DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];let passo=0;const G=GUIA.filter(g=>(!g.rec||recVe(g.rec))&&(!g.aba||!abaOff(g.aba)));
+  const c=cfg(),DS=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];let passo=0;const G=GUIA.filter(g=>(!g.rec||recVe(g.rec))&&(!g.aba||!abaOff(g.aba))&&(!g.on||g.on()));
   if(ini){const k=G.findIndex(g=>g.rec===ini);if(k>=0)passo=k} // V127: abre o Guia direto no tópico pedido
   const ov=document.createElement('div');ov.className='ov';ov.id='onbDlg';
   const fim=()=>{c.onboardingOk=true;salvar('tb_config');ov.remove();render();if(auto)toast('Tudo pronto! Acompanhe os “Primeiros passos” no Painel.')};
@@ -6609,9 +6696,14 @@ function primeiroAcesso(auto,ini){
       <div class="field"><label>Nome curto</label><input class="inp" id="obN" maxlength="20" value="${esc(v.nome)}" placeholder="Ex.: Onix"></div>
       <div class="field"><label>Descrição</label><input class="inp" id="obD" maxlength="60" value="${esc(v.desc||'')}" placeholder="Ex.: Chevrolet Onix 1.0 2022"></div>
       <div class="field"><label>Motorização</label><select class="inp" id="obE">${MOTORES.filter(m=>m[0]!=='semmotor').map(m=>`<option value="${m[0]}"${(v.motor||(v.nome?motorDe(v.nome):'flex'))===m[0]?' selected':''}>${m[1]}</option>`).join('')}</select><span class="small muted">Elétrico e híbrido plug-in lançam recarga em kWh. Tipo (carro ou moto), marca e modelo você completa em ⚙ Opções &gt; Veículos.</span></div>`;
-    else if(g.cfg==='meta')corpo=`<p class="small muted">Qual a sua meta de ganho por dia (Uber + 99${ifoodOn()?' + iFood':''} + Viagens e caronas) e em quais dias. É a base da meta do Painel e da previsão do mês.</p>
+    else if(g.cfg==='tanque'){const ve=c.veiculos.find(x=>x.nome===c.veiculoPadrao)||c.veiculos[0]||{},ab=ve.abastece==='inicio'?'inicio':'fim';
+      corpo=`<p class="small muted">O Painel tem o cartão <b>Lucro por tanque</b>: quanto sobrou em cada tanque, somando o que você ganhou entre um abastecimento e o próximo e tirando o valor abastecido. Para saber de qual dia vêm os ganhos, o app precisa saber <b>quando você abastece</b>.</p>
+      <div class="field"><label>Eu abasteço${ve.nome?' ('+esc(ve.nome)+')':''}</label><select class="inp" id="obA"><option value="fim"${ab==='fim'?' selected':''}>no fim do dia</option><option value="inicio"${ab==='inicio'?' selected':''}>no começo do dia</option></select></div>
+      <div class="tkAv"><b>No fim do dia</b> (o padrão): o abastecimento fecha o ciclo junto com os ganhos desse mesmo dia. <b>No começo do dia</b>: os ganhos do dia do abastecimento ficam no ciclo seguinte. Se ficar em dúvida, deixe o padrão. Cada veículo tem a sua escolha em ⚙ Opções &gt; Veículos, e dá para mudar quando quiser.</div>
+      <details class="guiaX" style="margin-top:10px"><summary>Como o cartão funciona</summary><div style="margin-top:6px">${g.x()}</div></details>`}
+    else if(g.cfg==='meta')corpo=`<p class="small muted">Qual a sua meta de ganho por dia (Uber + 99${ifoodOn()?' + iFood':''}${caronaOn()?' + Viagens e caronas':''}) e em quais dias. É a base da meta do Painel e da previsão do mês.</p>
       <div class="field"><label>Meta diária (R$)</label><input class="inp" id="obM" inputmode="decimal" value="${brl(c.metaDiaria).replace('R$','').trim()}"></div>
-      <div class="field"><label>Dias que conta a meta</label><div class="onbDias">${DS.map((d,i)=>`<label><input type="checkbox" data-od="${i}"${c.diasMeta.includes(i)?' checked':''}> ${d}</label>`).join('')}</div></div>`;
+      <div class="field"><label>Dias que conta a meta</label><div class="onbDias">${DS.map((d,i)=>`<label><input type="checkbox" data-od="${i}"${c.diasMeta.includes(i)?' checked':''}> ${d}</label>`).join('')}</div></div>`+`<details class="guiaX" style="margin-top:10px"><summary>Como funciona a meta, a folga e o saldo</summary><div style="margin-top:6px">${g.x()}</div></details>`;
     else corpo=`<div class="guiaX">${typeof g.x==='function'?g.x():g.x}</div>${g.m?`<div class="guiaM"><b>📊 Movimenta no Painel:</b> ${typeof g.m==='function'?g.m():g.m}</div>`:''}${g.acts?`<div class="guiaA">${g.acts.map((a,i)=>`<button class="btn ${i?'sec':''} sm" data-ga="${i}">${a[0]}</button>`).join('')}</div>`:''}`;
     ov.innerHTML=`<div class="modal" style="max-width:500px"><div class="small muted">Guia do Rodaliq · passo ${passo+1} de ${G.length}</div><div class="onbBar"><i style="width:${(passo+1)/G.length*100}%"></i></div>
       <h2>${g.t}</h2>${corpo}<div id="obErr" class="err"></div>
@@ -6622,6 +6714,7 @@ function primeiroAcesso(auto,ini){
       const mo=(ov.querySelector('#obE')||{}).value||'flex';
       if(ex){ex.desc=d||ex.desc;ex.ativo=true;ex.motor=mo}else if(contaVazia()&&c.veiculos.length===1){c.veiculos[0]={nome:n,desc:d,desde:'',ativo:true,tipo:'carro',motor:mo}}else c.veiculos.push({nome:n,desc:d,desde:'',ativo:true,tipo:'carro',motor:mo});
       c.veiculoPadrao=ex?ex.nome:n;c.ok_veic=true}
+    if(g.cfg==='tanque'){const ve=c.veiculos.find(x=>x.nome===c.veiculoPadrao)||c.veiculos[0],sl=ov.querySelector('#obA');if(ve&&sl)ve.abastece=sl.value==='inicio'?'inicio':'fim'}
     if(g.cfg==='meta'){const m=parseBRL(ov.querySelector('#obM').value);const ds=[...ov.querySelectorAll('[data-od]')].filter(x=>x.checked).map(x=>+x.dataset.od);
       if(!(m>0)){err.textContent='Informe a meta diária.';return false}if(!ds.length){err.textContent='Marque ao menos um dia.';return false}c.metaDiaria=m;c.diasMeta=ds;c.ok_meta=true}
     salvar('tb_config');return true};
