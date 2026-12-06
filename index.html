@@ -756,7 +756,7 @@ function migraVeiculos(bruto){const c=cfg();let mud=false;
   if(bruto&&!('caronaIda' in bruto)){c.caronaIda='Val → Brasília';c.caronaVolta='Brasília → Val';if(!('precoCarona' in bruto))c.precoCarona=10;mud=true} // V49: trajeto vira configuração; quem já usava mantém o seu
   if(mud)salvar('tb_config')}
 function semVeiculo(){if(VEICS().length)return false;
-  const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="modal" style="max-width:420px"><h2>🚗 Cadastre seu veículo primeiro</h2><p class="small">Os lançamentos são separados por veículo (ganhos, custos, manutenção e multas). Cadastre o seu para continuar.</p><div class="mfoot"><button class="btn sec" id="svN">Agora não</button><button class="btn" id="svS">＋ Cadastrar veículo</button></div></div>`;
+  const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="modal" style="max-width:420px"><h2>🚗 Cadastre seu veículo primeiro</h2><p class="small">Os lançamentos são separados por veículo (ganhos, custos, manutenção${foraBR()?'':' e multas'}). Cadastre o seu para continuar.</p><div class="mfoot"><button class="btn sec" id="svN">Agora não</button><button class="btn" id="svS">＋ Cadastrar veículo</button></div></div>`;
   document.body.appendChild(ov);ov.querySelector('#svN').onclick=()=>ov.remove();ov.querySelector('#svS').onclick=()=>{ov.remove();formVeic()};return true}
 const S={tb_corridas:[],tb_repasses:[],tb_carona:[],tb_custos:[],tb_multas:[],tb_carne:{},tb_config:JSON.parse(JSON.stringify(CFG_PADRAO))};
 let DB=null,UID=null,DL=null,AUTH=null,LOGADO=null,PERFIL_MOT=null,PF_SIM=null,PF_CARGA=null; // V122: PERFIL_MOT = perfil de motorista desta conta (ou null)
@@ -1493,7 +1493,7 @@ function openForm({titulo,sub,subNota,campos,val={},onSave,onDel}){
     const v=val[c.k]??c.def??'';const vbtn=c.t==='select'&&c.k==='veiculo'&&!(c.op.length===1&&c.op[0]==='');const cls=(c.full||vbtn)?'field full':'field';const id='f_'+c.k;
     const req=c.req?' required':'';
     let inp;
-    if(c.t==='select'){inp=`<select class="inp" id="${id}"${req}>${c.op.map(o=>o===SEP_OP?'<hr>':`<option${String(o)===String(v)?' selected':''}>${esc(o)}</option>`).join('')}</select>`;
+    if(c.t==='select'){inp=`<select class="inp" id="${id}"${req}>${c.op.map(o=>o===SEP_OP?'<hr>':`<option${c.k==='cat'?` value="${esc(o)}"`:''}${String(o)===String(v)?' selected':''}>${esc(c.k==='cat'?catRot(o):o)}</option>`).join('')}</select>`;
       if(vbtn)inp=`<div class="veRow">${inp}<button type="button" class="btn sec sm veNovo" data-vnovo="${id}" aria-label="Cadastrar um novo veículo">＋ Novo<span class="vnX">&nbsp;veículo</span></button></div>`}
     else if(c.t==='textarea')inp=`<textarea class="inp" id="${id}" rows="3">${esc(v)}</textarea>`;
     else if(c.t==='date')inp=`<div class="kmRow"><input class="inp" type="date" id="${id}" value="${esc(v)}" max="${c.allowFuture?'':hoje()}"${req}><button type="button" class="kmBtn" data-cal="${id}" title="Abrir o calendário" aria-label="Abrir o calendário">\u{1F4C5}</button></div>`;
@@ -1891,6 +1891,7 @@ const CATS_KM=['Troca de óleo','Revisão'];
 const CATS_KM_FORM=['Combustível','Manutenção','Troca de óleo','Revisão'];
 const CATS=[...['Combustível','Manutenção','Troca de óleo','Revisão','Parcela/Aluguel','Seguro','Estacionamento','IPVA/Licenciamento','Lavagem','Multa'].sort((a,b)=>a.localeCompare(b,'pt-BR',{sensitivity:'base'})),'Outros'];
 const SEP_OP='__sep__';
+const catRot=c=>foraBR()&&c==='IPVA/Licenciamento'?'Imposto/Taxa do veículo':c; // fora do Brasil o nome da categoria não cita o IPVA; o valor gravado não muda
 const comSep=l=>l.flatMap(c=>c==='Outros'?[SEP_OP,c]:[c]);
 // V115: categorias de custo do entregador, só quando o iFood está visível
 const CATS_ENT=['Bag / mochila térmica','Celular e plano de dados','Equipamento de proteção'];
@@ -1941,7 +1942,7 @@ function formCusto(r){
     onDel:r.id?()=>remover('tb_custos',r.id):null});
   // V111: combustível, rótulos e categorias seguem a motorização do veículo escolhido
   const rebCat=()=>{const sel=f.g('cat'),nome=f.g('veiculo').value,at=sel.value,l=catsCusto(nome,r.cat);
-    sel.innerHTML=comSep(l).map(o=>o===SEP_OP?'<hr>':`<option value="${esc(o)}">${esc(o==='Combustível'?(ehBikeV(nome)?'Recarga da bateria':'Combustível / Recarga'):o)}</option>`).join('');sel.value=l.includes(at)?at:l[0]};
+    sel.innerHTML=comSep(l).map(o=>o===SEP_OP?'<hr>':`<option value="${esc(o)}">${esc(o==='Combustível'?(ehBikeV(nome)?'Recarga da bateria':'Combustível / Recarga'):catRot(o))}</option>`).join('');sel.value=l.includes(at)?at:l[0]};
   let curC=r.id?(r.combustivel||(/gasolina/i.test(r.desc||'')?'Gasolina':'Etanol')):'';const enRot=()=>{rebCat();const m=motorDe(f.g('veiculo').value),el=f.g('combustivel'),ops=opsEnergia(m).slice(),at=curC;if(at&&!ops.includes(at))ops.push(at);
     el.innerHTML=ops.map(o=>`<option>${esc(o)}</option>`).join('');el.value=ops.includes(at)?at:ops[0];curC=el.value;
     const lbc=f.ov.querySelector('[data-w=combustivel] label');if(lbc)lbc.textContent=usaRec(m)||m==='eletrico'?'Combustível ou recarga':'Combustível';if(m==='eletrico'&&lbc)lbc.textContent='Onde recarregou';
@@ -2426,7 +2427,7 @@ function vCustos(){
   <div class="grid cards" style="margin-bottom:12px">
     ${kpi('Custos no mês',brl(sum(m,r=>r.valor)),m.length+(m.length===1?' lançamento':' lançamentos'),'hl')}
     ${usoTrab()?(()=>{const al=alimDesp().filter(r=>String(r.data).startsWith(ym));return kpi('🍽 Alimentação',brl(sum(al,r=>r.valor)),'fora do custo do veículo'+(recVe('relatorios')?' · veja em Relatórios, item 3':'')+(al.length?' · '+al.length+(al.length===1?' lançamento':' lançamentos'):''))})():''}
-    ${kpi('Multas pagas',brl(sum(m.filter(r=>r.virtual),r=>r.valor)),'pelo mês do pagamento · lance na aba Multas')}
+    ${foraBR()?'':kpi('Multas pagas',brl(sum(m.filter(r=>r.virtual),r=>r.valor)),'pelo mês do pagamento · lance na aba Multas')}
     ${kpi(nomeEn(1),brl(sum(comb,r=>r.valor)),detEn(comb)||'Nenhum lançamento')}
     ${escopoEn().c?kpi('Preço médio do litro',lt?brl(vl/lt):'—',lt?'nos abastecimentos com litros':'Informe os litros'):''}${escopoEn().r?(()=>{const ck=comb.filter(r=>+r.kwh>0),kw=sum(ck,r=>r.kwh);return kpi('⚡ Preço médio do kWh',kw?brl(sum(ck,r=>r.valor)/kw):'—',kw?'nas recargas com kWh':'Informe os kWh')})():''}
     ${kpi('Manutenção',brl(sum(m.filter(r=>r.cat==='Manutenção'),r=>r.valor)),'')}
@@ -2437,10 +2438,10 @@ function vCustos(){
     ${B.per==='int'?`<div class="field" style="margin:0"><label for="cusDe">De</label><input class="inp" type="date" id="cusDe" value="${esc(B.de)}"></div><div class="field" style="margin:0"><label for="cusAte">Até</label><input class="inp" type="date" id="cusAte" value="${esc(B.ate)}"></div>`:''}
     ${busca?'<button class="btn sm ghost" id="cusLimpa" type="button">Limpar busca</button>':''}</div>
   ${busca?(()=>{const al=L.filter(ehAlim),sv=L.filter(r=>!ehAlim(r));return `<div class="note small" style="margin-bottom:10px" role="status"><b>${L.length} ${L.length===1?'lançamento encontrado':'lançamentos encontrados'}</b>${L.length?' · '+brl(sum(sv,r=>r.valor))+(al.length?' · alimentação '+brl(sum(al,r=>r.valor))+' à parte':''):''}${c!=='Todos'||UI.veic!=='Todos'?'<br><span class="muted">A busca respeita a categoria e o veículo escolhidos abaixo.</span>':''}</div>`})():''}
-  <div class="subtabs">${['Todos',...catsAtivas()].map(x=>`${x==='Outros'?'<span class="subSep" aria-hidden="true"></span>':''}<button class="chip${x===c?' on':''}" data-sub="custos:${x}">${x}</button>`).join('')}</div>`;
+  <div class="subtabs">${['Todos',...catsAtivas().filter(x=>!(foraBR()&&x==='Multa'))].map(x=>`${x==='Outros'?'<span class="subSep" aria-hidden="true"></span>':''}<button class="chip${x===c?' on':''}" data-sub="custos:${x}">${catRot(x)}</button>`).join('')}</div>`;
   h+=groups(L,{key:'data',chave:'cus'+c,todos:busca,vazio:busca?'Nenhum lançamento encontrado. Tente outra palavra, outro período ou a categoria Todos.':'Nenhum custo nesta categoria.',
     cab:rows=>{const al=rows.filter(ehAlim);return `<span class="small muted">${rows.length} lanç.${al.length?' · alimentação '+brl(sum(al,r=>r.valor))+' à parte':''}</span><b class="num">${brl(sum(rows.filter(r=>!ehAlim(r)),r=>r.valor))}</b>`},
-    linha:r=>`<div class="row"><div class="dt">${fmtD(r.data)}<small>${wdOf(r.data)}</small></div><div class="main"><span class="tag b">${esc(r.cat==='Combustível'&&ehRec2(r)?'Recarga':r.cat)}</span>${r.virtual?'<span class="tag a">paga · gerenciada na aba Multas</span>':''}${ehAlim(r)?(r.tipoAl?`<span class="tag g">${esc(r.tipoAl)}</span> `:''):`<span class="tag g">${esc(r.veiculo)}</span> `}${esc(r.desc||'')}<div class="small muted">${[(r.litros||r.kwh)?fmtNum(r.kwh||r.litros)+' '+unEn(r)+' · '+brl(r.valor/(r.kwh||r.litros))+'/'+unEn(r):'',r.km?(+r.km).toLocaleString('pt-BR')+' km':'',r.proxKm?'próx. em '+(+r.proxKm).toLocaleString('pt-BR')+' km':'',r.pgto,r.fornecedor].filter(Boolean).map(esc).join(' · ')}</div>${r.cat==='Combustível'&&!r.virtual&&!(+r.litros>0||+r.kwh>0)?`<div class="small"><button type="button" class="lnk" data-ed="tb_custos:${r.id}">⚠ sem ${ehRec2(r)?'kWh':'litros'} · completar</button></div>`:''}${r.obs?`<div class="obs">${esc(r.obs)}</div>`:''}</div><div class="val num">${brl(r.valor)}</div><div class="act">${r.virtual?`<button class="ib" data-ed="tb_multas:${r.ref}" aria-label="Editar na aba Multas" title="Gerenciada na aba Multas">✎</button>`:`<button class="ib" data-ed="tb_custos:${r.id}" aria-label="Editar">✎</button><button class="ib" data-del="tb_custos:${r.id}" aria-label="Excluir" title="Excluir">🗑</button>`}</div></div>`});
+    linha:r=>`<div class="row"><div class="dt">${fmtD(r.data)}<small>${wdOf(r.data)}</small></div><div class="main"><span class="tag b">${esc(r.cat==='Combustível'&&ehRec2(r)?'Recarga':catRot(r.cat))}</span>${r.virtual?'<span class="tag a">paga · gerenciada na aba Multas</span>':''}${ehAlim(r)?(r.tipoAl?`<span class="tag g">${esc(r.tipoAl)}</span> `:''):`<span class="tag g">${esc(r.veiculo)}</span> `}${esc(r.desc||'')}<div class="small muted">${[(r.litros||r.kwh)?fmtNum(r.kwh||r.litros)+' '+unEn(r)+' · '+brl(r.valor/(r.kwh||r.litros))+'/'+unEn(r):'',r.km?(+r.km).toLocaleString('pt-BR')+' km':'',r.proxKm?'próx. em '+(+r.proxKm).toLocaleString('pt-BR')+' km':'',r.pgto,r.fornecedor].filter(Boolean).map(esc).join(' · ')}</div>${r.cat==='Combustível'&&!r.virtual&&!(+r.litros>0||+r.kwh>0)?`<div class="small"><button type="button" class="lnk" data-ed="tb_custos:${r.id}">⚠ sem ${ehRec2(r)?'kWh':'litros'} · completar</button></div>`:''}${r.obs?`<div class="obs">${esc(r.obs)}</div>`:''}</div><div class="val num">${brl(r.valor)}</div><div class="act">${r.virtual?`<button class="ib" data-ed="tb_multas:${r.ref}" aria-label="Editar na aba Multas" title="Gerenciada na aba Multas">✎</button>`:`<button class="ib" data-ed="tb_custos:${r.id}" aria-label="Editar">✎</button><button class="ib" data-del="tb_custos:${r.id}" aria-label="Excluir" title="Excluir">🗑</button>`}</div></div>`});
   return h;
 }
 function statusMulta(r){
@@ -3155,7 +3156,7 @@ function formCfg(){
   const fc=openForm({titulo:usoTrab()?'Metas e preferências':'Preferências',campos:[...(usoTrab()?[{k:'metaDiaria',l:'Meta diária (R$)',t:'money',req:1}]:[]),...(caronaOn()?[{k:'precoCarona',l:'Preço para rateio entre os passageiros (R$)',t:'money',help:'Os percursos da carona (ida, volta e outros) ficam em <a href="#" data-goperc style="color:var(--blue,#1f6feb);font-weight:700;text-decoration:underline">⚙ Opções &gt; 🧭 Percursos</a>. Toque para abrir.'}]:[]),
     ...(usoTrab()?[{k:'dias',l:'Dias que contam para a meta',t:'text',full:1,help:'Números separados por vírgula: 0=Dom, 1=Seg … 6=Sáb. Hoje: '+c.diasMeta.map(d=>WD[d]).join(', ')}]:[]),
     {k:'veiculoPadrao',l:'Veículo padrão nos lançamentos',t:'select',op:VEICS()},
-    {k:'pais',l:'País onde você roda',t:'select',op:[...new Set(PAISES.map(p=>p[1]).concat(['Outro país']))],help:'Fora do Brasil, as telas só do Brasil ('+(recVe('impostos')?'Impostos/Carnê-Leão, ':'')+'Multas, CNH) ficam ocultas.'},
+    {k:'pais',l:'País onde você roda',t:'select',op:[...new Set(PAISES.map(p=>p[1]).concat(['Outro país']))],help:foraBR()?'Ajusta o app ao país onde você roda.':'Fora do Brasil, as telas só do Brasil ('+(recVe('impostos')?'Impostos/Carnê-Leão, ':'')+'Multas, CNH) ficam ocultas.'},
     {k:'moeda',l:'Moeda de exibição',t:'select',op:Object.keys(MOEDAS).map(k=>k+' – '+MOEDAS[k][2]),help:'Muda só o símbolo e o formato dos valores. Não converte nada.'}],
     val:{metaDiaria:c.metaDiaria,precoCarona:c.precoCarona,caronaIda:c.caronaIda||'',caronaVolta:c.caronaVolta||'',dias:c.diasMeta.join(','),veiculoPadrao:c.veiculoPadrao,pais:c.pais&&c.pais!=='OUT'?c.pais:(c.pais==='OUT'?'Outro país':'Brasil'),moeda:moedaCod()+' – '+MOEDAS[moedaCod()][2]},
     onSave:o=>{const d=usoTrab()?[...new Set(o.dias.split(/[,; ]+/).map(Number).filter(x=>x>=0&&x<=6))].sort():c.diasMeta;if(!d.length)return'Informe ao menos um dia.';
@@ -6815,7 +6816,7 @@ const PASSOS_TODOS={
  litros:{k:'litros',t:'Primeiro abastecimento (litros) ou recarga (kWh)',ok:()=>S.tb_custos.some(r=>r.cat==='Combustível'&&(+r.litros>0||+r.kwh>0)),go:()=>formCusto({data:hoje(),cat:'Combustível',veiculo:cfg().veiculoPadrao})},
  carne:{k:'carne',t:'Carnê-Leão de um mês',ok:()=>Object.values(S.tb_carne||{}).some(r=>r&&r.bruto!=null&&r.bruto!==''),go:()=>formCarne(addMes(mesAtual(),-1))},
  traj:{k:'traj',t:'Primeiro trajeto da rotina',ok:()=>(cfg().trajetos||[]).length>0,go:()=>formTrajeto()},
- lemb:{k:'lemb',t:'Primeiro lembrete (IPVA, seguro, CNH)',ok:()=>mvLembretesCad().length>0,go:()=>formLembrete()},
+ lemb:{k:'lemb',get t(){return foraBR()?'Primeiro lembrete (seguro, revisão)':'Primeiro lembrete (IPVA, seguro, CNH)'},ok:()=>mvLembretesCad().length>0,go:()=>formLembrete()},
  cnh:{k:'cnh',t:'Meu perfil',ok:()=>!!pfNorm(PERFIL_MOT||{}).ear||!!(cfg().cnh&&cfg().cnh.validade),go:()=>formCnh()}};
 // V127: para quem marcou Entregas no perfil (e enxerga o iFood), os passos acompanham o trabalho de entregador
 function passosLista(){
@@ -7695,7 +7696,7 @@ function vMeuVeiculo(){
   return `<div class="toolbar">${monthPicker(mvInicio())}<span class="sp"></span><button class="btn sm" data-new="custo">＋ Custos</button></div>${mvChips()}${mesNota(mvVeics())}
     ${mvTopo(ym)}<div style="height:12px"></div>${mvTrajetosHtml()}<div style="height:12px"></div>${mvViagensHtml()}<div style="height:12px"></div>${mvLembretesHtml()}
     <div class="small muted" style="margin:10px 0"><button class="lnk" data-mv="ajuste">Depreciação do veículo</button> · usada na estimativa de desgaste das viagens.</div>
-    <div class="small muted" style="margin:10px 0"><button class="lnk" data-mv="passos">▶ Ver o passo a passo de configuração</button></div>`}
+    ${ASSIST_ON?'<div class="small muted" style="margin:10px 0"><button class="lnk" data-mv="passos">▶ Ver o passo a passo de configuração</button></div>':''}`}
 function vPainelPessoal(){ // Painel de quem usa o veículo só no dia a dia: custo do veículo, sem ganhos, metas nem impostos
   if(!VEICS().length)return `<div class="card"><h2>Bem-vindo ao Rodaliq</h2><div class="small muted" style="margin:6px 0 10px">Cadastre o seu veículo para ver quanto ele custa por mês, por dia e por km.</div><button class="btn" data-mv="veicform">＋ Cadastrar veículo</button></div>${cardPassos()}`;
   const ym=UI.mes;
@@ -7717,7 +7718,7 @@ $('#view').addEventListener('click',e=>{
   const EX={trajeto:['trajetos',mvTrajetos,'o trajeto'],viagem:['viagens',mvViagens,'a viagem'],lembrete:['lembretes',mvLembretesCad,'o lembrete']};
   if(a.startsWith('ex-')){const tp=a.slice(3),cf=EX[tp];if(!cf)return;const it=cf[1]().find(y=>y.id===x);if(!it)return;
     confirma(`Excluir ${cf[2]} <b>${esc(it.nome)}</b>? Esta ação não pode ser desfeita.`,'Excluir',{titulo:'Excluir '+tp,perigo:1}).then(async ok=>{if(!ok)return;if(tp==='viagem')await viagemApagaCustos(it);cfg()[cf[0]]=cf[1]().filter(y=>y.id!==x);salvar('tb_config');render();toast('Excluído')});return}
-  if(a==='passos')return guiaEntregas();
+  if(a==='passos'){if(ASSIST_ON)guiaEntregas();return}
   if(a==='ajuste')return formMvAjuste();
   if(a==='veicform')return formVeic();
   if(a==='ir-mv'){UI.tab='meuveiculo';render();window.scrollTo(0,0)}
@@ -7867,7 +7868,7 @@ $('#view').addEventListener('click',e=>{
   {const rv=e.target.closest('[data-rv]');if(rv){const x=reservas().find(y=>y.id===rv.dataset.rv);if(x)formReserva(JSON.parse(JSON.stringify(x)));return}}
   const pa=e.target.closest('[data-acao]');if(pa){const a=pa.dataset.acao;
     if(a==='guia'){primeiroAcesso(false);return}
-    if(a==='guia-ent'||a==='guia-pes'){guiaEntregas();return}
+    if(a==='guia-ent'||a==='guia-pes'){if(ASSIST_ON)guiaEntregas();return}
     if(a==='guia-ifood'){primeiroAcesso(false,'ifood');return}
     if(a==='passos-fim'){if(simEnt())SIM_ENT.off=true;else{cfg().passosOk=true;salvar('tb_config')}render();toast(usoTrab()?'Tudo certo! Bom trabalho nas entregas.':'Tudo certo! Seu veículo está configurado.');return}
     if(a==='passos-off'){if(simEnt())SIM_ENT.off=true;else{cfg().passosOk=true;salvar('tb_config')}render();toast('Primeiros passos dispensado. O guia continua em ⚙ Opções.');return}
