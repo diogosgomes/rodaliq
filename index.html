@@ -689,7 +689,7 @@ body:has(#admPage) .fab,body:has(#ajuPage) .fab{z-index:61}body:has(#admPage) .f
 
 <script>
 "use strict";
-const VERSAO='V147';
+const VERSAO='V148';
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1272,10 +1272,40 @@ function tsToken(){return new Promise(res=>{if(!TS_KEY)return res(undefined);
     if(window.turnstile&&TSS.id===null)tsPrepara();
     setTimeout(espera,150)};
   espera()})}
+// V148: verificação anti-robô (Cloudflare Turnstile) nos formulários públicos (pedido de convite e "esqueci minha senha" no modo manual).
+// Separada do login (TS_KEY acima segue vazia). O widget é preparado ao abrir a página; o token vai para a função rodaliq-pedido,
+// que o confere na Cloudflare e só então grava o pedido. Em ambiente que não é produção (HMO) nada disso é usado.
+const TSF_KEY='0x4AAAAAAGJKrhLLBnIrG5RL',TSF_URL='https://dazgckfmvopeqfxhemll.supabase.co/functions/v1/rodaliq-pedido';
+const TSF={id:null,tok:null,at:0,err:false,box:null};
+function tsfPrepara(){
+  if(!(typeof invProd==='function'&&invProd())||TSF.id!==null)return;
+  if(!window.turnstile){
+    if(!document.getElementById('tsApi')){const sc=document.createElement('script');sc.id='tsApi';sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;document.head.appendChild(sc)}
+    setTimeout(tsfPrepara,400);return}
+  const box=document.createElement('div');box.id='tsfBox';box.style.cssText='position:fixed;bottom:14px;right:14px;z-index:9999';document.body.appendChild(box);TSF.box=box;
+  const dado=(t,e)=>{TSF.tok=t||null;TSF.err=!!e;TSF.at=Date.now()};
+  try{TSF.id=window.turnstile.render(box,{sitekey:TSF_KEY,appearance:'interaction-only',callback:t=>dado(t,false),'error-callback':()=>{dado(null,true);return true},'expired-callback':()=>dado(null,false),'timeout-callback':()=>dado(null,false)})}catch(e){TSF.id=null;TSF.err=true}}
+function tsfToken(){return new Promise(res=>{
+  tsfPrepara();const t0=Date.now();let tentou=false;
+  const espera=()=>{
+    if(TSF.tok&&Date.now()-TSF.at<240000){const t=TSF.tok;TSF.tok=null;return res(t)}
+    if(TSF.err&&!tentou&&TSF.id!==null){tentou=true;TSF.err=false;try{window.turnstile.reset(TSF.id)}catch(e){}}
+    if(Date.now()-t0>35000)return res(null);
+    setTimeout(espera,200)};
+  espera()})}
+function tsfNovo(){try{TSF.tok=null;if(TSF.id!==null&&window.turnstile)window.turnstile.reset(TSF.id)}catch(e){}}
+async function tsfPost(corpo){
+  const tk=await tsfToken();if(!tk){const e=new Error('captcha');e.captcha=true;throw e}
+  let r,j=null;
+  try{r=await fetch(TSF_URL,{method:'POST',headers:{'Content-Type':'application/json',apikey:SB_KEY},body:JSON.stringify({...corpo,token:tk})});try{j=await r.json()}catch(x){}}
+  finally{tsfNovo()}
+  if(r.status===403&&j&&j.erro==='captcha'){const e=new Error('captcha');e.captcha=true;throw e}
+  if(!r.ok)throw new Error((j&&j.erro)||('http '+r.status));
+  return j||{}}
 async function iniciar(){
   $('#lBtn').disabled=true;$('#lErr').textContent='Conectando…';
   if(!window.supabase){$('#lErr').textContent='Não foi possível conectar. Verifique a internet e recarregue a página.';return}
-  DB=supabase.createClient(SB_URL,SB_KEY);animCarrega();tsCarrega();
+  DB=supabase.createClient(SB_URL,SB_KEY);animCarrega();tsCarrega();tsfPrepara();
   $('#lBtn').disabled=false;$('#lErr').textContent='';
   try{const {data}=await DB.auth.getSession();let u=data&&data.session&&data.session.user;if(u){const vr=await DB.auth.getUser();if(vr&&vr.error&&(vr.error.status===401||vr.error.status===403)){try{await DB.auth.signOut()}catch(e2){}u=null}}if(u){UID=u.id;LOGADO=u.email;CAD=u.created_at?new Date(u.created_at).toISOString():null;entrar(null)}}catch(e){}
 }
@@ -3296,8 +3326,8 @@ async function invSubmit(rec){
     await DB.doc('convites/'+id).set({...rec,consent:true,consent_v:TERMOS_V,consent_tags:PED_TAGS,status:'novo',archived:false,created_at:new Date().toISOString(),handled_at:null});
     return{dup:null};
   }
-  const {error}=await DB.from('tb_convites').insert({name:rec.name,email:rec.email,whatsapp:rec.whatsapp,birth_date:rec.birth_date,how_known:rec.how_known,motorista:rec.motorista,usos:rec.usos,regime:rec.regime||null,tipo_trabalho:rec.tipo_trabalho,cnh_ear:rec.cnh_ear,cnh_categoria:rec.cnh_categoria,cnh_carro:rec.cnh_carro,cnh_moto:rec.cnh_moto,veiculos:rec.veiculos,consent:true,consent_v:TERMOS_V,consent_tags:PED_TAGS});
-  if(error){if(error.code==='23505')return{dup:/email/i.test((error.message||'')+(error.details||''))?'email':'whatsapp'};throw error}
+  const j=await tsfPost({acao:'convite',rec:{name:rec.name,email:rec.email,whatsapp:rec.whatsapp,birth_date:rec.birth_date,how_known:rec.how_known,motorista:rec.motorista,usos:rec.usos,regime:rec.regime||null,tipo_trabalho:rec.tipo_trabalho,cnh_ear:rec.cnh_ear,cnh_categoria:rec.cnh_categoria,cnh_carro:rec.cnh_carro,cnh_moto:rec.cnh_moto,veiculos:rec.veiculos,consent:true,consent_v:TERMOS_V,consent_tags:PED_TAGS}});
+  if(j.dup)return{dup:j.dup};
   return{dup:null};
 }
 async function invList(){
@@ -3685,11 +3715,11 @@ function formPedirSenha(){
       if(invProd()&&modo==='auto'){const {error}=await DB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(error&&!/rate|seconds|limit/i.test(error.message||''))throw error;
         if(!error)autoRegistra('senha');
         q('#psOk').textContent=MSG_SENHA_LINK;q('#psOk').classList.remove('hidden');q('#psS').classList.add('hidden');q('#psV').textContent='Voltar ao login';q('#psMail').disabled=true;return}
-      if(invProd()){const {error}=await DB.rpc('rodaliq_pedir_senha',{p_email:em});if(error)throw error}
+      if(invProd()){q('#psS').textContent='Verificando…';await tsfPost({acao:'senha',email:em})}
       else{const l=(await DB.collection('senhas').get()).docs.map(d=>d.data());const ab=l.find(x=>x.email===em&&(x.status==='novo'||Date.now()-new Date(x.criado_em).getTime()<36e5));
         if(!ab)await DB.doc('senhas/s'+Date.now().toString(36)).set({email:em,user_id:null,status:'novo',criado_em:new Date().toISOString()})}
       q('#psOk').textContent=MSG_SENHA;q('#psOk').classList.remove('hidden');q('#psS').classList.add('hidden');q('#psV').textContent='Voltar ao login';q('#psMail').disabled=true}
-    catch(e){q('#psS').disabled=false;q('#psErr').textContent='Não foi possível enviar agora. Tente de novo em instantes.'}}}
+    catch(e){q('#psS').disabled=false;q('#psS').textContent='Pedir nova senha';q('#psErr').textContent=e&&e.captcha?'A verificação de segurança não concluiu neste aparelho. Recarregue a página e tente de novo.':'Não foi possível enviar agora. Tente de novo em instantes.'}}}
 // ao entrar com senha provisória: precisa criar a própria senha
 async function precisoTrocarSenha(){if(!invProd())return false;if(REC_LINK)return true;try{const {data,error}=await DB.rpc('rodaliq_preciso_trocar_senha');return !error&&data===true}catch(e){return false}}
 function marcaSenhaTrocada(){if(invProd()&&DB&&typeof DB.rpc==='function')try{Promise.resolve(DB.rpc('rodaliq_senha_trocada')).catch(()=>{})}catch(e){}}
@@ -6535,11 +6565,11 @@ form.querySelectorAll('input[name=invEar]').forEach(x=>x.addEventListener('chang
     let last=0;try{last=+localStorage.getItem('rodaliq_inv_last')||0}catch(x){}
     if(Date.now()-last<60000)return info(DUP.again,true);
     if(!DB){return info('Não foi possível enviar agora. Tente de novo em instantes.')}
-    const btn=$('#invBtn');btn.disabled=true;btn.textContent='Enviando…';msg.textContent='';
+    const btn=$('#invBtn');btn.disabled=true;btn.textContent=invProd()?'Verificando e enviando…':'Enviando…';msg.textContent='';
     try{const r=await invSubmit(rec);
       if(r.dup)info(DUP[r.dup]||DUP.again,true);
       else{try{localStorage.setItem('rodaliq_inv_last',String(Date.now()))}catch(x){}funilPedido('enviou');acTm=null;form.reset();$('#invUf').textContent='';$('#invFields').classList.add('hidden');$('#invDone').classList.remove('hidden')}
-    }catch(ex){info('Não foi possível enviar agora. Tente de novo em instantes.')}
+    }catch(ex){info(ex&&ex.captcha?'A verificação de segurança não concluiu neste aparelho. Recarregue a página e tente de novo.':'Não foi possível enviar agora. Tente de novo em instantes.')}
     acRef();btn.textContent='Enviar pedido';
   });
 })();
