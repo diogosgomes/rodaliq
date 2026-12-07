@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rodaliq</title>
 <meta name="theme-color" content="#14213D">
-<meta name="description" content="Rodaliq – gestão de ganhos, custos e Carnê-Leão para motoristas de app.">
+<meta name="description" content="Rodaliq – gestão para quem “roda”: meta do dia, ganhos de Uber, 99 e iFood e custos do veículo.">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -2291,7 +2291,7 @@ function itensKm(){
 }
 function kmAlerts(){
   return itensKm().filter(x=>(x.st==='vencida'||x.st==='perto')&&!x.adiado).map(x=>({n:x.st==='vencida'?'r':'a',tab:'km',veic:x.veiculo,cat:x.cat,
-    t:`${x.cat} ${x.st==='vencida'?'vencida':'próxima'}${x.fonte==='dp'?' (despesa programada)':''}: ${x.veiculo} — `+(x.st==='vencida'?`passou ${fmtNum(-x.falta)} km do previsto (${fmtNum(x.prox)} km)`:`faltam cerca de ${fmtNum(x.falta)} km (previsto para ${fmtNum(x.prox)} km)`)+`. Km atual: ${fmtNum(x.est.km)} (${kmLeit(x.est)}).`}));
+    t:`${x.cat} ${x.st==='vencida'?'vencida':'próxima'}${x.fonte==='dp'&&recVe('reservas')?' (despesa programada)':''}: ${x.veiculo} — `+(x.st==='vencida'?`passou ${fmtNum(-x.falta)} km do previsto (${fmtNum(x.prox)} km)`:`faltam cerca de ${fmtNum(x.falta)} km (previsto para ${fmtNum(x.prox)} km)`)+`. Km atual: ${fmtNum(x.est.km)} (${kmLeit(x.est)}).`}));
 }
 function kmAviso(nome,cat){
   const x=itensKm().find(i=>i.veiculo===nome&&i.cat===cat);if(!x||!x.est)return;
@@ -2324,7 +2324,7 @@ function kmFeito(nome,cat){
   const dp=x.fonte==='dp',verbo=cat==='Revisão'?'Fiz a revisão':'Troquei',pago=dp?'Paguei':verbo;
   const ov=document.createElement('div');ov.className='ov';
   ov.innerHTML=`<div class="modal" style="max-width:460px"><h2>${esc(cat)} · ${esc(nome)}</h2>
-    <p class="small" style="margin:6px 0">Previsto para <b>${fmtNum(x.prox)} km</b>${x.est?` · km atual: <b>${fmtNum(x.est.km)} km</b> (${kmLeit(x.est)})`:''}${x.ult?` · último lançamento em ${fmtBR(x.ult)}`:''}${dp?' · origem: despesa programada':''}.</p>
+    <p class="small" style="margin:6px 0">Previsto para <b>${fmtNum(x.prox)} km</b>${x.est?` · km atual: <b>${fmtNum(x.est.km)} km</b> (${kmLeit(x.est)})`:''}${x.ult?` · último lançamento em ${fmtBR(x.ult)}`:''}${dp&&recVe('reservas')?' · origem: despesa programada':''}.</p>
     <p class="small muted" style="margin:8px 0">${dp?'Esta é uma <b>despesa programada</b>: para encerrar o aviso, registre o pagamento (ele é lançado em Custos agora, que é a data real do gasto).':'Isto <b>não lança um novo custo</b>. Só encerra este aviso. Quando fizer o serviço, lance em Custos'+(recVe('reservas')?'; para planejar o próximo gasto, use uma DP':'')+'.'}${recVe('reservas')?'<br><b>DP</b> = Despesas programadas.':''}</p>
     <div class="mfoot" style="flex-direction:column;align-items:stretch;gap:8px">${recVe('reservas')||dp?`<button class="btn" id="kfD">✔ ${pago} e abrir nova DP</button>`:''}<button class="btn sec" id="kfC">✔ ${pago} e fechar</button><button class="btn sec" id="kfX">Cancelar</button></div></div>`;
   document.body.appendChild(ov);const q=i=>ov.querySelector(i);
@@ -2344,7 +2344,7 @@ function cardKm(){
   return `<h3 style="margin-top:16px">Troca de óleo e revisão</h3>`+vs.map(v=>{const est=kmVeiculo(v.nome),nm=JSON.stringify(v.nome).replace(/"/g,'&quot;');
     return `<div class="small" style="margin:6px 0"><b>${esc(v.nome)}</b> · km atual: ${est?fmtNum(est.km)+' km <span class="muted">('+kmLeit(est)+')</span>':'—'} <button class="btn sm sec" onclick="kmCorrigir(${nm})">✎ Corrigir km</button></div>`+
     it.filter(i=>i.veiculo===v.nome).map(i=>{const c=JSON.stringify(i.cat).replace(/"/g,'&quot;');
-      return `<div class="small" style="margin:4px 0 4px 10px">${tg[i.st]} ${esc(i.cat)} · em ${fmtNum(i.prox)} km${i.falta!=null?` <span class="muted">(${i.falta>0?'faltam '+fmtNum(i.falta):'passou '+fmtNum(-i.falta)} km)</span>`:''}${i.adiado?' <span class="muted">· aviso adiado</span>':''}${i.st==='baixada'?` <span class="muted">· encerrada em ${fmtBR(i.baixaEm)}, sem novo lançamento</span>`:''}${i.fonte==='dp'?' <span class="muted">· via despesa programada</span>':''}`+
+      return `<div class="small" style="margin:4px 0 4px 10px">${tg[i.st]} ${esc(i.cat)} · em ${fmtNum(i.prox)} km${i.falta!=null?` <span class="muted">(${i.falta>0?'faltam '+fmtNum(i.falta):'passou '+fmtNum(-i.falta)} km)</span>`:''}${i.adiado?' <span class="muted">· aviso adiado</span>':''}${i.st==='baixada'?` <span class="muted">· encerrada em ${fmtBR(i.baixaEm)}, sem novo lançamento</span>`:''}${i.fonte==='dp'&&recVe('reservas')?' <span class="muted">· via despesa programada</span>':''}`+
         ((i.st==='vencida'||i.st==='perto')?` <button class="btn sm" onclick="kmFeito(${nm},${c})">Já troquei</button> <button class="btn sm sec" onclick="kmAdiar(${nm},${c})">Ainda não troquei</button>`:'')+`</div>`}).join('')}).join('');
 }
 function vCorridas(){
@@ -3767,7 +3767,7 @@ function avisoPerfil(){
     const ch={corridas:'corridas',ifood:'entregas',carona:'carona'};
     const fora=!VISAO?[['corridas','corridas'],['ifood','entregas'],['carona','carona']].filter(([k,m])=>nivelVe(k)&&temDados(k)&&!u.includes(m)).map(([k,m])=>NOME_USO[m]):[];
     const ocultas=[['corridas','corridas'],['ifood','entregas'],['carona','carona']].filter(([k,m])=>nivelVe(k)&&!u.includes(m)&&!fora.includes(NOME_USO[m])).map(([k,m])=>NOME_USO[m]);
-    const marc=u.filter(x=>NOME_USO[x]).map(x=>NOME_USO[x]);
+    const marc=u.filter(x=>NOME_USO[x]&&nivelVe(x==='entregas'?'ifood':x)).map(x=>NOME_USO[x]);
     let h='';
     if(fora.length)h+=`<div class="note am small" style="margin-bottom:10px">⚠ Você já tem lançamentos em <b>${esc(listaE(fora))}</b>, mas não marcou isso no seu perfil. O app continua mostrando para você não perder nada. <button class="lnk" onclick="formCnh()">Atualizar meu perfil</button></div>`;
     if(ocultas.length)h+=`<div class="small muted" style="margin:0 2px 10px">Mostrando o que você marcou no perfil: <b>${esc(listaE(marc))}</b>. Para ver também ${esc(listaE(ocultas))}, <button class="lnk" onclick="formCnh()">altere em Meu perfil</button>.</div>`;
@@ -6835,14 +6835,14 @@ function passosLista(){
   const n=pfNorm(simEnt()?PERFIL_SIM_ENT:(PERFIL_MOT||{})),ent=ifoodOn()&&n.inf&&pfEnt(n),pas=!ent||pfPass(n),bike=ehBikeV(cfg().veiculoPadrao);
   const ks=!usoTrab()?['veic','custo','litros','traj','lemb']:!ent?['veic','meta','dia','custo','litros','carne','cnh']
     :[ 'veic','meta',...(pas?['dia']:[]),'ifd','ift','custo',...(bike?[]:['litros']),...(pas?['carne']:[]),'cnh'];
-  return ks.filter(k=>k!=='carne'||recVe('impostos')).map(k=>PASSOS_TODOS[k]).map(p=>simEnt()?{...p,ok:()=>SIM_ENT.feitos.has(p.k)}:p);
+  return ks.filter(k=>(k!=='carne'&&k!=='ift')||recVe('impostos')).map(k=>PASSOS_TODOS[k]).map(p=>simEnt()?{...p,ok:()=>SIM_ENT.feitos.has(p.k)}:p);
 }
 function cardPassos(){
   if(simEnt()?SIM_ENT.off:cfg().passosOk)return '';const st=passosLista().map(p=>({...p,feito:!!p.ok()})),n=st.filter(p=>p.feito).length;
   const pn=pfNorm(simEnt()?PERFIL_SIM_ENT:(PERFIL_MOT||{})),ent=ifoodOn()&&pn.inf&&pfEnt(pn);
   // V127: o entregador que termina os passos recebe um fechamento (e não só o sumiço do cartão)
   if(n===st.length&&!usoTrab())return `<div class="card passos"><div class="passosHd"><h2 style="margin:0">✅ Primeiros passos concluídos</h2></div><div style="margin:6px 0">Tudo pronto: veículo, custos, trajeto e lembrete já estão configurados. Daqui para frente é só lançar os custos; o ${mvNome()} mostra quanto ele custa por mês, por dia e por km.</div><div class="small muted"><button class="btn sm" data-acao="passos-fim">Concluir</button> <button class="lnk" data-acao="guia">Ver o guia completo</button></div></div>`;
-  if(n===st.length)return ent?`<div class="card passos"><div class="passosHd"><h2 style="margin:0">✅ Primeiros passos concluídos</h2></div><div style="margin:6px 0">Tudo pronto para as suas entregas: veículo, meta, iFood e custos já estão configurados. Daqui para frente é só lançar o dia no iFood e os custos do veículo; o Painel, a meta e o Carnê-Leão acompanham sozinhos.</div><div class="small muted"><button class="btn sm" data-acao="passos-fim">Concluir</button> <button class="lnk" data-acao="guia-ifood">Ver o guia do iFood</button></div></div>`:'';
+  if(n===st.length)return ent?`<div class="card passos"><div class="passosHd"><h2 style="margin:0">✅ Primeiros passos concluídos</h2></div><div style="margin:6px 0">Tudo pronto para as suas entregas: veículo, meta, iFood e custos já estão configurados. Daqui para frente é só lançar o dia no iFood e os custos do veículo; ${recVe('impostos')?'o Painel, a meta e o Carnê-Leão':'o Painel e a meta'} acompanham sozinhos.</div><div class="small muted"><button class="btn sm" data-acao="passos-fim">Concluir</button> <button class="lnk" data-acao="guia-ifood">Ver o guia do iFood</button></div></div>`:'';
   const sub=!usoTrab()?'Para quem usa o veículo no dia a dia':!ent?'':pfPass(pn)?'Para quem faz passageiros e entregas':ehBikeV(cfg().veiculoPadrao)?'Para quem faz entregas de bicicleta':'Para quem faz entregas';
   return `<div class="card passos"><div class="passosHd"><h2 style="margin:0">🚀 Primeiros passos</h2><span class="small muted"><b>${n} de ${st.length}</b> concluídos</span></div>${sub?`<div class="small muted" style="margin:-2px 0 6px">${sub}</div>`:''}
     <div class="onbBar"><i style="width:${n/st.length*100}%"></i></div>
@@ -7326,7 +7326,7 @@ function guiaEntregas(){
   const nxt=()=>{i=Math.min(passosLista().length,i+1)};
   const fim=()=>{ov.remove();render()};
   const draw=()=>{const l=passosLista(),n=l.length;
-    if(i>=n){ov.innerHTML=`<div class="modal" style="max-width:440px"><h2>✅ Tudo pronto!</h2><div style="margin:6px 0">${PES?'Veículo, custos, trajeto e lembrete já estão configurados. Daqui para frente é só lançar os custos; o '+mvNome()+' mostra quanto ele custa por mês, por dia e por km.':'Você concluiu os primeiros passos: veículo, meta, iFood e custos já estão configurados. Daqui para frente é só lançar o dia no iFood e os custos do veículo; o Painel, a meta e o Carnê-Leão acompanham sozinhos.'}</div><div class="mfoot"><button type="button" class="btn" id="gdFim">Concluir</button></div></div>`;return}
+    if(i>=n){ov.innerHTML=`<div class="modal" style="max-width:440px"><h2>✅ Tudo pronto!</h2><div style="margin:6px 0">${PES?'Veículo, custos, trajeto e lembrete já estão configurados. Daqui para frente é só lançar os custos; o '+mvNome()+' mostra quanto ele custa por mês, por dia e por km.':'Você concluiu os primeiros passos: veículo, meta, iFood e custos já estão configurados. Daqui para frente é só lançar o dia no iFood e os custos do veículo; '+(recVe('impostos')?'o Painel, a meta e o Carnê-Leão':'o Painel e a meta')+' acompanham sozinhos.'}</div><div class="mfoot"><button type="button" class="btn" id="gdFim">Concluir</button></div></div>`;return}
     const p=l[i],ok=!!p.ok(),nf=l.filter(x=>x.ok()).length;
     ov.innerHTML=`<div class="modal" style="max-width:460px"><div class="small muted">Passo ${i+1} de ${n} · ${nf} concluído${nf===1?'':'s'}</div><div class="onbBar"><i style="width:${(nf/n)*100}%"></i></div>
       <h2 style="margin-top:8px">${esc(p.t)}</h2><div style="margin:6px 0 10px">${TX[p.k]()}</div>${exemplo(p.k)}
@@ -7656,7 +7656,7 @@ function mvProximaData(l){let d=l.data;if(l.anual){while(d<hoje()){const y=+d.sl
 function mvLembretes(){
   const L=[];
   mvLembretesCad().filter(l=>!l.veiculo||mvFv({veiculo:l.veiculo})).forEach(l=>{const d=mvProximaData(l);L.push({ic:'🔔',nome:l.nome,det:l.veiculo||'',data:d,dias:mvDiasAte(d),ord:mvDiasAte(d),id:l.id})});
-  reservas().filter(r=>!rvQuitada(r)).forEach(r=>{const p=rvProx(r);if(!p||!p.venc)return;if(r.veiculo&&!mvFv({veiculo:r.veiculo}))return;const d=mvDiasAte(p.venc);if(d>90)return;L.push({ic:'📅',nome:r.nome,det:'Despesa programada · '+brl(p.valor),data:p.venc,dias:d,ord:d,auto:'reservas'})});
+  if(recVe('reservas'))reservas().filter(r=>!rvQuitada(r)).forEach(r=>{const p=rvProx(r);if(!p||!p.venc)return;if(r.veiculo&&!mvFv({veiculo:r.veiculo}))return;const d=mvDiasAte(p.venc);if(d>90)return;L.push({ic:'📅',nome:r.nome,det:'Despesa programada · '+brl(p.valor),data:p.venc,dias:d,ord:d,auto:'reservas'})});
   const cn=cfg().cnh&&cfg().cnh.validade;if(cn){const d=mvDiasAte(cn);if(d<=120)L.push({ic:'🪪',nome:'CNH vence',det:'Renovação',data:cn,dias:d,ord:d,auto:'cnh'})}
   mvVeics().forEach(v=>{const cur=Math.max(0,...mvLeituras(v).map(x=>x.km));if(!cur)return;
     CATS_KM.forEach(cat=>{const u=S.tb_custos.filter(r=>r.veiculo===v&&r.cat===cat&&+r.proxKm>0).sort((a,b)=>b.data.localeCompare(a.data))[0];if(!u)return;
