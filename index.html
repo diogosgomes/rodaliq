@@ -7930,7 +7930,9 @@ $('#perfBtn').onclick=e=>{e.stopPropagation();$('#bellMenu').classList.add('hidd
 (()=>{const h=(location.hash||'').slice(1);if(['painel','corridas','carona','custos','multas','impostos','relatorios','rodacalc','reservas'].includes(h))UI.tab=h})();
 // V140: enquanto o app confirma a sessão (recarga, ↻ Atualizar, abrir já logado) não mostra o formulário de login: só a marca e "Verificando seu acesso…"
 const verFim=()=>{try{$('#login').classList.remove('ver')}catch(e){}};setTimeout(verFim,10000);
-iniciar=(f=>function(){return f().finally(()=>{if(!LOGADO)verFim()})})(iniciar);
+iniciar=(f=>function(){return f().finally(()=>{if(!LOGADO){verFim();
+  // V146: o link rodaliq.com.br/#convite (bio do Instagram, QR) abre direto o formulário "Peça um convite" para quem ainda não entrou
+  if(/^#convite$/i.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}try{$('#invOpen').click()}catch(e){}}}})})(iniciar);
 iniciar();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
