@@ -746,7 +746,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
   if(typeof LOGADO==='undefined'||!LOGADO)return;
-  const t=e.target;if(t&&(t.tagName==='SELECT'||(t.tagName==='INPUT'&&t.hasAttribute('list'))))return;
+  const t=e.target;if(t&&t.tagName==='INPUT'&&t.hasAttribute('list'))return;
   const pd=document.getElementById('perdaDlg');if(pd&&pd.__resolve){e.preventDefault();pd.__resolve(false);return}
   const ovs=[...document.querySelectorAll('.ov')].filter(o=>!o.classList.contains('hidden')&&getComputedStyle(o).display!=='none');
   if(!ovs.length)return;const o=ovs[ovs.length-1];
