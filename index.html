@@ -526,7 +526,7 @@ body:has(#admPage) .fab,body:has(#ajuPage) .fab{z-index:61}body:has(#admPage) .f
 <div id="login" class="ver">
   <div class="loginCard">
     <div class="brand" style="justify-content:space-between">
-      <div class="brand"><span id="logoL"></span><div><div class="t1 wm">roda<b>l<span class="idot">ı</span>q</b></div><div class="t2">Gestão para quem “roda”, de carro ou de moto.</div></div></div>
+      <div class="brand"><span id="logoL"></span><div><div class="t1 wm">roda<b>l<span class="idot">ı</span>q</b></div><div class="t2">Gestão para quem “roda”.</div></div></div>
     </div>
     <div id="lVer" class="small muted" role="status">Verificando seu acesso…</div>
     
@@ -3427,7 +3427,7 @@ function excTextoReativ(x,nome){return `Olá${nome?', '+nome:''}!\nEsperamos que
 const EXC_AVISO=5;
 function excTextoPrazo(x,nome){const ped=fmtBR(String(x.criado_em).slice(0,10)),des=fmtBR(isoOf(new Date(x.desativado_em))),lim=fmtBR(isoOf(dlFim(x)));
   return `Olá${nome?', '+nome:''}!\nEsperamos que você esteja bem!\n\nEm atendimento ao seu pedido de exclusão da conta, feito em ${ped}, o seu acesso foi desativado em ${des} e os seus dados serão apagados definitivamente em ${lim}.\n\nSe quiser guardar uma cópia dos seus dados, faça assim, até essa data:\n1. Acesse rodaliq.com.br e entre com o seu e-mail e a sua senha.\n2. Na tela “Conta desativada”, toque em “⬇ Baixar meus dados” (o download pode ser feito uma única vez).\n3. Guarde o arquivo em um lugar seguro.\n\nSe mudou de ideia e quer voltar a usar o Rodaliq, na mesma tela toque em “Desistir do pedido”.\n\nSe tiver qualquer dúvida, é só responder esta mensagem ou escrever para ${TERMOS_MAIL}.`+assina()}
-const assina=()=>`\n\nAtenciosamente,\n\nEquipe Rodaliq\nGestão para quem “roda”, de carro ou de moto.\nrodaliq.com.br · ${TERMOS_MAIL}`;
+const assina=()=>`\n\nAtenciosamente,\n\nEquipe Rodaliq\nGestão para quem “roda”.\nrodaliq.com.br · ${TERMOS_MAIL}`;
 function excTexto(x,nome){const d=fmtBR(String(x.criado_em).slice(0,10));
   const base=`Olá${nome?', '+nome:''}!\nEsperamos que você esteja bem!\n\n`;
   const regra=`Atendemos ao seu direito de eliminação dos dados, previsto no art. 18, inciso VI, da Lei Geral de Proteção de Dados (Lei nº 13.709/2018).\n\nComo funciona: seu acesso é desativado e seus dados ficam guardados por ${EXC_DIAS} dias, caso você mude de ideia. Passado esse prazo, todos os seus lançamentos são apagados de forma definitiva. Guardamos apenas um registro mínimo do pedido (e-mail, motivo e datas), para comprovar que ele foi atendido.\n\nSe quiser levar uma cópia dos seus lançamentos antes que sejam apagados, entre no app e use ⚙ Opções > Exportar backup. Se você não conseguir entrar, responda esta mensagem que enviamos uma senha temporária.\n\nSe mudar de ideia dentro do prazo, é só responder esta mensagem.`;
