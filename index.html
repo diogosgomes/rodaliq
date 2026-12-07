@@ -1276,24 +1276,31 @@ function tsToken(){return new Promise(res=>{if(!TS_KEY)return res(undefined);
 // Separada do login (TS_KEY acima segue vazia). O widget é preparado ao abrir a página; o token vai para a função rodaliq-pedido,
 // que o confere na Cloudflare e só então grava o pedido. Em ambiente que não é produção (HMO) nada disso é usado.
 const TSF_KEY='0x4AAAAAAGJKrhLLBnIrG5RL',TSF_URL='https://dazgckfmvopeqfxhemll.supabase.co/functions/v1/rodaliq-pedido';
-const TSF={id:null,tok:null,at:0,err:false,box:null,vis:false};
+const TSF={id:null,tok:null,at:0,err:false,box:null,vis:false,hide:false};
 // Dica ao lado do botão quando a Cloudflare pede para marcar a caixa (ela aparece no canto da tela, fora do formulário).
 // Posiciona a caixa de verificação logo acima do botão de envio (visível); se o botão sair da tela, volta para o canto.
 function tsfAlvo(){const ps=document.getElementById('psS');return ps&&document.getElementById('pedSenha')&&ps.offsetParent?ps:document.getElementById('invBtn')}
 function tsfPos(){
-  const b=TSF.box;if(!b)return;const t=tsfAlvo();
+  const b=TSF.box;if(!b)return;if(TSF.hide){b.style.display='none';return}b.style.display='';const t=tsfAlvo();
   if(!TSF.vis||!t||!t.offsetParent){b.style.cssText='position:fixed;bottom:14px;right:14px;z-index:9999';return}
-  const r=(document.querySelector('.tsfDica')||t).getBoundingClientRect();
-  if(r.top<80||r.top>innerHeight){b.style.cssText='position:fixed;bottom:14px;right:14px;z-index:9999';return}
-  b.style.cssText='position:fixed;z-index:9999;top:'+Math.max(8,r.top-78)+'px;left:'+Math.max(8,Math.min(r.left,innerWidth-310))+'px'}
+  const r=(document.querySelector('.tsfEsp')||document.querySelector('.tsfDica')||t).getBoundingClientRect();
+  if(r.top<8||r.top>innerHeight){b.style.cssText='position:fixed;bottom:14px;right:14px;z-index:9999';return}
+  b.style.cssText='position:fixed;z-index:9999;top:'+Math.max(8,r.top)+'px;left:'+Math.max(8,Math.min(r.left,innerWidth-310))+'px'}
 window.addEventListener('scroll',()=>{if(TSF.vis)tsfPos()},true);window.addEventListener('resize',()=>{if(TSF.vis)tsfPos()});
+function tsfOk(){
+  const d=document.querySelector('.tsfDica');if(!d){tsfDica(false);return}
+  const e=d.querySelector('.tsfEsp');if(e)e.style.height='0';d.style.background='#e8f7ee';d.style.borderColor='#7cc79a';d.style.color='#14532d';
+  const x=d.querySelector('.tsfTx');if(x)x.textContent='✓ Verificação concluída. Pode enviar o pedido.';
+  TSF.hide=true;tsfPos();
+  setTimeout(()=>{if(document.querySelector('.tsfDica')===d)tsfDica(false)},2500)}
 function tsfDica(on){
-  TSF.vis=!!on;tsfPos();
+  if(on)TSF.hide=false;TSF.vis=!!on;tsfPos();
   document.querySelectorAll('.tsfDica').forEach(x=>x.remove());if(!on)return;
   const alvo=document.getElementById('psS')&&document.getElementById('pedSenha')?document.getElementById('psS'):document.getElementById('invBtn');
   if(!alvo||!alvo.offsetParent)return;
   const d=document.createElement('div');d.className='tsfDica small';d.setAttribute('role','status');d.style.cssText='margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#fff7e0;border:1px solid #f0c36b;color:#5b4300';
-  d.textContent='Para concluir o envio, marque a caixa “Confirme que é humano” que apareceu logo acima.';
+  const esp=document.createElement('div');esp.className='tsfEsp';esp.style.cssText='height:84px;margin-bottom:8px';d.appendChild(esp);
+  const tx=document.createElement('div');tx.className='tsfTx';tx.textContent='Para concluir o envio, marque a caixa “Confirme que é humano” que apareceu logo acima.';d.appendChild(tx);
   const pai=alvo.parentNode;pai.parentNode.insertBefore(d,pai);tsfPos()}
 function tsfPrepara(){
   if(!(typeof invProd==='function'&&invProd())||TSF.id!==null)return;
@@ -1302,7 +1309,7 @@ function tsfPrepara(){
     setTimeout(tsfPrepara,400);return}
   const box=document.createElement('div');box.id='tsfBox';box.style.cssText='position:fixed;bottom:14px;right:14px;z-index:9999';document.body.appendChild(box);TSF.box=box;
   const dado=(t,e)=>{TSF.tok=t||null;TSF.err=!!e;TSF.at=Date.now()};
-  try{TSF.id=window.turnstile.render(box,{sitekey:TSF_KEY,appearance:'interaction-only','before-interactive-callback':()=>tsfDica(true),'after-interactive-callback':()=>tsfDica(false),callback:t=>{dado(t,false);tsfDica(false)},'error-callback':()=>{dado(null,true);return true},'expired-callback':()=>dado(null,false),'timeout-callback':()=>dado(null,false)})}catch(e){TSF.id=null;TSF.err=true}}
+  try{TSF.id=window.turnstile.render(box,{sitekey:TSF_KEY,appearance:'interaction-only','before-interactive-callback':()=>tsfDica(true),'after-interactive-callback':()=>tsfDica(false),callback:t=>{dado(t,false);tsfOk()},'error-callback':()=>{dado(null,true);return true},'expired-callback':()=>dado(null,false),'timeout-callback':()=>dado(null,false)})}catch(e){TSF.id=null;TSF.err=true}}
 function tsfToken(){return new Promise(res=>{
   tsfPrepara();const t0=Date.now();let tentou=false;
   const espera=()=>{
@@ -1312,7 +1319,7 @@ function tsfToken(){return new Promise(res=>{
     if(!tentou&&Date.now()-t0>12000&&!document.querySelector('.tsfDica'))tsfDica(true);
     setTimeout(espera,200)};
   espera()})}
-function tsfNovo(){try{TSF.tok=null;if(TSF.id!==null&&window.turnstile)window.turnstile.reset(TSF.id)}catch(e){}}
+function tsfNovo(){try{TSF.tok=null;TSF.hide=false;if(TSF.id!==null&&window.turnstile)window.turnstile.reset(TSF.id)}catch(e){}}
 async function tsfPost(corpo){
   const tk=await tsfToken();if(!tk){const e=new Error('captcha');e.captcha=true;throw e}
   let r,j=null;
