@@ -1277,6 +1277,14 @@ function tsToken(){return new Promise(res=>{if(!TS_KEY)return res(undefined);
 // que o confere na Cloudflare e só então grava o pedido. Em ambiente que não é produção (HMO) nada disso é usado.
 const TSF_KEY='0x4AAAAAAGJKrhLLBnIrG5RL',TSF_URL='https://dazgckfmvopeqfxhemll.supabase.co/functions/v1/rodaliq-pedido';
 const TSF={id:null,tok:null,at:0,err:false,box:null};
+// Dica ao lado do botão quando a Cloudflare pede para marcar a caixa (ela aparece no canto da tela, fora do formulário).
+function tsfDica(on){
+  document.querySelectorAll('.tsfDica').forEach(x=>x.remove());if(!on)return;
+  const alvo=document.getElementById('psS')&&document.getElementById('pedSenha')?document.getElementById('psS'):document.getElementById('invBtn');
+  if(!alvo||!alvo.offsetParent)return;
+  const d=document.createElement('div');d.className='tsfDica small';d.setAttribute('role','status');d.style.cssText='margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#fff7e0;border:1px solid #f0c36b;color:#5b4300';
+  d.textContent='Para concluir o envio, marque a caixa “Confirme que é humano” que apareceu no canto inferior direito da tela.';
+  alvo.parentNode.insertBefore(d,alvo)}
 function tsfPrepara(){
   if(!(typeof invProd==='function'&&invProd())||TSF.id!==null)return;
   if(!window.turnstile){
@@ -1284,13 +1292,14 @@ function tsfPrepara(){
     setTimeout(tsfPrepara,400);return}
   const box=document.createElement('div');box.id='tsfBox';box.style.cssText='position:fixed;bottom:14px;right:14px;z-index:9999';document.body.appendChild(box);TSF.box=box;
   const dado=(t,e)=>{TSF.tok=t||null;TSF.err=!!e;TSF.at=Date.now()};
-  try{TSF.id=window.turnstile.render(box,{sitekey:TSF_KEY,appearance:'interaction-only',callback:t=>dado(t,false),'error-callback':()=>{dado(null,true);return true},'expired-callback':()=>dado(null,false),'timeout-callback':()=>dado(null,false)})}catch(e){TSF.id=null;TSF.err=true}}
+  try{TSF.id=window.turnstile.render(box,{sitekey:TSF_KEY,appearance:'interaction-only','before-interactive-callback':()=>tsfDica(true),'after-interactive-callback':()=>tsfDica(false),callback:t=>{dado(t,false);tsfDica(false)},'error-callback':()=>{dado(null,true);return true},'expired-callback':()=>dado(null,false),'timeout-callback':()=>dado(null,false)})}catch(e){TSF.id=null;TSF.err=true}}
 function tsfToken(){return new Promise(res=>{
   tsfPrepara();const t0=Date.now();let tentou=false;
   const espera=()=>{
     if(TSF.tok&&Date.now()-TSF.at<240000){const t=TSF.tok;TSF.tok=null;return res(t)}
     if(TSF.err&&!tentou&&TSF.id!==null){tentou=true;TSF.err=false;try{window.turnstile.reset(TSF.id)}catch(e){}}
-    if(Date.now()-t0>35000)return res(null);
+    if(Date.now()-t0>35000){tsfDica(false);return res(null)}
+    if(!tentou&&Date.now()-t0>12000&&!document.querySelector('.tsfDica'))tsfDica(true);
     setTimeout(espera,200)};
   espera()})}
 function tsfNovo(){try{TSF.tok=null;if(TSF.id!==null&&window.turnstile)window.turnstile.reset(TSF.id)}catch(e){}}
