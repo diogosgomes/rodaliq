@@ -544,12 +544,11 @@ body:has(#admPage) .fab,body:has(#ajuPage) .fab{z-index:61}body:has(#admPage) .f
     <div class="invLink hidden" id="parcLinkW"><button type="button" class="lnk" id="parcOpen">Tem empresa ou serviço para motoristas? Quero ser parceiro</button></div>
     <form id="invForm" class="hidden" autocomplete="off" novalidate>
       <div id="invFields">
-        <div class="ivWarn" role="note">🔞 <b>Somente para maiores de 18 anos.</b> A maioridade civil começa aos 18 anos completos (Código Civil, Lei nº 10.406/2002, art. 5º) e os dados de crianças e adolescentes têm regras próprias na LGPD (Lei nº 13.709/2018, art. 14). Por isso, este app não aceita pedidos de menores de 18 anos.</div>
+        <div class="ivWarn" role="note">🔞 <b>Somente para maiores de 18 anos.</b> Os dados de crianças e adolescentes têm regras próprias na LGPD (Lei nº 13.709/2018, art. 14). Por isso, este app não aceita pedidos de menores de 18 anos.</div>
         <div class="field"><label for="invName">Nome e sobrenome</label><input class="inp" type="text" id="invName" maxlength="80" autocomplete="name" placeholder="Ex.: Maria Souza"></div>
         <div class="field"><label for="invEmail">E-mail</label><input class="inp" type="email" id="invEmail" maxlength="120" autocomplete="email" autocapitalize="none"></div>
         <div class="field"><label for="invEmail2">Confirmar e-mail</label><input class="inp" type="email" id="invEmail2" maxlength="120" autocomplete="off" autocapitalize="none"></div>
         <div class="field"><label for="invBirth">Data de nascimento</label><input class="inp" type="date" id="invBirth" min="1900-01-01" autocomplete="bday"></div>
-        <div id="invMinor" class="ivMinor hidden" role="alert">⛔ Menores de 18 anos não podem pedir convite nem usar o app (Código Civil, art. 5º; LGPD, art. 14). Seu pedido não será enviado.</div>
         <div class="field"><label for="invPais">🌎 País do WhatsApp</label><select class="inp" id="invPais"><option value="55|Brasil">Brasil (+55)</option></select></div>
         <div class="field"><label for="invDdd">💬 WhatsApp</label>
           <div class="ivTel hidden" id="invIntl"><span class="muted">+</span><input class="inp" type="tel" id="invDdi" inputmode="numeric" maxlength="3" placeholder="DDI" aria-label="Código do país (DDI)"><input class="inp" type="tel" id="invPhoneI" inputmode="numeric" maxlength="13" placeholder="Número com DDD/área" aria-label="Número com código de área"></div>
@@ -6517,7 +6516,7 @@ function funilPedido(ev){try{if(!invProd()||!DB)return;const d=new Date(),dia=d.
   const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const info=(t,neutro,sel)=>{msg.className=neutro?'ivInfo':'err';msg.textContent=t;if(sel){const el=typeof sel==='string'?form.querySelector(sel):sel;if(el){const bx=el.closest('.field')||el.closest('.pfOpts')||el;try{bx.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}try{el.focus({preventScroll:true})}catch(e){}bx.classList.add('invFalta');setTimeout(()=>bx.classList.remove('invFalta'),2600)}}};
   const isMinor=b=>{const lim=new Date();lim.setFullYear(lim.getFullYear()-18);return /^\d{4}-\d{2}-\d{2}$/.test(b)&&b>ymd(lim)};
-  const checkMinor=()=>{const m=isMinor($('#invBirth').value);if(m)msg.textContent='';$('#invMinor').classList.toggle('hidden',!m);$('#invBtn').classList.toggle('hidden',m);return m};
+  const checkMinor=()=>{const m=isMinor($('#invBirth').value);if(m)msg.textContent='';return m};
   const view=(on,doGesto)=>{form.classList.toggle('hidden',!on);if(on&&!NAV_ON&&!invGuarda){try{history.pushState({rq:'inv'},'');invGuarda=true}catch(e){}}if(!on&&invGuarda&&!doGesto){invGuarda=false;navIgnora=true;try{history.back()}catch(e){navIgnora=false}}if(!on&&doGesto)invGuarda=false;lf.classList.toggle('hidden',on);link.parentElement.classList.toggle('hidden',on);if(so0)so0.parentElement.classList.toggle('hidden',on);
     info('');if(!on){form.reset();$('#invUf').textContent='';try{acTm=null;acRef()}catch(e){}}
     if(on){$('#invDone').classList.add('hidden');$('#invFields').classList.remove('hidden');checkMinor();setTimeout(()=>$('#invName').focus(),50)}};
