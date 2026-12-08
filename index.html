@@ -1302,8 +1302,10 @@ function tsfDica(on){
   const esp=document.createElement('div');esp.className='tsfEsp';esp.style.cssText='height:84px;margin-bottom:8px';d.appendChild(esp);
   const tx=document.createElement('div');tx.className='tsfTx';tx.textContent='Para concluir o envio, marque a caixa “Confirme que é humano” que apareceu logo acima.';d.appendChild(tx);
   const pai=alvo.parentNode;pai.parentNode.insertBefore(d,pai);tsfPos()}
+function tsfLimpa(){try{if(TSF.id!==null&&window.turnstile)window.turnstile.remove(TSF.id)}catch(e){}try{if(TSF.box)TSF.box.remove()}catch(e){}TSF.id=null;TSF.box=null;TSF.tok=null;TSF.vis=false;document.querySelectorAll('.tsfDica').forEach(x=>x.remove())}
 function tsfPrepara(){
   if(!(typeof invProd==='function'&&invProd())||TSF.id!==null)return;
+  if(typeof LOGADO!=='undefined'&&LOGADO)return; // dentro do app não há verificação (só nas telas públicas)
   if(!window.turnstile){
     if(!document.getElementById('tsApi')){const sc=document.createElement('script');sc.id='tsApi';sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;document.head.appendChild(sc)}
     setTimeout(tsfPrepara,400);return}
@@ -1348,6 +1350,7 @@ $('#fLogin').onsubmit=async e=>{
   UID=data.user.id;LOGADO=data.user.email;CAD=data.user.created_at?new Date(data.user.created_at).toISOString():null;$('#lPass').value='';$('#lErr').textContent='';entrar('Entrada');
 };
 async function entrar(evento){
+  try{tsfLimpa()}catch(e){}
   const A=RDLA;
   if(!await mfaDesafio(()=>{if(A)A.oculta()})){if(A)A.cancela();return}
   if(A)A.cobre();
