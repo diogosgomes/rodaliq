@@ -1309,7 +1309,7 @@ function tsfPrepara(){
     setTimeout(tsfPrepara,400);return}
   const box=document.createElement('div');box.id='tsfBox';box.style.cssText='position:fixed;bottom:14px;right:14px;z-index:9999';document.body.appendChild(box);TSF.box=box;
   const dado=(t,e)=>{TSF.tok=t||null;TSF.err=!!e;TSF.at=Date.now()};
-  try{TSF.id=window.turnstile.render(box,{sitekey:TSF_KEY,appearance:'interaction-only','before-interactive-callback':()=>tsfDica(true),'after-interactive-callback':()=>tsfDica(false),callback:t=>{dado(t,false);tsfOk()},'error-callback':()=>{dado(null,true);return true},'expired-callback':()=>dado(null,false),'timeout-callback':()=>dado(null,false)})}catch(e){TSF.id=null;TSF.err=true}}
+  try{TSF.id=window.turnstile.render(box,{sitekey:TSF_KEY,appearance:'interaction-only','before-interactive-callback':()=>tsfDica(true),callback:t=>{dado(t,false);tsfOk()},'error-callback':()=>{dado(null,true);tsfDica(false);return true},'expired-callback':()=>{dado(null,false);tsfDica(false)},'timeout-callback':()=>{dado(null,false);tsfDica(false)}})}catch(e){TSF.id=null;TSF.err=true}}
 function tsfToken(){return new Promise(res=>{
   tsfPrepara();const t0=Date.now();let tentou=false;
   const espera=()=>{
