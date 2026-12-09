@@ -688,7 +688,7 @@ body:has(#admPage) .fab,body:has(#ajuPage) .fab{z-index:61}body:has(#admPage) .f
 
 <script>
 "use strict";
-const VERSAO='V149';
+const VERSAO='V150';
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1586,7 +1586,7 @@ function openForm({titulo,sub,subNota,campos,val={},onSave,onDel}){
     if(c.t==='select'){inp=`<select class="inp" id="${id}"${req}>${c.op.map(o=>o===SEP_OP?'<hr>':`<option${c.k==='cat'?` value="${esc(o)}"`:''}${String(o)===String(v)?' selected':''}>${esc(c.k==='cat'?catRot(o):o)}</option>`).join('')}</select>`;
       if(vbtn)inp=`<div class="veRow">${inp}<button type="button" class="btn sec sm veNovo" data-vnovo="${id}" aria-label="Cadastrar um novo veículo">＋ Novo<span class="vnX">&nbsp;veículo</span></button></div>`}
     else if(c.t==='textarea')inp=`<textarea class="inp" id="${id}" rows="3">${esc(v)}</textarea>`;
-    else if(c.t==='date')inp=`<div class="kmRow"><input class="inp" type="date" id="${id}" value="${esc(v)}" max="${c.allowFuture?'':hoje()}"${req}><button type="button" class="kmBtn" data-cal="${id}" title="Abrir o calendário" aria-label="Abrir o calendário">\u{1F4C5}</button></div>`;
+    else if(c.t==='date')inp=`<div class="kmRow"><input class="inp" type="date" id="${id}" value="${esc(v)}" max="${c.allowFuture?'':hoje()}"${req}><button type="button" class="kmBtn" data-cal="${id}" title="Abrir o calendário" aria-label="Abrir o calendário">\u{1F4C5}</button></div>${c.quick?`<div style="display:flex;gap:8px;margin-top:6px"><button type="button" class="btn sec sm" data-dq="${id}" data-off="0">Hoje</button><button type="button" class="btn sec sm" data-dq="${id}" data-off="-1">Ontem</button></div>`:''}`;
     else if(c.t==='money')inp=`<input class="inp num" inputmode="decimal" id="${id}" value="${v===''||v==null?'':brl(v,1)}" placeholder="0,00"${req}>`;
     else if(c.t==='time')inp=`<input class="inp num" inputmode="numeric" id="${id}" value="${esc(v)}" placeholder="hh:mm" maxlength="6">`;
     else if(c.t==='int'||c.t==='num'){inp=`<input class="inp num" inputmode="decimal" id="${id}" value="${v===''||v==null?'':fmtNum(v)}"${req}>`;
@@ -1626,6 +1626,7 @@ function openForm({titulo,sub,subNota,campos,val={},onSave,onDel}){
   ov.querySelectorAll('[data-vnovo]').forEach(b=>b.onclick=()=>{const sel=ov.querySelector('#'+b.dataset.vnovo);if(!sel)return;const antes=new Set(VEICS());
     formVeic({novo:1,aoSalvar:nomes=>{const add=nomes.filter(n=>!antes.has(n)),ns=VEICS(),cur=sel.value;sel.innerHTML=ns.map(n=>`<option>${esc(n)}</option>`).join('');
       sel.value=add[0]||(ns.includes(cur)?cur:ns[0]||'');ov.__tocado=1;sel.dispatchEvent(new Event('change',{bubbles:true}));const er=ov.querySelector('#fErr');if(er)er.textContent='';try{sel.focus()}catch(e){}}})});
+  ov.querySelectorAll('[data-dq]').forEach(b=>b.onclick=()=>{const el=ov.querySelector('#'+b.dataset.dq);if(!el)return;const d=new Date(hoje()+'T12:00:00');d.setDate(d.getDate()+(+b.dataset.off||0));el.value=isoOf(d);['input','change'].forEach(ev=>el.dispatchEvent(new Event(ev,{bubbles:true})));ov.__tocado=1});
   ov.querySelectorAll('[data-cal]').forEach(b=>b.onclick=()=>{const el=ov.querySelector('#'+b.dataset.cal);if(!el)return;el.focus();if(!el.__dm){try{el.showPicker();return}catch(e){}}abreCal(el)});
   // V131: Enter num campo não salva nem fecha o lançamento: passa para o próximo campo; só o botão Salvar grava
   ov.querySelector('form').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const t=e.target;
@@ -1769,9 +1770,9 @@ const AJUDA_KM='📏 Usado no Painel para R$ por km, Custo por km e Lucro por km
 const AJUDA_KM_CAR='📏 Entra na mesma conta de R$ por km, Custo por km e Lucro por km do Painel. O dinheiro de viagens e caronas já soma no resultado; sem o km, os indicadores por km ficam melhores do que a realidade.';
 function formCorrida(r){
   if(!(r&&r.id)&&semVeiculo())return;
-  r=r||{data:hoje(),plataforma:'Uber',veiculo:cfg().veiculoPadrao};
+  r=r||{data:'',plataforma:'Uber',veiculo:cfg().veiculoPadrao};
   const f=openForm({titulo:r.id?'Editar dia de corridas':'Novo lançamento do dia',sub:'Ganho do dia em Uber ou 99.'+(caronaOn()?' Carona e outras viagens são lançadas na aba Viagens e caronas (também somam na meta diária).':'')+(r.id?'':'<br>💡 Rodou nas duas no mesmo dia? Use ⚡ Atalhos &gt; Lançar o dia (Uber + 99).'),
-    campos:[{k:'data',l:'Data',t:'date',req:1},{k:'plataforma',l:'Plataforma',t:'select',op:['Uber','99']},
+    campos:[{k:'data',l:'Data',t:'date',req:1,quick:1},{k:'plataforma',l:'Plataforma',t:'select',op:['Uber','99']},
       {k:'valor',l:'Ganho do dia (R$)',t:'money',req:1},{k:'viagens',l:'Qtd. viagens',t:'int'},
       {k:'min',l:'Tempo online (hh:mm)',t:'time'},{k:'km',l:'Km rodados (opcional)',t:'num',help:AJUDA_KM,calc:1,aviso:AV_KM},
       {k:'veiculo',l:'Veículo',t:'select',op:VEICS()},{k:'obs',l:'Observação',t:'text',full:1}],
@@ -1845,7 +1846,7 @@ function formPercursos(){
 function formCarona(r,dataPadrao){
   if(!(r&&r.id)&&semVeiculo())return;
   const pc=cfg().precoCarona||0,ops=percOrd().map(p=>p.nome);
-  r=r||{data:dataPadrao||hoje(),sentido:ops[0]||'',veiculo:cfg().veiculoPadrao,passageiros:3,valor:3*pc};
+  r=r||{data:dataPadrao||'',sentido:ops[0]||'',veiculo:cfg().veiculoPadrao,passageiros:3,valor:3*pc};
   // V139: em lançamento novo, o Km vem do último lançamento do mesmo percurso e veículo (ou do Km usual do percurso); sempre editável
   const kmPref=(se,ve)=>{const l=(S.tb_carona||[]).map((x,i)=>[x,i]).filter(([x])=>x.sentido===se&&x.veiculo===ve&&+x.km>0).sort((p,q)=>(q[0].data>p[0].data?1:q[0].data<p[0].data?-1:q[1]-p[1]))[0];
     if(l)return {km:l[0].km,data:l[0].data};const pr=percursos().find(p=>p.nome===se);return pr&&+pr.km>0?{km:pr.km,usual:1}:null};
@@ -1854,7 +1855,7 @@ function formCarona(r,dataPadrao){
   const novoC=!r.id,u0=novoC?kmPref(r.sentido,r.veiculo):null,p0=novoC?pasPref(r.sentido,r.veiculo):null;if(u0&&(r.km==null||r.km===''))r=Object.assign({},r,{km:u0.km});
   if(p0)r=Object.assign({},r,{passageiros:p0.n,valor:p0.v});
   const f=openForm({titulo:r.id?'Editar viagem ou carona':'Nova viagem ou carona',sub:pc?`Soma na meta diária e no Resultado líquido. Valor sugerido: passageiros × ${brl(pc)} (ajuste em Opções › Metas e preferências).`:'Soma na meta diária e no Resultado líquido. Dica: informe o preço por passageiro em ⚙ Opções › Metas e preferências e os percursos em ⚙ Opções › Percursos.',
-    campos:[{k:'data',l:'Data',t:'date',req:1},ops.length||(r.sentido&&r.id)?{k:'sentido',l:'Sentido',t:'select',op:[...new Set([...ops,...(r.sentido&&!ops.includes(r.sentido)?[r.sentido]:[])])]}:{k:'sentido',l:'Trajeto',t:'text',ph:'Ex.: Centro > Aeroporto'},
+    campos:[{k:'data',l:'Data',t:'date',req:1,quick:1},ops.length||(r.sentido&&r.id)?{k:'sentido',l:'Sentido',t:'select',op:[...new Set([...ops,...(r.sentido&&!ops.includes(r.sentido)?[r.sentido]:[])])]}:{k:'sentido',l:'Trajeto',t:'text',ph:'Ex.: Centro > Aeroporto'},
       {k:'passageiros',l:'Passageiros',t:'int'},{k:'valor',l:'Valor recebido (R$)',t:'money',req:1},
       {k:'km',l:'Km rodados (opcional)',t:'num',help:AJUDA_KM_CAR,calc:1,aviso:AV_KM},{k:'veiculo',l:'Veículo',t:'select',op:VEICS()},{k:'obs',l:'Observação (embarque/desembarque)',t:'textarea',full:1}],
     val:r,onSave:o=>upsert('tb_carona',Object.assign({id:r.id||uid('c')},o)),onDel:r.id?()=>remover('tb_carona',r.id):null});
@@ -1892,9 +1893,9 @@ const TXT_IFOOD_EST='<b>É uma estimativa.</b> O percentual de tributação do i
 const TXT_IFOOD_OL='<b>Entregador de OL (Operadora Logística)?</b> Confira com a sua OL como é feita a retenção do imposto antes de enviar o iFood ao Carnê-Leão. Se a OL já desconta na fonte, desligue a chave “Enviar iFood para o Carnê-Leão”.';
 function formIfood(r){
   if(!(r&&r.id)&&semVeiculo())return;
-  r=r||{data:hoje(),plataforma:'iFood',veiculo:cfg().veiculoPadrao};
+  r=r||{data:'',plataforma:'iFood',veiculo:cfg().veiculoPadrao};
   openForm({titulo:r.id?'Editar dia do iFood':'Novo lançamento do dia (iFood)',sub:'Ganho do dia no iFood. Entra na meta diária'+juntoCom('ifood').replace(' (junto com',', junto com').replace(/\)$/,'')+'.',
-    campos:[{k:'data',l:'Data',t:'date',req:1},{k:'valor',l:'Ganho do dia (R$)',t:'money',req:1},{k:'viagens',l:'Qtd. entregas',t:'int'},
+    campos:[{k:'data',l:'Data',t:'date',req:1,quick:1},{k:'valor',l:'Ganho do dia (R$)',t:'money',req:1},{k:'viagens',l:'Qtd. entregas',t:'int'},
       {k:'min',l:'Tempo online (hh:mm)',t:'time'},{k:'km',l:'Km rodados (opcional)',t:'num',help:AJUDA_KM,calc:1,aviso:AV_KM},
       {k:'veiculo',l:'Veículo',t:'select',op:VEICS()},{k:'obs',l:'Observação',t:'text',full:1}],
     val:Object.assign({},r,{min:minToInp(r.min)}),
@@ -2011,9 +2012,9 @@ const TIPOS_ALIM=['Café da manhã','Almoço','Lanche','Janta','Ceia','Água','C
 const tipoAlList=()=>{const m={};(S.tb_custos||[]).forEach(r=>{const f=String(r.tipoAl||'').trim();if(f){const k=f.toLowerCase();(m[k]=m[k]||{n:f,c:0}).c++}});const low=new Set(TIPOS_ALIM.map(x=>x.toLowerCase()));return[...TIPOS_ALIM,...Object.values(m).filter(x=>!low.has(x.n.toLowerCase())).sort((a,b)=>b.c-a.c).map(x=>x.n)]};
 function formCusto(r){
   if(!(r&&r.id)&&semVeiculo())return;
-  r=r||{data:hoje(),cat:ehBikeV(cfg().veiculoPadrao)&&motorDe(cfg().veiculoPadrao)!=='eletrico'?'Manutenção':'Combustível',veiculo:cfg().veiculoPadrao,combustivel:''};
+  r=r||{data:'',cat:ehBikeV(cfg().veiculoPadrao)&&motorDe(cfg().veiculoPadrao)!=='eletrico'?'Manutenção':'Combustível',veiculo:cfg().veiculoPadrao,combustivel:''};
   const f=openForm({titulo:r.id?'Editar custo':'Novo custo do veículo',
-    campos:[{k:'data',l:'Data',t:'date',req:1},{k:'cat',l:'Categoria',t:'select',op:comSep(catsCusto(r.veiculo||cfg().veiculoPadrao,r.cat)),help:'Parcela/Aluguel: parcela da compra do veículo ou aluguel do veículo. Multas são lançadas na aba Multas e entram aqui sozinhas quando pagas.'},
+    campos:[{k:'data',l:'Data',t:'date',req:1,quick:1},{k:'cat',l:'Categoria',t:'select',op:comSep(catsCusto(r.veiculo||cfg().veiculoPadrao,r.cat)),help:'Parcela/Aluguel: parcela da compra do veículo ou aluguel do veículo. Multas são lançadas na aba Multas e entram aqui sozinhas quando pagas.'},
       {k:'veiculo',l:'Veículo',t:'select',op:VEICS()},{k:'valor',l:'Valor (R$)',t:'money',req:1},{k:'tipoAl',l:'Tipo de alimentação',t:'text',list:tipoAlList(),ph:'Ex.: Almoço, Água, Café puro'},
       {k:'combustivel',l:'Combustível',t:'select',op:['Etanol','Gasolina']},{k:'litros',l:'Litros',t:'num',help:' '},
       {k:'desc',l:'Descrição',t:'text',full:1,help:' '},{k:'kmModo',l:'Informar o km como',t:'select',op:['Odômetro','Km desde o último abastecimento']},{k:'km',l:'Km do veículo (opcional)',t:'num',help:' '},{k:'kmT',l:'Km rodados desde o último abastecimento',t:'num',help:' '},{k:'cheio',l:'Tanque',t:'check',txt:'Completou o tanque',full:1,def:true,help:'Desmarque se abasteceu só uma parte. O consumo é calculado entre abastecimentos com o tanque completo.'},{k:'interv',l:'Trocar com (km de intervalo)',t:'num',help:'Ex.: 10.000. A próxima troca é calculada somando ao km do veículo.'},{k:'proxKm',l:'Próxima troca/revisão (km)',t:'num'},
@@ -6818,7 +6819,7 @@ const GUIA=[
  {t:'⛽ Lucro por tanque',rec:'corridas',on:()=>tkOn()&&tkVeicOk(),x:()=>`No <b>Painel</b>, o cartão <b>Lucro por tanque</b> mostra quanto sobrou em cada tanque: os ganhos entre um abastecimento e o próximo (com tanque cheio) menos o valor abastecido, com km, lucro por km e consumo.<br><br>Abastecimento parcial soma no ciclo seguinte. O aviso △ aponta ciclo sem ganhos lançados ou com km muito alto, que pode ser abastecimento esquecido.<br><br>O campo <b>Eu abasteço</b> (no cadastro do veículo, em <b>⚙ Opções › Veículos</b>) define de qual dia vêm os ganhos de cada ciclo: no fim do dia é o padrão. Muda só este cartão.<br><br>É uma conta de uso do veículo, não é renda.`,acts:[['🚗 Abrir Veículos',()=>formVeic()]]},
  {t:'🌎 Brasil e fora do Brasil',x:()=>foraBR()?`Em <b>⚙ Opções › ${usoTrab()?'Metas e preferências':'Preferências'}</b>, o campo <b>País onde você roda</b> ajusta o app ao país onde você roda. A <b>moeda de exibição</b> é separada: só troca o símbolo e o formato dos valores, sem converter nada.<br><br>Nada é apagado ao trocar o país: seus lançamentos continuam guardados.`:`Em <b>⚙ Opções › ${usoTrab()?'Metas e preferências':'Preferências'}</b>, o campo <b>País onde você roda</b> muda o que o app mostra. A <b>moeda de exibição</b> é separada: só troca o símbolo e o formato dos valores, sem converter nada.<br><br><b>🇧🇷 No Brasil</b>, você vê tudo: ${rv('impostos','Impostos (Carnê-Leão e simulador), ')}Multas, Meu perfil e os atalhos de ${rv('impostos','Carnê-Leão e ')}multa.<br><br><b>🌍 Fora do Brasil</b> (<b>Outro país</b> ou outro país da lista), ficam ocultos o que só existe no Brasil: ${rv('impostos','as abas <b>Impostos</b> e <b>Multas</b>','a aba <b>Multas</b>')}, o <b>Meu perfil</b> e os atalhos de ${rv('impostos','Carnê-Leão e ')}multa.${recVe('carona')&&recVe('impostos')?' Na aba Viagens e caronas, o card de imposto de Viagens e caronas também some.':''}${recVe('ifood')?(recVe('impostos')?' Na aba iFood, o card de imposto some e o iFood continua para lançar o dia e os repasses.':''):''} ${recVe('corridas')?rv('relatorios','Corridas, Custos, Painel e Relatórios','Corridas, Custos e Painel'):rv('relatorios',mvNome()+', Custos, Painel e Relatórios',mvNome()+', Custos e Painel')} continuam funcionando.<br><br>Nada é apagado ao trocar o país: seus lançamentos continuam guardados, e voltar para <b>Brasil</b> traz tudo de volta.`,
    m:'Quais telas aparecem; o resto do Painel não muda.'},
- {t:'🚕 Seus ganhos (Uber e 99)',rec:'corridas',aba:'corridas',x:()=>`Lance o ganho de cada dia em <b>Corridas &gt; ＋ Corridas</b> ou, mais rápido, em <b>⚡ Atalhos &gt; Lançar o dia (Uber + 99)</b>. No computador, a tecla <b>L</b> abre o ＋ Corridas.<br>Preencha também viagens, tempo online e <b>km rodados</b>: sem km, os indicadores por km não aparecem.<br><br>A Uber e a 99 mostram o km <b>viagem por viagem</b>. Por isso o campo de km tem o botão <b>🧮</b> ao lado: digite (ou cole) um km por linha, que ele soma e devolve o total, com a opção de <b>Usar</b> ou de <b>Somar ao campo</b> se você já tinha lançado parte do dia.${foraBR()?'':refBloco(REF_GANHOS)}`,
+ {t:'🚕 Seus ganhos (Uber e 99)',rec:'corridas',aba:'corridas',x:()=>`Lance o ganho de cada dia em <b>Corridas &gt; ＋ Corridas</b> ou, mais rápido, em <b>⚡ Atalhos &gt; Lançar o dia (Uber + 99)</b>. No computador, a tecla <b>L</b> abre o ＋ Corridas. A data do lançamento abre vazia: toque em <b>Hoje</b> ou <b>Ontem</b>, ou escolha no calendário, para o ganho não cair no dia errado.<br>Preencha também viagens, tempo online e <b>km rodados</b>: sem km, os indicadores por km não aparecem.<br><br>A Uber e a 99 mostram o km <b>viagem por viagem</b>. Por isso o campo de km tem o botão <b>🧮</b> ao lado: digite (ou cole) um km por linha, que ele soma e devolve o total, com a opção de <b>Usar</b> ou de <b>Somar ao campo</b> se você já tinha lançado parte do dia.${foraBR()?'':refBloco(REF_GANHOS)}`,
    m:()=>'Meta do dia e do mês, calendário, ganhos, R$/hora, R$/viagem, R$/km, previsão do mês'+rv('impostos',' e Carnê-Leão')+'.',acts:[['⚡ Lançar meu primeiro dia',()=>fecharDia()],['＋ Corridas',()=>formCorrida()]]},
  {t:'🧾 Repasses semanais',rec:'corridas',aba:'corridas',x:()=>`É o valor que a Uber ou a 99 deposita na sua conta a cada semana. Lançar o repasse permite <b>conferir</b> se bate com a soma dos dias lançados${rv('impostos',' e ajuda a calcular o Carnê-Leão quando não há extrato')}.`,
    m:()=>'Conciliação na aba Corridas'+rv('impostos',' e base do Carnê-Leão')+'. Repasse com aviso âmbar (sem dias lançados ou com diferença) tem um botão que leva ao Diário nas datas do repasse: lance ou corrija os dias e volte para conferir.',acts:[['＋ Repasse semanal',()=>formRepasse()]]},
@@ -6917,7 +6918,7 @@ const PASSOS_TODOS={
  ifd:{k:'ifd',t:'Primeiro lançamento no iFood',ok:()=>S.tb_corridas.some(fIfood)||S.tb_repasses.some(fIfood),go:()=>formIfood()},
  ift:{k:'ift',t:'Revisar o % de tributação do iFood',ok:()=>!!cfg().ifoodTribRev||+cfg().ifoodTrib>0,go:()=>{cfg().ifoodTribRev=true;salvar('tb_config');UI.tab='ifood';render();window.scrollTo(0,0)}},
  custo:{k:'custo',t:'Primeiro custo do veículo',ok:()=>S.tb_custos.length>0,go:()=>formCusto()},
- litros:{k:'litros',t:'Primeiro abastecimento (litros) ou recarga (kWh)',ok:()=>S.tb_custos.some(r=>r.cat==='Combustível'&&(+r.litros>0||+r.kwh>0)),go:()=>formCusto({data:hoje(),cat:'Combustível',veiculo:cfg().veiculoPadrao})},
+ litros:{k:'litros',t:'Primeiro abastecimento (litros) ou recarga (kWh)',ok:()=>S.tb_custos.some(r=>r.cat==='Combustível'&&(+r.litros>0||+r.kwh>0)),go:()=>formCusto({data:'',cat:'Combustível',veiculo:cfg().veiculoPadrao})},
  carne:{k:'carne',t:'Carnê-Leão de um mês',ok:()=>Object.values(S.tb_carne||{}).some(r=>r&&r.bruto!=null&&r.bruto!==''),go:()=>formCarne(addMes(mesAtual(),-1))},
  traj:{k:'traj',t:'Primeiro trajeto da rotina',ok:()=>(cfg().trajetos||[]).length>0,go:()=>formTrajeto()},
  lemb:{k:'lemb',get t(){return foraBR()?'Primeiro lembrete (seguro, revisão)':'Primeiro lembrete (IPVA, seguro, CNH)'},ok:()=>mvLembretesCad().length>0,go:()=>formLembrete()},
@@ -7229,9 +7230,9 @@ function escolhaDup(msg){return new Promise(res=>{const d=document.createElement
 function fecharDia(){
   if(semVeiculo())return;
   const ult=S.tb_corridas.slice().sort((a,b)=>(b.data||'').localeCompare(a.data||''))[0],vei=ult&&VEICS().includes(ult.veiculo)?ult.veiculo:cfg().veiculoPadrao;
-  const P=[['u','Uber'],['n','99']],campos=[{k:'data',l:'Data',t:'date',req:1},{k:'veiculo',l:'Veículo',t:'select',op:VEICS()}];
+  const P=[['u','Uber'],['n','99']],campos=[{k:'data',l:'Data',t:'date',req:1,quick:1},{k:'veiculo',l:'Veículo',t:'select',op:VEICS()}];
   P.forEach(([k,n])=>campos.push({k:k+'V',l:`${n} · Ganho do dia (R$)`,t:'money'},{k:k+'Q',l:`${n} · Qtd. viagens`,t:'int'},{k:k+'M',l:`${n} · Tempo online (hh:mm)`,t:'time'},{k:k+'K',l:`${n} · Km rodados (opcional)`,t:'num',help:AJUDA_KM,calc:1,aviso:(x)=>x>KM_DIA_MAX?`\u26a0 ${fmtNum(x)} km num dia s\u00f3. Confira se n\u00e3o faltou a v\u00edrgula.`:''}));
-  openForm({titulo:'⚡ Lançar o dia (Uber + 99)',sub:'É o mesmo <b>Novo lançamento do dia</b> da aba Corridas, só que com Uber e 99 numa tela só. Deixe em branco a plataforma em que não rodou.',campos,val:{data:hoje(),veiculo:vei},
+  openForm({titulo:'⚡ Lançar o dia (Uber + 99)',sub:'É o mesmo <b>Novo lançamento do dia</b> da aba Corridas, só que com Uber e 99 numa tela só. Deixe em branco a plataforma em que não rodou.',campos,val:{data:'',veiculo:vei},
     onSave:(o,ov)=>{const recs=P.filter(([k])=>o[k+'V']>0).map(([k,n])=>({plataforma:n,valor:o[k+'V'],viagens:o[k+'Q']||0,min:o[k+'M']||0,km:o[k+'K']||null}));
       if(!recs.length)return 'Preencha o ganho de Uber ou de 99.';
       (async()=>{for(const r of recs){const ex=S.tb_corridas.find(x=>x.data===o.data&&x.plataforma===r.plataforma&&x.veiculo===o.veiculo);
@@ -7687,7 +7688,7 @@ async function viagemApagaCustos(v){const n=mvCustosLanc(v).length;if(!n)return;
 function formViagem(r,modo){
   if(!(r&&r.id)&&semVeiculo())return;
   const novo=!(r&&r.id);
-  r=r||{nome:'',data:hoje(),veiculo:(UI.mv&&VEICS().includes(UI.mv)?UI.mv:cfg().veiculoPadrao)||VEICS()[0]||'',km:null,comb:null,ped:null,outros:null,desg:null,pessoas:null};
+  r=r||{nome:'',data:'',veiculo:(UI.mv&&VEICS().includes(UI.mv)?UI.mv:cfg().veiculoPadrao)||VEICS()[0]||'',km:null,comb:null,ped:null,outros:null,desg:null,pessoas:null};
   modo=modo||(r.status==='plan'?'plan':'feita');
   const troca=novo||r.status==='plan'; // viagem feita que já existe não volta a ser simulação
   // V149: lançar em Custos separado para (pedágio, estacionamento e outros) e (combustível); combustível já estimado
@@ -7695,7 +7696,7 @@ function formViagem(r,modo){
   const lcs=mvCustosLanc(r).map(id=>S.tb_custos.find(c=>c.id===id)),inicial=novo||!!r.marcar||r.status==='plan';
   const defP=inicial?true:lcs.some(c=>c&&c.cat!=='Combustível'),defC=inicial?!logaAbast(r.veiculo):lcs.some(c=>c&&c.cat==='Combustível');let cMan=false;
   const f=openForm({titulo:'Viagem',sub:'',
-    campos:[{k:'nome',l:'Nome da viagem',t:'text',req:1,full:1,ph:'Ex.: Fim de semana na serra'},{k:'data',l:'Data',t:'date',req:1,allowFuture:1},{k:'veiculo',l:'Veículo',t:'select',op:VEICS()},
+    campos:[{k:'nome',l:'Nome da viagem',t:'text',req:1,full:1,ph:'Ex.: Fim de semana na serra'},{k:'data',l:'Data',t:'date',req:1,allowFuture:1,quick:1},{k:'veiculo',l:'Veículo',t:'select',op:VEICS()},
       {k:'km',l:'Distância total (ida e volta, km)',t:'num',req:1},{k:'comb',l:'Combustível (R$)',t:'money'},{k:'ped',l:'Pedágio e estacionamento (R$)',t:'money'},{k:'outros',l:'Outros gastos (R$)',t:'money'},{k:'pessoas',l:'Quantas pessoas vão? (opcional)',t:'int'},
       {k:'desg',l:'Desgaste do veículo (R$)',t:'money',full:1,help:'Deixe em branco para o Rodaliq calcular pela sua manutenção e depreciação. Só calcula com 2 ou mais leituras de km nos custos.'},
       {k:'uso',l:'Uso do gasto',t:'select',op:[USO_LBL.familia,USO_LBL.pessoal],full:1}],
@@ -7731,7 +7732,7 @@ function formViagem(r,modo){
     sw.addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;modo=b.dataset.md;pinta()});
     fg.addEventListener('input',e=>{if(e.target===f.g('comb')){est.touched=true;est.on=false}});
     lancEl.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('#vgIrAb');if(!a)return;e.preventDefault();
-      formCusto({data:hoje(),cat:'Combustível',veiculo:f.g('veiculo').value,combustivel:''});const ovC=[...document.querySelectorAll('.ov')].pop();if(!ovC||ovC===f.ov)return;
+      formCusto({data:'',cat:'Combustível',veiculo:f.g('veiculo').value,combustivel:''});const ovC=[...document.querySelectorAll('.ov')].pop();if(!ovC||ovC===f.ov)return;
       const mo2=new MutationObserver(()=>{if(!document.body.contains(ovC)){mo2.disconnect();if(!cMan&&inicial)lancEl.querySelector('#vgLancC').checked=!logaAbast(f.g('veiculo').value);calc()}});mo2.observe(document.body,{childList:true})});
     lancEl.querySelector('#vgLancC').addEventListener('change',()=>{cMan=true;calc()});
     fg.addEventListener('change',e=>{if(e.target===f.g('veiculo')&&!cMan&&inicial)lancEl.querySelector('#vgLancC').checked=!logaAbast(f.g('veiculo').value)});
