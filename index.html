@@ -741,6 +741,8 @@ document.addEventListener('keydown',e=>{
   const b=pf.length?pf[pf.length-1]:(bs.length===1?bs[0]:null);
   if(b){e.preventDefault();b.click()}
 });
+/* Correção (09/12): clicar na barra de rolagem de uma janela (formulário) contava como clique fora e fechava a janela. O clique na barra agora só rola. */
+document.addEventListener('mousedown',e=>{const t=e.target;if(!t||t.nodeType!==1||!(t.scrollHeight>t.clientHeight)||!(t.offsetWidth>t.clientWidth))return;const r=t.getBoundingClientRect();if(e.clientX>=r.left+t.clientLeft+t.clientWidth)e.stopImmediatePropagation()},true);
 /* V147: Esc fecha a janela do topo, igual ao botão Cancelar/Voltar (formulário com dados digitados pergunta antes de descartar). Janelas obrigatórias, sem botão de fechar, não são afetadas */
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape'||e.defaultPrevented||e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey)return;
