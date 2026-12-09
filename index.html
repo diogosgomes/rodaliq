@@ -7258,6 +7258,7 @@ function formTema(){
 }
 /* V122: "Meu perfil de motorista" — junta a antiga "Minha CNH" (validade e categoria ficam só na conta da pessoa) com as respostas do perfil (estatística interna) */
 async function pfCarrega(){
+  const antes=JSON.stringify(pfUsos(PERFIL_MOT)||null);
   try{
     if(invProd()){const {data,error}=await DB.rpc('rodaliq_perfil_inicial');if(error)throw error;PERFIL_MOT=data||null}
     else{const d=await DB.doc('perfis_mot/'+(UID||'eu')).get();
@@ -7267,6 +7268,7 @@ async function pfCarrega(){
         PERFIL_MOT=c?{usos:c.usos||null,trabalha:c.motorista,tipo_trabalho:c.tipo_trabalho||null,cnh_ear:c.cnh_ear||null,cnh_categoria:c.cnh_categoria||null,cnh_carro:!!c.cnh_carro,cnh_moto:!!c.cnh_moto,veiculos:c.veiculos||[],regime:c.regime||null,origem:'convite'}:null}}
   }catch(e){/* mantém o que já tinha */}
   try{aplicaAjustes()}catch(e){}
+  try{if(!PF_SIM&&JSON.stringify(pfUsos(PERFIL_MOT)||null)!==antes)render()}catch(e){} // o 1º desenho sai antes do perfil chegar: refaz a tela para quem não trabalha com app não ver ganhos
 }
 const usoTrabDe=us=>us.includes('corridas')||us.includes('entregas');
 const usoTipoDe=us=>us.includes('corridas')&&us.includes('entregas')?'ambos':us.includes('entregas')?'entregas':us.includes('corridas')?'passageiros':null;
