@@ -1265,14 +1265,7 @@ function tsPrepara(){if(!TS_KEY||!window.turnstile||TSS.id!==null)return;
   const box=document.createElement('div');box.id='tsBox';box.style.cssText='position:fixed;bottom:14px;right:14px;z-index:9999';document.body.appendChild(box);TSS.box=box;
   const dado=t=>{TSS.tok=t||null;TSS.at=Date.now()};
   try{TSS.id=window.turnstile.render(box,{sitekey:TS_KEY,appearance:'interaction-only',callback:dado,'error-callback':()=>{dado(null);return true},'expired-callback':()=>dado(null),'timeout-callback':()=>dado(null)})}catch(e){TSS.id=null}}
-function tsToken(){return new Promise(res=>{if(!TS_KEY)return res(undefined);
-  if(!window.turnstile)tsCarrega();
-  const t0=Date.now(),espera=()=>{
-    if(TSS.tok&&Date.now()-TSS.at<240000){const t=TSS.tok;TSS.tok=null;try{window.turnstile.reset(TSS.id)}catch(e){}return res(t)}
-    if(Date.now()-t0>8000)return res(undefined);
-    if(window.turnstile&&TSS.id===null)tsPrepara();
-    setTimeout(espera,150)};
-  espera()})}
+function tsToken(){if(!TS_KEY)return Promise.resolve(undefined);return tsfToken().then(t=>{try{if(typeof LOGADO!=='undefined'&&LOGADO)tsfLimpa();else tsfNovo()}catch(e){}return t||undefined})}
 // V148: verificação anti-robô (Cloudflare Turnstile) nos formulários públicos (pedido de convite e "esqueci minha senha" no modo manual).
 // Separada do login (TS_KEY acima segue vazia). O widget é preparado ao abrir a página; o token vai para a função rodaliq-pedido,
 // que o confere na Cloudflare e só então grava o pedido. Em ambiente que não é produção (HMO) nada disso é usado.
@@ -1280,7 +1273,7 @@ const TSF_KEY='0x4AAAAAAGJKrhLLBnIrG5RL',TSF_URL='https://dazgckfmvopeqfxhemll.s
 const TSF={id:null,tok:null,at:0,err:false,box:null,vis:false,hide:false};
 // Dica ao lado do botão quando a Cloudflare pede para marcar a caixa (ela aparece no canto da tela, fora do formulário).
 // Posiciona a caixa de verificação logo acima do botão de envio (visível); se o botão sair da tela, volta para o canto.
-function tsfAlvo(){const ps=document.getElementById('psS');return ps&&document.getElementById('pedSenha')&&ps.offsetParent?ps:document.getElementById('invBtn')}
+function tsfAlvo(){const lb=document.getElementById('lBtn');if(lb&&lb.offsetParent&&!document.getElementById('pedSenha'))return lb;const ps=document.getElementById('psS');return ps&&document.getElementById('pedSenha')&&ps.offsetParent?ps:document.getElementById('invBtn')}
 function tsfPos(){
   const b=TSF.box;if(!b)return;if(TSF.hide){b.style.display='none';return}b.style.display='';const t=tsfAlvo();
   if(!TSF.vis||!t||!t.offsetParent){b.style.cssText='position:fixed;bottom:14px;right:14px;z-index:9999';return}
@@ -1291,22 +1284,21 @@ window.addEventListener('scroll',()=>{if(TSF.vis)tsfPos()},true);window.addEvent
 function tsfOk(){
   const d=document.querySelector('.tsfDica');if(!d){tsfDica(false);return}
   const e=d.querySelector('.tsfEsp');if(e)e.style.height='0';d.style.background='#e8f7ee';d.style.borderColor='#7cc79a';d.style.color='#14532d';
-  const x=d.querySelector('.tsfTx');if(x)x.textContent='✓ Verificação concluída. Pode enviar o pedido.';
+  const x=d.querySelector('.tsfTx');if(x)x.textContent=document.getElementById('lBtn')&&document.getElementById('lBtn').offsetParent?'✓ Verificação concluída. Pode entrar.':'✓ Verificação concluída. Pode enviar o pedido.';
   TSF.hide=true;tsfPos();
   setTimeout(()=>{if(document.querySelector('.tsfDica')===d)tsfDica(false)},2500)}
 function tsfDica(on){
   if(on)TSF.hide=false;TSF.vis=!!on;tsfPos();
   document.querySelectorAll('.tsfDica').forEach(x=>x.remove());if(!on)return;
-  const alvo=document.getElementById('psS')&&document.getElementById('pedSenha')?document.getElementById('psS'):document.getElementById('invBtn');
+  const alvo=tsfAlvo();
   if(!alvo||!alvo.offsetParent)return;
   const d=document.createElement('div');d.className='tsfDica small';d.setAttribute('role','status');d.style.cssText='margin:0 0 8px;padding:8px 10px;border-radius:8px;background:#fff7e0;border:1px solid #f0c36b;color:#5b4300';
   const esp=document.createElement('div');esp.className='tsfEsp';esp.style.cssText='height:84px;margin-bottom:8px';d.appendChild(esp);
-  const tx=document.createElement('div');tx.className='tsfTx';tx.textContent='Para concluir o envio, marque a caixa “Confirme que é humano” que apareceu logo acima.';d.appendChild(tx);
-  const pai=alvo.parentNode;pai.parentNode.insertBefore(d,pai);tsfPos()}
+  const tx=document.createElement('div');tx.className='tsfTx';tx.textContent=alvo.id==='lBtn'?'Para entrar, marque a caixa “Confirme que é humano” que apareceu logo acima.':'Para concluir o envio, marque a caixa “Confirme que é humano” que apareceu logo acima.';d.appendChild(tx);
+  const pai=alvo.id==='lBtn'?alvo:alvo.parentNode;pai.parentNode.insertBefore(d,pai);tsfPos()}
 function tsfLimpa(){try{if(TSF.id!==null&&window.turnstile)window.turnstile.remove(TSF.id)}catch(e){}try{if(TSF.box)TSF.box.remove()}catch(e){}TSF.id=null;TSF.box=null;TSF.tok=null;TSF.vis=false;document.querySelectorAll('.tsfDica').forEach(x=>x.remove())}
 function tsfPrepara(){
   if(!(typeof invProd==='function'&&invProd())||TSF.id!==null)return;
-  if(typeof LOGADO!=='undefined'&&LOGADO)return; // dentro do app não há verificação (só nas telas públicas)
   if(!window.turnstile){
     if(!document.getElementById('tsApi')){const sc=document.createElement('script');sc.id='tsApi';sc.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';sc.async=true;document.head.appendChild(sc)}
     setTimeout(tsfPrepara,400);return}
@@ -1334,7 +1326,7 @@ async function tsfPost(corpo){
 async function iniciar(){
   $('#lBtn').disabled=true;$('#lErr').textContent='Conectando…';
   if(!window.supabase){$('#lErr').textContent='Não foi possível conectar. Verifique a internet e recarregue a página.';return}
-  DB=supabase.createClient(SB_URL,SB_KEY);animCarrega();tsCarrega();tsfPrepara();
+  DB=supabase.createClient(SB_URL,SB_KEY);animCarrega();tsfPrepara();
   $('#lBtn').disabled=false;$('#lErr').textContent='';
   try{const {data}=await DB.auth.getSession();let u=data&&data.session&&data.session.user;if(u){const vr=await DB.auth.getUser();if(vr&&vr.error&&(vr.error.status===401||vr.error.status===403)){try{await DB.auth.signOut()}catch(e2){}u=null}}if(u){UID=u.id;LOGADO=u.email;CAD=u.created_at?new Date(u.created_at).toISOString():null;entrar(null)}}catch(e){}
 }
