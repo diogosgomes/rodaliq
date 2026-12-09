@@ -1255,7 +1255,7 @@ DL={save:async({filename,data})=>{const ext=filename.split('.').pop().toLowerCas
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:mime}));a.download=filename;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}};
 // V100: CAPTCHA (Cloudflare Turnstile) no login. Com TS_KEY vazia nada muda; com a chave pública preenchida, o app pede o token
 // (invisível; só aparece uma caixa quando a Cloudflare achar necessário) e o envia ao Supabase em cada entrada com senha.
-const TS_KEY='';// chave pública do Turnstile (0x4AAAAAAGJKrhLLBnIrG5RL) guardada aqui até a verificação concluir de forma confiável
+const TS_KEY='0x4AAAAAAGJKrhLLBnIrG5RL';// chave pública do Turnstile (0x4AAAAAAGJKrhLLBnIrG5RL) guardada aqui até a verificação concluir de forma confiável
 const TSS={id:null,tok:null,at:0,box:null};
 function tsCarrega(){if(!TS_KEY||window.turnstile||document.getElementById('tsApi'))return;
   const s=document.createElement('script');s.id='tsApi';s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;s.onload=tsPrepara;document.head.appendChild(s)}
@@ -3743,7 +3743,7 @@ function formPedirSenha(){
   q('#psS').onclick=async()=>{const em=q('#psMail').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){q('#psErr').textContent='Informe um e-mail válido.';return}
     q('#psS').disabled=true;
     try{let modo='manual';if(invProd()){try{const r=await DB.rpc('rodaliq_senha_modo');if(!r.error&&r.data)modo=r.data}catch(e2){}}
-      if(invProd()&&modo==='auto'){const {error}=await DB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});if(error&&!/rate|seconds|limit/i.test(error.message||''))throw error;
+      if(invProd()&&modo==='auto'){const tk=await tsToken();const {error}=await DB.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname,captchaToken:tk});if(error&&/captcha/i.test(error.message||'')){const x=new Error('captcha');x.captcha=true;throw x}if(error&&!/rate|seconds|limit/i.test(error.message||''))throw error;
         if(!error)autoRegistra('senha');
         q('#psOk').textContent=MSG_SENHA_LINK;q('#psOk').classList.remove('hidden');q('#psS').classList.add('hidden');q('#psV').textContent='Voltar ao login';q('#psMail').disabled=true;return}
       if(invProd()){q('#psS').textContent='Verificando…';await tsfPost({acao:'senha',email:em})}
@@ -6302,7 +6302,7 @@ async function invCriarContas(pedidos){
     const {data,error}=await DB.rpc('rodaliq_convite_enviar',{p_pedidos:pedidos.map(r=>r.id)});if(error)throw error;
     res=[];
     for(const d of (data||[])){const r=pedidos.find(x=>x.id===d.pedido)||{};let ok=!!d.ok,erro=d.erro;
-      if(ok){try{const e=await DB.auth.resetPasswordForEmail(String(r.email||d.email).trim().toLowerCase(),{redirectTo:location.origin+location.pathname});if(e.error)throw e.error;await invSetStatus(r.id,'avisado');r.status='avisado';autoRegistra('convite')}
+      if(ok){try{const tkA=await tsToken();const e=await DB.auth.resetPasswordForEmail(String(r.email||d.email).trim().toLowerCase(),{redirectTo:location.origin+location.pathname,captchaToken:tkA});if(e.error)throw e.error;await invSetStatus(r.id,'avisado');r.status='avisado';autoRegistra('convite')}
         catch(er){ok=false;erro='Conta criada, mas o e-mail não saiu ('+String((er&&er.message)||'erro').slice(0,60)+'). Use “Pedidos de senha” ou gere o acesso de novo.'}}
       res.push({r,senha:null,ok,erro,enviado:ok})}
     audit('Criacao de contas','Admin',`${res.filter(x=>x.ok).length} convite(s) enviado(s) por e-mail · ${res.filter(x=>!x.ok).length} falha(s)`);
