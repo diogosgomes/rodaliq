@@ -549,9 +549,11 @@ body:has(#admPage) .fab,body:has(#ajuPage) .fab{z-index:61}body:has(#admPage) .f
     </form>
     <div class="invLink"><button type="button" class="lnk" id="senOpen">Esqueci minha senha</button></div>
     <div class="invLink"><button type="button" class="lnk" id="invOpen">Quer usar o app? Peça um convite</button></div>
+    <div class="invLink hidden" id="cadLink"><button type="button" class="lnk" id="cadOpen">Quer usar o app? Crie sua conta</button></div>
     <div class="invLink hidden" id="parcLinkW"><button type="button" class="lnk" id="parcOpen">Tem empresa ou serviço para motoristas? Quero ser parceiro</button></div>
     <form id="invForm" class="hidden" autocomplete="off" novalidate>
       <div id="invFields">
+        <div class="ivWarn hidden" id="invTopo" role="status" style="margin:0 0 12px;font-size:14px;font-weight:600"></div>
         <div class="ivWarn" role="note">🔞 <b>Somente para maiores de 18 anos.</b> Os dados de crianças e adolescentes têm regras próprias na LGPD (Lei nº 13.709/2018, art. 14). Por isso, este app não aceita pedidos de menores de 18 anos.</div>
         <div class="field"><label for="invName">Nome e sobrenome</label><input class="inp" type="text" id="invName" maxlength="80" autocomplete="name" placeholder="Ex.: Maria Souza"></div>
         <div class="field"><label for="invEmail">E-mail</label><input class="inp" type="email" id="invEmail" maxlength="120" autocomplete="email" autocapitalize="none"></div>
@@ -587,6 +589,37 @@ body:has(#admPage) .fab,body:has(#ajuPage) .fab{z-index:61}body:has(#admPage) .f
         <p style="font-weight:700;margin:6px 0">Recebemos seu pedido!</p>
         <p class="small muted">Em breve entraremos em contato com você pelo e-mail ou WhatsApp que informou.</p>
         <button type="button" class="btn block" id="invDoneBack" style="margin-top:12px">Fechar</button>
+      </div>
+    </form>
+    <form id="cadForm" class="hidden" autocomplete="on" novalidate>
+      <div id="cadFields">
+        <h2 style="margin:0 0 6px;font-size:18px">Crie sua conta</h2>
+        <p class="small muted" style="margin:0 0 10px">Informe seus dados e escolha uma senha. Depois, confirme o e-mail pelo link que enviaremos.</p>
+        <div class="ivWarn" role="note">🔞 <b>Somente para maiores de 18 anos.</b> Os dados de crianças e adolescentes têm regras próprias na LGPD (Lei nº 13.709/2018, art. 14). Por isso, este app não aceita cadastro de menores de 18 anos.</div>
+        <div class="field"><label for="cadNome">Nome e sobrenome</label><input class="inp" type="text" id="cadNome" maxlength="80" autocomplete="name" placeholder="Ex.: Maria Souza"></div>
+        <div class="field"><label for="cadEmail">E-mail</label><input class="inp" type="email" id="cadEmail" maxlength="120" autocomplete="email" autocapitalize="none" inputmode="email"></div>
+        <div class="field"><label for="cadEmail2">Confirmar e-mail</label><input class="inp" type="email" id="cadEmail2" maxlength="120" autocomplete="off" autocapitalize="none" inputmode="email"></div>
+        <div class="field"><label for="cadPass">Crie uma senha (8 caracteres ou mais)</label><div class="pw"><input class="inp" id="cadPass" type="password" autocomplete="new-password" maxlength="72"><button type="button" data-eye="cadPass" aria-label="Mostrar senha">👁</button></div></div>
+        <div class="field"><label for="cadBirth">Data de nascimento</label><input class="inp" type="date" id="cadBirth" min="1900-01-01" autocomplete="bday"></div>
+        <div class="field"><label for="cadPais">🌎 País do WhatsApp</label><select class="inp" id="cadPais"><option value="55|Brasil">Brasil (+55)</option></select></div>
+        <div class="field"><label for="cadDdd">💬 WhatsApp</label>
+          <div class="ivTel hidden" id="cadIntl"><span class="muted">+</span><input class="inp" type="tel" id="cadDdi" inputmode="numeric" maxlength="3" placeholder="DDI" aria-label="Código do país (DDI)"><input class="inp" type="tel" id="cadPhoneI" inputmode="numeric" maxlength="13" placeholder="Número com DDD/área" aria-label="Número com código de área"></div>
+          <div class="ivTel" id="cadBr"><span class="muted">(</span><input class="inp" type="tel" id="cadDdd" inputmode="numeric" maxlength="2" placeholder="DDD" aria-label="DDD" autocomplete="tel-area-code"><span class="muted">)</span><input class="inp" type="tel" id="cadPhone" inputmode="numeric" maxlength="10" placeholder="9xxxx-xxxx" aria-label="Número com 9 dígitos" autocomplete="tel-local"></div>
+          <div id="cadUf" class="small" aria-live="polite" style="min-height:16px;margin-top:4px"></div>
+          <div class="small muted">💬 O número precisa ter WhatsApp: ele e o e-mail informado serão os nossos canais de contato com você, quando necessário.</div></div>
+        <label class="ivCheck"><input type="checkbox" id="cadOk"><span>Em conformidade com a Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018), autorizo o contato por e-mail e WhatsApp sobre o meu acesso e o uso dos meus dados somente para essa finalidade.</span></label>
+        <div class="ivCheck" style="display:block;border:1px solid var(--line,#e5e7eb);border-radius:10px;padding:10px 12px;margin-top:8px"><div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap"><span><b>📄 Termos de uso e Política de privacidade</b><br><span class="small muted" id="cadTmSt">Leia e dê o seu “De acordo” para criar a conta.</span></span><button type="button" class="btn sec sm" id="cadTmBtn">Ler e dar o aceite</button></div></div>
+        <div id="cadMsg" class="err" role="alert"></div>
+        <button type="button" class="btn sec hidden" id="cadAlt" style="width:100%;margin-bottom:8px">Não funcionou? Peça um convite</button>
+        <div style="display:flex;gap:10px"><button type="button" class="btn sec" id="cadClose" style="flex:1">Voltar</button><button type="submit" class="btn" id="cadBtn" style="flex:1">Criar conta</button></div>
+      </div>
+      <div id="cadDone" class="ivDone hidden">
+        <div class="big">✉️</div>
+        <p style="font-weight:700;margin:6px 0" id="cadDoneT">Falta confirmar seu e-mail</p>
+        <p class="small muted" id="cadDoneP">Enviamos um link para <b id="cadDoneEm"></b>. Abra o e-mail e toque no link para ativar a conta e entrar. Se não encontrar, olhe também a caixa de spam.</p>
+        <div class="small" id="cadDoneM" role="status" style="margin-top:6px"></div>
+        <button type="button" class="btn sec block" id="cadReenv" style="margin-top:12px">Reenviar o e-mail</button>
+        <button type="button" class="btn block" id="cadDoneBack" style="margin-top:8px">Voltar ao login</button>
       </div>
     </form>
   </div>
@@ -697,7 +730,7 @@ body:has(#admPage) .fab,body:has(#ajuPage) .fab{z-index:61}body:has(#admPage) .f
 
 <script>
 "use strict";
-const VERSAO='V157';
+const VERSAO='V158';
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -796,6 +829,8 @@ function semVeiculo(){if(VEICS().length)return false;
   const ov=document.createElement('div');ov.className='ov';ov.innerHTML=`<div class="modal" style="max-width:420px"><h2>🚗 Cadastre seu veículo primeiro</h2><p class="small">Os lançamentos são separados por veículo (ganhos, custos, manutenção${semMultasV()?'':' e multas'}). Cadastre o seu para continuar.</p><div class="mfoot"><button class="btn sec" id="svN">Agora não</button><button class="btn" id="svS">＋ Cadastrar veículo</button></div></div>`;
   document.body.appendChild(ov);ov.querySelector('#svN').onclick=()=>ov.remove();ov.querySelector('#svS').onclick=()=>{ov.remove();formVeic()};return true}
 const S={tb_corridas:[],tb_repasses:[],tb_carona:[],tb_custos:[],tb_multas:[],tb_carne:{},tb_config:JSON.parse(JSON.stringify(CFG_PADRAO))};
+let INV_PRE=null; // dados do cadastro levados ao pedido de convite (só em memória; a senha nunca vai)
+let INV_VIA=null; // origem do pedido de convite vindo do cadastro: {via:'captcha'|'teto',email}
 let DB=null,UID=null,DL=null,AUTH=null,LOGADO=null,PERFIL_MOT=null,PF_SIM=null,PF_CARGA=null; // V122: PERFIL_MOT = perfil de motorista desta conta (ou null)
 const UI={tab:'painel',mes:mesAtual(),veic:'Todos',sub:{corridas:'diario',custos:'Todos'},open:{},ano:new Date().getFullYear()};
 const cfg=()=>S.tb_config;
@@ -1287,7 +1322,7 @@ const TSF_KEY='0x4AAAAAAGJKrhLLBnIrG5RL',TSF_URL='https://dazgckfmvopeqfxhemll.s
 const TSF={id:null,tok:null,at:0,err:false,box:null,vis:false,hide:false};
 // Dica ao lado do botão quando a Cloudflare pede para marcar a caixa (ela aparece no canto da tela, fora do formulário).
 // Posiciona a caixa de verificação logo acima do botão de envio (visível); se o botão sair da tela, volta para o canto.
-function tsfAlvo(){const lb=document.getElementById('lBtn');if(lb&&lb.offsetParent&&!document.getElementById('pedSenha'))return lb;const ps=document.getElementById('psS');return ps&&document.getElementById('pedSenha')&&ps.offsetParent?ps:document.getElementById('invBtn')}
+function tsfAlvo(){const cb=document.getElementById('cadBtn');if(cb&&cb.offsetParent)return cb;const lb=document.getElementById('lBtn');if(lb&&lb.offsetParent&&!document.getElementById('pedSenha'))return lb;const ps=document.getElementById('psS');return ps&&document.getElementById('pedSenha')&&ps.offsetParent?ps:document.getElementById('invBtn')}
 function tsfPos(){
   const b=TSF.box;if(!b)return;if(TSF.hide){b.style.display='none';return}b.style.display='';const t=tsfAlvo();
   if(!TSF.vis||!t||!t.offsetParent){b.style.cssText='position:fixed;bottom:14px;right:14px;z-index:9999';return}
@@ -1319,11 +1354,13 @@ function tsfPrepara(){
   const box=document.createElement('div');box.id='tsfBox';box.style.cssText='position:fixed;bottom:14px;right:14px;z-index:9999';document.body.appendChild(box);TSF.box=box;
   const dado=(t,e)=>{TSF.tok=t||null;TSF.err=!!e;TSF.at=Date.now()};
   try{TSF.id=window.turnstile.render(box,{sitekey:TSF_KEY,appearance:'interaction-only','before-interactive-callback':()=>tsfDica(true),callback:t=>{dado(t,false);tsfOk()},'error-callback':()=>{dado(null,true);tsfDica(false);return true},'expired-callback':()=>{dado(null,false);tsfDica(false)},'timeout-callback':()=>{dado(null,false);tsfDica(false)}})}catch(e){TSF.id=null;TSF.err=true}}
+function tsfRenova(){try{tsfLimpa()}catch(e){}TSF.err=false;TSF.at=0;tsfPrepara()} // V158: caixa parada ou vencida (aba aberta há muito tempo): descarta e cria outra
 function tsfToken(){return new Promise(res=>{
-  tsfPrepara();const t0=Date.now();let tentou=false;
+  tsfPrepara();const t0=Date.now();let tentou=false,ren=0;
   const espera=()=>{
     if(TSF.tok&&Date.now()-TSF.at<240000){const t=TSF.tok;TSF.tok=null;return res(t)}
     if(TSF.err&&!tentou&&TSF.id!==null){tentou=true;TSF.err=false;try{window.turnstile.reset(TSF.id)}catch(e){}}
+    {const dt=Date.now()-t0;if(!TSF.vis&&((ren===0&&dt>5000)||(ren===1&&dt>16000))){ren++;tsfRenova()}}
     if(Date.now()-t0>35000){tsfDica(false);return res(null)}
     if(!tentou&&Date.now()-t0>12000&&!document.querySelector('.tsfDica'))tsfDica(true);
     setTimeout(espera,200)};
@@ -1340,7 +1377,7 @@ async function tsfPost(corpo){
 async function iniciar(){
   $('#lBtn').disabled=true;$('#lErr').textContent='Conectando…';
   if(!window.supabase){$('#lErr').textContent='Não foi possível conectar. Verifique a internet e recarregue a página.';return}
-  DB=supabase.createClient(SB_URL,SB_KEY);animCarrega();tsfPrepara();
+  DB=supabase.createClient(SB_URL,SB_KEY);animCarrega();tsfPrepara();try{cadEstado()}catch(e){}
   $('#lBtn').disabled=false;$('#lErr').textContent='';
   try{const {data}=await DB.auth.getSession();let u=data&&data.session&&data.session.user;if(u){const vr=await DB.auth.getUser();if(vr&&vr.error&&(vr.error.status===401||vr.error.status===403)){try{await DB.auth.signOut()}catch(e2){}u=null}}if(u){UID=u.id;LOGADO=u.email;CAD=u.created_at?new Date(u.created_at).toISOString():null;entrar(null)}}catch(e){}
 }
@@ -1352,7 +1389,8 @@ $('#fLogin').onsubmit=async e=>{
   const A=animIniciar();
   const {data,error}=await DB.auth.signInWithPassword({email:u,password:p,options:{captchaToken:tk}});
   $('#lBtn').disabled=false;
-  if(error){if(A)A.cancela();$('#lErr').textContent=/invalid/i.test(error.message)?'E-mail ou senha inválidos.':(/captcha/i.test(error.message)?'A verificação de segurança não concluiu neste aparelho. Recarregue a página, aguarde uns segundos e tente de novo; se persistir, tente por outra rede ou navegador.':'Não foi possível entrar ('+error.message+').');return}
+  if(error&&/not confirmed|email_not_confirmed/i.test((error.message||'')+' '+(error.code||''))){if(A)A.cancela();cadNaoConfirmado(u);return}
+  if(error){if(A)A.cancela();$('#lErr').textContent=/invalid/i.test(error.message)?'E-mail ou senha inválidos.':(/captcha/i.test(error.message)?'A verificação de segurança não concluiu. O e-mail e a senha continuam na tela: aguarde uns segundos e toque em Entrar de novo. Se persistir, recarregue a página ou tente por outra rede ou navegador.':'Não foi possível entrar ('+error.message+').');return}
   if(A)A.ok();
   UID=data.user.id;LOGADO=data.user.email;CAD=data.user.created_at?new Date(data.user.created_at).toISOString():null;$('#lPass').value='';$('#lErr').textContent='';entrar('Entrada');
 };
@@ -3409,9 +3447,11 @@ async function invSubmit(rec){
     await DB.doc('convites/'+id).set({...rec,consent:true,consent_v:TERMOS_V,consent_tags:PED_TAGS,status:'novo',archived:false,created_at:new Date().toISOString(),handled_at:null});
     return{dup:null};
   }
-  const j=await tsfPost({acao:'convite',rec:{name:rec.name,email:rec.email,whatsapp:rec.whatsapp,birth_date:rec.birth_date,how_known:rec.how_known,motorista:rec.motorista,usos:rec.usos,regime:rec.regime||null,tipo_trabalho:rec.tipo_trabalho,cnh_ear:rec.cnh_ear,cnh_categoria:rec.cnh_categoria,cnh_carro:rec.cnh_carro,cnh_moto:rec.cnh_moto,veiculos:rec.veiculos,consent:true,consent_v:TERMOS_V,consent_tags:PED_TAGS}});
+  const j=await tsfPost({acao:'convite',rec:{name:rec.name,email:rec.email,whatsapp:rec.whatsapp,birth_date:rec.birth_date,how_known:rec.how_known,motorista:rec.motorista,usos:rec.usos,regime:rec.regime||null,tipo_trabalho:rec.tipo_trabalho,cnh_ear:rec.cnh_ear,cnh_categoria:rec.cnh_categoria,cnh_carro:rec.cnh_carro,cnh_moto:rec.cnh_moto,veiculos:rec.veiculos,consent:true,consent_v:TERMOS_V,consent_tags:PED_TAGS,via:(INV_VIA&&INV_VIA.email&&INV_VIA.email===String(rec.email||'').trim().toLowerCase())?INV_VIA.via:null}});
   if(j.dup)return{dup:j.dup};
-  return{dup:null};
+  const vv=(INV_VIA&&INV_VIA.email&&INV_VIA.email===String(rec.email||'').trim().toLowerCase())?INV_VIA.via:null;
+  INV_VIA=null;
+  return{dup:null,via:vv};
 }
 async function invList(){
   if(!invProd())return (await DB.collection('convites').get()).docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
@@ -3802,7 +3842,7 @@ function formPedirSenha(){
       else{const l=(await DB.collection('senhas').get()).docs.map(d=>d.data());const ab=l.find(x=>x.email===em&&(x.status==='novo'||Date.now()-new Date(x.criado_em).getTime()<36e5));
         if(!ab)await DB.doc('senhas/s'+Date.now().toString(36)).set({email:em,user_id:null,status:'novo',criado_em:new Date().toISOString()})}
       q('#psOk').textContent=MSG_SENHA;q('#psOk').classList.remove('hidden');q('#psS').classList.add('hidden');q('#psV').textContent='Voltar ao login';q('#psMail').disabled=true}
-    catch(e){q('#psS').disabled=false;q('#psS').textContent='Pedir nova senha';q('#psErr').textContent=e&&e.captcha?'A verificação de segurança não concluiu neste aparelho. Recarregue a página e tente de novo.':'Não foi possível enviar agora. Tente de novo em instantes.'}}}
+    catch(e){q('#psS').disabled=false;q('#psS').textContent='Pedir nova senha';q('#psErr').textContent=e&&e.captcha?'A verificação de segurança não concluiu. O que você preencheu continua na tela: aguarde uns segundos e toque em Pedir nova senha de novo. Se persistir, recarregue a página.':'Não foi possível enviar agora. Tente de novo em instantes.'}}}
 // ao entrar com senha provisória: precisa criar a própria senha
 async function precisoTrocarSenha(){if(!invProd())return false;if(REC_LINK)return true;try{const {data,error}=await DB.rpc('rodaliq_preciso_trocar_senha');return !error&&data===true}catch(e){return false}}
 function marcaSenhaTrocada(){if(invProd()&&DB&&typeof DB.rpc==='function')try{Promise.resolve(DB.rpc('rodaliq_senha_trocada')).catch(()=>{})}catch(e){}}
@@ -5152,8 +5192,8 @@ function admRelSecoes(F){
       [['Confirmado no período',brl(sum(cf,x=>x.valor))],['Apoiadores',String(new Set(cf.map(x=>apoEmail(x))).size)],['Aguardando conferência',String(L.filter(x=>x.status==='informado').length)]])}
   if(F.sel.convites){const L=invCache.filter(x=>invVivo(x)&&noPer(x.created_at,F));
     add('convites','📨 Pedidos de convite','Período aplicado sobre a data do pedido.',
-      [['Nome','txt'],['E-mail','txt'],['WhatsApp','txt'],['UF','txt'],['Nascimento','date'],['Como soube','txt'],['Situação','txt'],['Pedido em','date']],
-      L.map(x=>[x.name,x.email,invFmtPhone(x.whatsapp),invUfOf(x.whatsapp)||'—',x.birth_date||null,x.how_known||'—',(x.archived?'Arquivado':INV_ST[x.status]||x.status),String(x.created_at).slice(0,10)]))}
+      [['Nome','txt'],['E-mail','txt'],['WhatsApp','txt'],['UF','txt'],['Nascimento','date'],['Como soube','txt'],['Situação','txt'],['Veio do cadastro','txt'],['Pedido em','date']],
+      L.map(x=>[x.name,x.email,invFmtPhone(x.whatsapp),invUfOf(x.whatsapp)||'—',x.birth_date||null,x.how_known||'—',(x.archived?'Arquivado':INV_ST[x.status]||x.status),x.via==='captcha'?'Verificação falhou':x.via==='teto'?'Limite do dia':'—',String(x.created_at).slice(0,10)]))}
   if(F.sel.exclusoes){const L=EXC_CACHE.filter(x=>noPer(x.criado_em,F));
     add('exclusoes','🗑 Pedidos de exclusão','Período aplicado sobre a data do pedido.',
       [['E-mail','txt'],['Motivo','txt'],['Comentário','txt'],['Situação','txt'],['Pedido em','date']],
@@ -5601,7 +5641,7 @@ async function verListar(){
 const REC_DESC={agenda:'Compromissos, aniversários e lembretes',ifood:'Ganhos, repasses e metas de quem faz entregas (iFood, 99Food, Keeta, Rappi…)',carona:'Carona solidária, BlaBlaCar e outras viagens',pessoal:'Aba Meu veículo, trajetos, viagens pessoais, lembretes, uso do gasto e a opção "Uso pessoal e família" no perfil',reservas:'IPVA, seguro, revisão e parcelas',impostos:'DARF, vencimento e estimativa do Carnê-Leão',parceiros:'Lista de parceiros e ofertas',relatorios:'PDF, Word, Excel e CSV',rodacalc:'Calculadora de corrida por km',agimp:'Exclui os eventos de um arquivo .ics importado',foto:'Foto no círculo de perfil: escolher, enquadrar e remover'};
 const REC_ETAPA={supremo:'Em teste: só você',master:'Em teste: admin master',equipe:'Em teste: equipe',apoiadores:'Em teste: apoiadores',todos:'Liberada para todos'};
 // V112: ⚙ Automações (Gestão Admin, só master). Cada automação: Manual (como antes) · Simulação (só registra) · Automático. Estado em AJU.auto
-const AUTO_DEF=[{k:'convite',nome:'Convite com 1 clique',desc:'Ao criar a conta do convite, o app envia o e-mail “Criar minha senha” (link válido por 24 h). Sem senha provisória para copiar e avisar.',nota:{manual:'Manual: você cria a conta, copia a senha provisória e avisa a pessoa, como antes.',sim:'Simulação: segue o caminho manual e o registro anota o que teria sido enviado.',auto:'Automático: 1 clique cria a conta e envia o e-mail para a pessoa criar a própria senha. A aprovação continua sendo sua.'}},{k:'email',nome:'Troca de e-mail por código',desc:'A pessoa pede o novo e-mail, recebe um código nele e confirma. O e-mail antigo recebe um aviso. Vale só para contas que não são admin.',nota:{manual:'Manual: o pedido chega para você, como antes.',sim:'Simulação: segue o caminho manual (o pedido chega para você).',auto:'Automático: a pessoa confirma o novo e-mail com o código e a troca vale na hora.'}},{k:'senha',nome:'Redefinição de senha por link',desc:'“Esqueci minha senha” envia um link por e-mail (válido por 24 horas). Sem senha provisória, sem passar por você.',nota:{manual:'Manual: o pedido chega para você e você envia a senha provisória, como antes.',sim:'Simulação: segue o caminho manual (o pedido chega para você).',auto:'Automático: a pessoa recebe o link por e-mail na hora e cria a própria senha.'}},{k:'correcao',nome:'Correção de nome e celular',desc:'O usuário corrige e o app aplica na hora. Você pode Desfazer.',nota:{manual:'Manual: a pessoa envia o pedido e você aplica, como antes.',sim:'Simulação: o pedido segue o caminho manual e o registro abaixo mostra o que o app teria feito.',auto:'Automático: a pessoa corrige na hora; você vê o registro e o botão Desfazer em Correções de dados.'}}];
+const AUTO_DEF=[{k:'cadastro',nome:'Cadastro público por e-mail e senha',desc:'Qualquer pessoa cria a conta com e-mail e senha e precisa confirmar o e-mail para entrar. No login, o link “Peça um convite” dá lugar a “Crie sua conta”. Contas que não confirmam em 7 dias são apagadas.',nota:{manual:'Manual: só entra quem recebe convite (o link “Peça um convite” aparece no login).',sim:'Simulação: o formulário aparece, mas nenhuma conta é criada; o registro anota cada tentativa.',auto:'Automático: a conta é criada na hora, bloqueada até a pessoa confirmar o e-mail, respeitando o teto diário abaixo.'}},{k:'convite',nome:'Convite com 1 clique',desc:'Ao criar a conta do convite, o app envia o e-mail “Criar minha senha” (link válido por 24 h). Sem senha provisória para copiar e avisar.',nota:{manual:'Manual: você cria a conta, copia a senha provisória e avisa a pessoa, como antes.',sim:'Simulação: segue o caminho manual e o registro anota o que teria sido enviado.',auto:'Automático: 1 clique cria a conta e envia o e-mail para a pessoa criar a própria senha. A aprovação continua sendo sua.'}},{k:'email',nome:'Troca de e-mail por código',desc:'A pessoa pede o novo e-mail, recebe um código nele e confirma. O e-mail antigo recebe um aviso. Vale só para contas que não são admin.',nota:{manual:'Manual: o pedido chega para você, como antes.',sim:'Simulação: segue o caminho manual (o pedido chega para você).',auto:'Automático: a pessoa confirma o novo e-mail com o código e a troca vale na hora.'}},{k:'senha',nome:'Redefinição de senha por link',desc:'“Esqueci minha senha” envia um link por e-mail (válido por 24 horas). Sem senha provisória, sem passar por você.',nota:{manual:'Manual: o pedido chega para você e você envia a senha provisória, como antes.',sim:'Simulação: segue o caminho manual (o pedido chega para você).',auto:'Automático: a pessoa recebe o link por e-mail na hora e cria a própria senha.'}},{k:'correcao',nome:'Correção de nome e celular',desc:'O usuário corrige e o app aplica na hora. Você pode Desfazer.',nota:{manual:'Manual: a pessoa envia o pedido e você aplica, como antes.',sim:'Simulação: o pedido segue o caminho manual e o registro abaixo mostra o que o app teria feito.',auto:'Automático: a pessoa corrige na hora; você vê o registro e o botão Desfazer em Correções de dados.'}}];
 AUTO_DEF.push({k:'push',nome:'Avisos no celular (push)',get desc(){return 'Quando chega um pedido que precisa de você (convite, exclusão, senha, correção de dados, recado, contribuição'+(recVe('parceiros')?' ou candidatura de parceiro':'')+'), o app manda um aviso curto para o seu celular, mesmo com o app fechado. Só o admin supremo recebe. O aviso não traz dados da pessoa.'},nota:{manual:'Manual: nenhum aviso é enviado. Os pedidos continuam aparecendo só dentro do app.',sim:'Simulação: nada é enviado; o registro abaixo anota o aviso que teria saído.',auto:'Automático: cada novo pedido envia um aviso ao(s) aparelho(s) ativado(s) em Opções › Avisos neste aparelho.'}});
 const AUTO_MODOS=[['manual','Manual'],['sim','Simulação'],['auto','Automático']];
 const autoModo=k=>{const a=AJU.auto||{};return a.geral==='off'?'manual':(a[k]||'manual')};
@@ -5666,11 +5706,16 @@ async function autoRender(box){
   box.innerHTML=`<h3 style="margin:0">⚙ Automações</h3>
     <p class="small muted" style="margin:4px 0 8px">Cada automação tem 3 posições: <b>Manual</b> (como antes), <b>Simulação</b> (só registra o que faria) e <b>Automático</b>. A chave geral pausa todas de uma vez. Nada é apagado: voltar ao Manual é só trocar a posição.</p>
     <div class="card bloco"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b>Chave geral</b><div class="small muted">Pausa todas as automações</div></div><button type="button" class="btn sec sm" id="auG" aria-pressed="${A.geral!=='off'}">${A.geral==='off'?'⏸ Pausadas · tocar para ativar':'● Ativas · tocar para pausar'}</button></div></div>
-    ${AUTO_DEF.map(d=>{const m=A[d.k]||'manual';return `<div class="card bloco"><b>${esc(d.nome)}</b><div class="small muted">${esc(d.desc)}</div><div class="autoSeg" role="group" aria-label="${esc(d.nome)}">${AUTO_MODOS.map(([k,t])=>`<button type="button" data-am="${d.k}|${k}" class="${m===k?'on':''}" aria-pressed="${m===k}">${m===k?'✔ ':''}${t}</button>`).join('')}</div><div class="small muted">${esc(d.nota[m])}</div></div>`}).join('')}
+    ${AUTO_DEF.map(d=>{const m=A[d.k]||'manual';return `<div class="card bloco"><b>${esc(d.nome)}</b><div class="small muted">${esc(d.desc)}</div><div class="autoSeg" role="group" aria-label="${esc(d.nome)}">${AUTO_MODOS.map(([k,t])=>`<button type="button" data-am="${d.k}|${k}" class="${m===k?'on':''}" aria-pressed="${m===k}">${m===k?'✔ ':''}${t}</button>`).join('')}</div><div class="small muted">${esc(d.nota[m])}</div>${d.k==='cadastro'?'<div id="cadExtra" class="small" style="margin-top:8px"></div>':''}</div>`}).join('')}
     ${invProd()?`<div class="card bloco"><b>Backup diário automático</b><div class="small muted">Todo dia às 03:00 (Brasília): banco criptografado + código, guardados no GitHub privado.</div><div class="small" style="margin-top:6px">${BKP_ST&&BKP_ST.ultimo_ok?`Último backup: <b>${admData(BKP_ST.ultimo_ok)}</b> ✔`+(BKP_ST.ultimo_ok_bytes?` · ${(BKP_ST.ultimo_ok_bytes/1048576).toFixed(1)} MB`:''):'Nenhum registro ainda.'}${BKP_ST&&BKP_ST.ultima_falha&&(!BKP_ST.ultimo_ok||BKP_ST.ultima_falha>BKP_ST.ultimo_ok)?' · <b>⚠ a última tentativa falhou</b>':''}</div></div>`:''}
     <div class="card bloco" style="background:var(--bg)"><b>Seguem manuais (com você)</b><div class="small muted">Exclusão definitiva · desativação por inatividade · limpeza de lixeira e eventos · avisos de carência, inatividade e correção · Pix · recados · admins</div></div>
     <div class="card bloco"><b>Registro das automações</b><div id="regLista"></div></div>`;
   regDesenha(box.querySelector('#regLista'),L,nomeAuto);
+  const cx=box.querySelector('#cadExtra');
+  if(cx&&invProd()){(async()=>{try{const {data,error}=await DB.rpc('rodaliq_cadastro_resumo');if(error)throw error;const r=data||{};
+    cx.innerHTML=`<div><b>Hoje:</b> ${r.criados||0} de ${r.teto} cadastros · ${r.recusados||0} ${(r.recusados||0)===1?'pessoa foi redirecionada':'pessoas foram redirecionadas'} ao pedido de convite${(r.criados||0)>=r.teto?'</div><div><b>Limite atingido:</b> o login mostra “Peça um convite” até 0h (Brasília)':''}</div><div><b>Aguardando confirmar o e-mail:</b> ${r.pendentes||0} · <b>Confirmados:</b> ${r.confirmados||0}</div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><label for="cadTeto"><b>Teto diário de cadastros</b></label><input class="inp" type="number" id="cadTeto" min="0" max="100" step="1" value="${r.teto}" style="width:90px"><button type="button" class="btn sec sm" id="cadTetoS">Salvar teto</button></div><div class="small muted">O Resend gratuito envia 100 e-mails por dia, contando também reenvios e recuperação de senha. Cada cadastro usa de 1 a 2.</div>`;
+    cx.querySelector('#cadTetoS').onclick=()=>{const n=Math.floor(+cx.querySelector('#cadTeto').value);if(!(n>=0&&n<=100)){toast('Informe um teto entre 0 e 100.');return}if(n===r.teto){toast('O teto já é este.');return}salva({cadastroTeto:n},'Teto diário de cadastros: '+r.teto+' → '+n)}}catch(e){cx.textContent='Não foi possível carregar os números do cadastro agora.'}})()}
   const salva=async(patch,desc)=>{try{await ajuSalvar({auto:Object.assign({},A,patch)});audit('Ajustes','Admin',desc);toast('Automações salvas');autoRender(box)}catch(e){toast('Não foi possível salvar agora. Tente de novo.')}};
   box.querySelector('#auG').onclick=()=>salva({geral:A.geral==='off'?'on':'off'},'Automações: chave geral '+(A.geral==='off'?'ativada':'pausada'));
   box.querySelectorAll('[data-am]').forEach(b=>b.onclick=async()=>{const [k,m]=b.dataset.am.split('|');if((A[k]||'manual')===m)return;
@@ -5705,6 +5750,9 @@ function funcRender(box){
 // V105: histórico das versões dos Termos de uso e da Política de Privacidade (Gestão Admin › Versões em PROD › Termos e Privacidade).
 // Cada mudança nos Termos/Política (novo TERMOS_V) ganha uma linha aqui, na mesma implantação. Só entra o que está documentado no código publicado.
 const TERMOS_HIST=[
+ {cod:'T9-2026-12-16',data:'2026-12-16',tags:['Termos de uso','Privacidade'],resumo:'Cadastro por e-mail e senha, sem convite, com confirmação do e-mail. Os Termos e a Política mostram o texto do cadastro quando a tela de entrada oferece “Crie sua conta” e o texto do pedido de convite quando oferece “Peça um convite”.',
+  mudou:['Termos: “Quem pode usar” ganha o texto do cadastro (conta ativada só após confirmar o e-mail, contas não confirmadas em 7 dias são apagadas).','Política: “Dados tratados” e “Bases legais” ganham o texto do cadastro (nome e sobrenome, e-mail, WhatsApp, data de nascimento e senha; apagados se o e-mail não for confirmado em 7 dias).'],
+  aviso:'Novo aceite obrigatório para quem já tinha aceitado uma versão anterior.',veio:'V158'},
  {cod:'T8-2026-12-06',data:'2026-12-06',tags:['Termos de uso','Privacidade'],resumo:'Texto montado por recurso: cada pessoa lê só o que o seu nível enxerga. Responsável identificado, finalidade de cada dado, bases legais e direitos.',
   mudou:['Os textos passam a ser montados por pessoa, a partir das funcionalidades que ela enxerga; o “De acordo” guarda a versão e as tags que a pessoa viu. Quando um recurso abre para quem já aceitou, chega um aviso apontando a seção nova.','Termos: item 1 identifica o responsável (pessoa física) e cita só o que a pessoa enxerga; “Onde o Rodaliq se aplica” em redação neutra; Contribuição voluntária com o copo no topo da tela e o lembrete no sino; “Encerramento do aplicativo” sem devolução de contribuições; item de Mudanças com aviso do que mudou.','Política: cada dado com a sua finalidade; bases legais com o artigo e o inciso da LGPD; fornecedores (Supabase, Cloudflare e serviço de e-mail) e transferência internacional; direitos do art. 18 com portabilidade e revogação pelo pedido de exclusão; Minha CNH sem a data da 1ª habilitação; sem GitHub Pages.','Seções por recurso (Foto, Agenda, Despesas programadas, Viagens e caronas, Canal de recados, Impostos, Parceiros e Avisos no aparelho): só aparecem para quem enxerga o recurso.'],
   aviso:'Novo aceite obrigatório para quem já tinha aceitado uma versão anterior, registrado na conta com as tags vistas.',veio:'V143'},
@@ -6107,7 +6155,10 @@ function indFunilRows(F){ // V130: funil anônimo do pedido de convite
   const base=Math.max(1,ab,...L.map(x=>g(x[0])));
   const lin=L.map(([k,t,c])=>{const n=g(k),p=ab?Math.round(n/ab*100):0;return `<div style="display:grid;grid-template-columns:minmax(120px,210px) 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:13px"><div>${t}</div><div style="background:var(--line,#e5e7eb);border-radius:6px;height:14px;overflow:hidden"><div style="width:${Math.round(n/base*100)}%;height:100%;background:${c}"></div></div><div style="text-align:right;white-space:nowrap"><b>${n}</b> <span class="muted">${k==='abriu'?'· base':'· '+p+'%'}</span></div></div>`}).join('');
   const dec=g('deacordo')+g('naoconcordo'),rec=dec?Math.round(g('naoconcordo')/dec*100):0;
-  return lin+`<div class="small" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line,#e5e7eb)"><b>Recusa dos Termos: ${rec}%</b> <span class="muted">(${g('naoconcordo')} de ${dec} que decidiram) · <b>Conversão do pedido: ${ab?Math.round(g('enviou')/ab*100):0}%</b> (${g('enviou')} de ${ab} que abriram)</span></div>`}
+  const bl=(t,v,e)=>v?`<div style="margin:4px 0">${t}: <b>${v}</b> vieram · <b>${e}</b> enviaram o pedido · <b>${Math.max(0,v-e)}</b> desistiram</div>`:'';
+  const og=bl('⏳ Cadastro barrado pelo limite do dia',g('viateto'),g('enviouteto'))+bl('⚠ Verificação de segurança falhou',g('viacaptcha'),g('enviocaptcha'));
+  const ex=(og||g('fechado'))?`<div class="small" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line,#e5e7eb)"><b>Vieram do “Crie sua conta”</b>${og}${g('fechado')?`<div style="margin:4px 0">🔒 Abriram o pedido com o cadastro já fechado (limite do dia): <b>${g('fechado')}</b></div>`:''}<div class="muted">“Desistiram” = vieram − enviaram, contados por aparelho por dia; quem enviar no dia seguinte aparece como desistente do primeiro dia.</div></div>`:'';
+  return lin+`<div class="small" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line,#e5e7eb)"><b>Recusa dos Termos: ${rec}%</b> <span class="muted">(${g('naoconcordo')} de ${dec} que decidiram) · <b>Conversão do pedido: ${ab?Math.round(g('enviou')/ab*100):0}%</b> (${g('enviou')} de ${ab} que abriram)</span></div>`+ex}
 async function indicRender(box,aba,recarrega){
   aba=aba||UI.indAba||'geral';UI.indAba=aba;
   if(!IND_R||recarrega){box.innerHTML='<div class="empty">Carregando indicadores…</div>';try{IND_R=await indCarrega()}catch(e){box.innerHTML='<div class="empty">Não consegui carregar os indicadores. Tente de novo em instantes.</div>';return}}
@@ -6595,7 +6646,7 @@ async function openInvitesModal(host){ // V48: com host, a tela é montada dentr
     }
     body.innerHTML=(busca?`<p class="small muted">Resultado da pesquisa em todos os pedidos, inclusive arquivados: ${items.length}.</p>`:'')+(items.length?items.map(r=>{const uf=invUfOf(r.whatsapp),bd=invBdayNear(r);return `<div class="ivCard" data-id="${esc(r.id)}">
       <div class="ivTop"><div style="min-width:0"><div class="ivNome">${esc(r.name)}</div><div class="small muted" style="word-break:break-all">${esc(r.email)}</div><a class="supaLnk" href="${SUPA_USERS}" target="_blank" rel="noopener">↗ Abrir Supabase (Users)</a><div class="small">💬 ${esc(invFmtPhone(r.whatsapp))}${uf?' · '+esc(uf):''}</div>${r.birth_date?`<div class="small">🎂 ${esc(invBirthBR(r.birth_date))}</div>`:''}</div>
-      <div class="ivTags"><span class="tag ${r.status==='novo'?'b':'g'}">${esc(INV_ST[r.status]||r.status)}</span>${r.archived?'<span class="tag g">🗄 Arquivado</span>':''}</div></div>
+      <div class="ivTags"><span class="tag ${r.status==='novo'?'b':'g'}">${esc(INV_ST[r.status]||r.status)}</span>${r.via==='captcha'?'<span class="tag a">⚠ Veio do cadastro: verificação falhou</span>':r.via==='teto'?'<span class="tag a">⏳ Veio do cadastro: limite do dia</span>':''}${r.archived?'<span class="tag g">🗄 Arquivado</span>':''}</div></div>
       <div class="small muted" style="margin-top:4px">Como soube: <b style="color:var(--ink)">${esc(r.how_known)}</b> · 🚗 Motorista de app: <b style="color:var(--ink)">${r.motorista===true?'Sim':r.motorista===false?'Não':'—'}</b></div>
       ${ehPrincipal()?`<div class="small muted">🪪 Perfil: <b style="color:var(--ink)">${esc(pfResumo(pfNorm(r)))}</b>${pfAtencao(pfNorm(r)).length?` · <span class="tag a">⚠ ${esc(pfAtencao(pfNorm(r)).join('; '))}</span>`:''}</div>`:''}
       <div class="small muted">${esc(invWhen(r.created_at))}</div>
@@ -6683,7 +6734,7 @@ function funilPedido(ev){try{if(!invProd()||!DB)return;const d=new Date(),dia=d.
   const isMinor=b=>{const lim=new Date();lim.setFullYear(lim.getFullYear()-18);return /^\d{4}-\d{2}-\d{2}$/.test(b)&&b>ymd(lim)};
   const checkMinor=()=>{const m=isMinor($('#invBirth').value);if(m)msg.textContent='';return m};
   const view=(on,doGesto)=>{form.classList.toggle('hidden',!on);if(on&&!NAV_ON&&!invGuarda){try{history.pushState({rq:'inv'},'');invGuarda=true}catch(e){}}if(!on&&invGuarda&&!doGesto){invGuarda=false;navIgnora=true;try{history.back()}catch(e){navIgnora=false}}if(!on&&doGesto)invGuarda=false;lf.classList.toggle('hidden',on);link.parentElement.classList.toggle('hidden',on);if(so0)so0.parentElement.classList.toggle('hidden',on);
-    info('');if(!on){form.reset();$('#invUf').textContent='';try{acTm=null;acRef()}catch(e){}}
+    info('');{const tp=$('#invTopo');if(tp){tp.classList.add('hidden');tp.textContent=''}}if(!on){form.reset();$('#invUf').textContent='';try{acTm=null;acPre=false;acRef()}catch(e){}}
     if(on){$('#invDone').classList.add('hidden');$('#invFields').classList.remove('hidden');checkMinor();setTimeout(()=>$('#invName').focus(),50)}};
   form.__fechar=g=>view(false,g);form.__sujo=()=>acTm==='ok'||['#invName','#invEmail','#invEmail2','#invBirth','#invDdd','#invPhone','#invDdi','#invPhoneI','#invHow'].some(k=>$(k).value.trim()!=='')||$('#invOk').checked||!!form.querySelector('#invUso input:checked')||!!form.querySelector('input[name=invEar]:checked')||!!form.querySelector('#invVeic input:checked');
   $('#invBirth').max=ymd(new Date());
@@ -6714,16 +6765,28 @@ form.querySelectorAll('input[name=invEar]').forEach(x=>x.addEventListener('chang
   $('#invPhone').addEventListener('input',()=>{const i=$('#invPhone');const d=invDigits(i.value).slice(0,9);i.value=d.length>5?d.slice(0,5)+'-'+d.slice(5):d});
   ['input','change'].forEach(ev=>$('#invBirth').addEventListener(ev,checkMinor));
   // V130: o aceite dos Termos é dado aqui, no pedido (De acordo / Não concordo); “Enviar pedido” só habilita com o De acordo
+  let acPre=false; // true = o De acordo veio do cadastro
   let acTm=null; // null = ainda não decidiu · 'ok' = de acordo · 'no' = não concordou
   const acRef=()=>{const bt=$('#invBtn');bt.disabled=false;$('#invCancW').classList.toggle('hidden',acTm!=='no');
     const st=$('#invTmSt');st.className='small '+(acTm==='ok'?'':'muted');st.style.color=acTm==='ok'?'#166534':(acTm==='no'?'#b91c1c':'');
-    st.textContent=acTm==='ok'?'✔ De acordo. Você já pode enviar o pedido.':(acTm==='no'?'Você não concordou, então o pedido não pode seguir. Se mudar de ideia, toque em “Ler e dar o aceite”.':'Leia e dê o seu “De acordo” para poder enviar o pedido.');
+    st.textContent=acTm==='ok'?(acPre?'✔ De acordo (dado no cadastro). Você já pode enviar o pedido.':'✔ De acordo. Você já pode enviar o pedido.'):(acTm==='no'?'Você não concordou, então o pedido não pode seguir. Se mudar de ideia, toque em “Ler e dar o aceite”.':'Leia e dê o seu “De acordo” para poder enviar o pedido.');
     $('#invTmBtn').textContent=acTm?'Ler de novo':'Ler e dar o aceite'};
-  const acAbre=()=>{funilPedido('leu');verTermos('termos',{onDe:()=>{acTm='ok';funilPedido('deacordo');acRef()},onNao:()=>{acTm='no';funilPedido('naoconcordo');acRef();termosRecusa(()=>{})}})};
+  const acAbre=()=>{funilPedido('leu');verTermos('termos',{onDe:()=>{acPre=false;acTm='ok';funilPedido('deacordo');acRef()},onNao:()=>{acPre=false;acTm='no';funilPedido('naoconcordo');acRef();termosRecusa(()=>{})}})};
   $('#invTmBtn').addEventListener('click',acAbre);
   $('#invCanc').addEventListener('click',()=>{funilPedido('cancelou');acTm=null;view(false)});
   const view0=view;
-  link.addEventListener('click',()=>{view(true);acTm=null;acRef();funilPedido('abriu')});
+  const aplicaPre=()=>{const p=INV_PRE;if(!p)return;INV_PRE=null;try{
+    const set=(k,v)=>{if(v!=null&&v!=='')$(k).value=v};
+    set('#invName',p.nome);set('#invEmail',p.email);set('#invEmail2',p.email);set('#invBirth',p.birth);
+    if(p.pais&&[...$('#invPais').options].some(o=>o.value===p.pais))$('#invPais').value=p.pais;
+    paisSync();set('#invDdd',p.ddd);set('#invPhone',p.tel);set('#invDdi',p.ddi);set('#invPhoneI',p.telI);
+    $('#invDdd').dispatchEvent(new Event('input'));$('#invPhone').dispatchEvent(new Event('input'));
+    if(p.ok)$('#invOk').checked=true;
+    if(p.tm){acPre=true;acTm='ok';acRef()}
+    checkMinor();
+    const t=$('#invTopo');if(t&&p.frase){t.textContent='ℹ '+p.frase;t.classList.remove('hidden')}
+    setTimeout(()=>{try{$('#invHow').focus({preventScroll:true})}catch(e){}},80)}catch(e){}};
+  link.addEventListener('click',()=>{view(true);acTm=null;acPre=false;acRef();funilPedido('abriu');if(!INV_PRE&&CAD_CHEIO&&CAD_MODO!=='manual')funilPedido('fechado');aplicaPre()});
   $('#invClose').addEventListener('click',async()=>{if(form.__sujo()&&!await confirma('Você começou a preencher o pedido. Se voltar agora, <b>o que você digitou será perdido</b>.','Voltar e perder',{titulo:'Voltar para o login?',voltar:'Continuar preenchendo',perigo:1}))return;view(false)});
   $('#invDoneBack').addEventListener('click',()=>view(false));
   const DUP={email:'Já recebemos um pedido com este e-mail. Em breve entraremos em contato pelo e-mail ou WhatsApp informado.',whatsapp:'Já recebemos um pedido com este WhatsApp. Em breve entraremos em contato.',again:'Seu pedido já foi enviado. Em breve entraremos em contato pelo e-mail ou WhatsApp informado.'};
@@ -6761,8 +6824,8 @@ form.querySelectorAll('input[name=invEar]').forEach(x=>x.addEventListener('chang
     const btn=$('#invBtn');btn.disabled=true;btn.textContent=invProd()?'Verificando e enviando…':'Enviando…';msg.textContent='';
     try{const r=await invSubmit(rec);
       if(r.dup)info(DUP[r.dup]||DUP.again,true);
-      else{try{localStorage.setItem('rodaliq_inv_last',String(Date.now()))}catch(x){}funilPedido('enviou');acTm=null;form.reset();$('#invUf').textContent='';$('#invFields').classList.add('hidden');$('#invDone').classList.remove('hidden')}
-    }catch(ex){info(ex&&ex.captcha?'A verificação de segurança não concluiu neste aparelho. Recarregue a página e tente de novo.':'Não foi possível enviar agora. Tente de novo em instantes.')}
+      else{try{localStorage.setItem('rodaliq_inv_last',String(Date.now()))}catch(x){}funilPedido('enviou');if(r.via==='teto')funilPedido('enviouteto');else if(r.via==='captcha')funilPedido('enviocaptcha');acTm=null;form.reset();$('#invUf').textContent='';$('#invFields').classList.add('hidden');$('#invDone').classList.remove('hidden')}
+    }catch(ex){info(ex&&ex.captcha?'A verificação de segurança não concluiu. O que você preencheu continua na tela: aguarde uns segundos e toque em Enviar pedido de novo. Se persistir, recarregue a página.':'Não foi possível enviar agora. Tente de novo em instantes.')}
     acRef();btn.textContent='Enviar pedido';
   });
 })();
@@ -6840,7 +6903,7 @@ window.addEventListener('popstate',async()=>{
 
 /* ===================== V36: termos, primeiro acesso, por km, projeção, reservas e fechar o dia ===================== */
 /* ---------- 1. Termos de uso e Política de privacidade ---------- */
-const TERMOS_V='T8-2026-12-06',TERMOS_DATA='06/12/2026',TERMOS_RESP='Diogo Gomes',TERMOS_MAIL='contato@rodaliq.com.br';
+const TERMOS_V='T9-2026-12-16',TERMOS_DATA='16/12/2026',TERMOS_RESP='Diogo Gomes',TERMOS_MAIL='contato@rodaliq.com.br';
 // V143: o texto é montado por pessoa. ⟦tag:texto⟧ aparece só para quem enxerga o recurso da tag; ⟦!tag:texto⟧ aparece só para quem não enxerga. Itens com § são numerados na hora (a numeração e as remissões {{chave}} acompanham o que a pessoa vê).
 const TERMOS_SECOES=[ // tag, título mostrado no aviso, texto nos Termos, texto na Política
  {tag:'foto',nome:'Foto de perfil',
@@ -6859,7 +6922,7 @@ const TERMOS_SECOES=[ // tag, título mostrado no aviso, texto nos Termos, texto
   p:'Se o canal de recados estiver disponível, guardamos o texto das mensagens trocadas com o responsável pelo Rodaliq e a data de cada uma, para responder a você. Ao usar o botão de reportar problema, seguem junto informações técnicas do app e do aparelho: versão do app, aba em que estava, navegador, tamanho da tela e último erro registrado. O canal pode ser ligado ou desligado a qualquer momento; desligá-lo não apaga os recados já guardados.'},
  {tag:'impostos',nome:'Impostos (Carnê-Leão, MEI e INSS)',
   t:'Os cálculos de Carnê-Leão, as previsões, o DARF e os avisos sobre MEI, INSS e dedução de despesas são estimativas e informações de apoio. Eles não substituem a orientação de um Contador nem os sistemas oficiais da Receita Federal (como o Carnê-Leão Web e o Sicalc). A decisão sobre como declarar e pagar é sua, com a orientação do seu Contador.',
-  p:'Para mostrar as orientações adequadas, guardamos apenas como você diz trabalhar, de forma genérica (autônomo ou MEI), no pedido de convite e em Meu perfil, e os lançamentos usados no Carnê-Leão estimado. Não pedimos CPF nem CNPJ.'},
+  p:'Para mostrar as orientações adequadas, guardamos apenas como você diz trabalhar, de forma genérica (autônomo ou MEI), ⟦!cad:no pedido de convite e ⟧em Meu perfil, e os lançamentos usados no Carnê-Leão estimado. Não pedimos CPF nem CNPJ.'},
  {tag:'parceiros',nome:'Parceiros do Rodaliq',
   t:'As ofertas de parceiros são de responsabilidade de cada parceiro. O Rodaliq não é parte do que você contratar com eles e não garante preço, prazo nem qualidade.',
   p:'Se você se candidatar como parceiro, guardamos nome, e-mail e WhatsApp informados na candidatura, para entrar em contato. Também registramos quando uma oferta de parceiro é aberta por você, sem o conteúdo dos seus lançamentos, para saber quais ofertas interessam.'},
@@ -6872,7 +6935,7 @@ const secPriv=()=>TERMOS_SECOES.filter(s=>s.p).map(s=>`⟦${s.tag}:<p data-k="s_
 const TXT_TERMOS_RAW=()=>`<h3>Termos de uso do Rodaliq</h3><p class="small muted">Versão de ${TERMOS_DATA}</p>
 <p><b>§. O que é o Rodaliq.</b> Um aplicativo de gestão para motoristas de aplicativo⟦ifood:, para entregadores⟧⟦pessoal: e para quem só quer acompanhar o custo do veículo no dia a dia⟧: registra os ganhos dos aplicativos em que você trabalha, os custos do veículo e as multas, e mostra indicadores⟦relatorios:, alertas e relatórios⟧⟦!relatorios: e alertas⟧. Ele nasceu de uma necessidade do próprio criador, que controlava essas mesmas informações à mão, espalhadas por mais de uma planilha. Ao perceber que outros motoristas provavelmente passavam pela mesma dificuldade, decidiu transformar esse controle em um aplicativo e compartilhá-lo. O Rodaliq é mantido por ${TERMOS_RESP}, pessoa física. Contato: ${TERMOS_MAIL}.</p>
 <p><b>§.1. Onde o Rodaliq se aplica.</b> O Rodaliq é destinado ao uso no Brasil, e a legislação considerada é a brasileira. Nada impede o acesso de fora do país, mas, nesse caso, as telas que dependem dessa legislação ficam ocultas, e a moeda escolhida só muda o símbolo exibido: o Rodaliq não converte valores.</p>
-<p><b>§. Quem pode usar.</b> Somente maiores de 18 anos, com acesso liberado por convite. A conta é pessoal: login e senha não devem ser compartilhados.</p>
+<p><b>§. Quem pode usar.</b> Somente maiores de 18 anos⟦!cad:, com acesso liberado por convite⟧⟦cad:. Você cria a conta informando os seus dados e confirmando o e-mail pelo link que enviamos; contas não confirmadas em 7 dias são apagadas automaticamente⟧. A conta é pessoal: login e senha não devem ser compartilhados.</p>
 <p><b>§. Responsabilidade pelas informações.</b> Os valores mostrados vêm do que você lança. Indicadores, metas, previsões e alertas são <b>estimativas de apoio</b>, calculadas a partir desses lançamentos, e a conferência final é sua.</p>
 ⟦copo:<p data-k="copo"><b>§. Contribuição voluntária.</b> O Rodaliq é gratuito e vai continuar sendo. Pelo copo “Ajude a manter o Rodaliq”, no topo da tela, você pode, se quiser, contribuir com o valor que achar justo periodicamente, por Pix, para ajudar a amenizar os custos e a manter o app no ar. A contribuição é opcional e não dá nenhum direito, vantagem ou recurso extra: o seu acesso não está condicionado a ela. O app não processa pagamentos — o Pix é feito pelo seu banco e nenhum dado de pagamento passa pelo Rodaliq. Você avisa pelo app que contribuiu, o responsável confere no extrato e confirma; se o pagamento não for localizado, o registro é descartado e passa a aparecer para você como “não localizada”. De tempos em tempos, podemos lembrar você, no sino do app, de que a contribuição é voluntária.</p><p>O comprovante enviado após a confirmação é um arquivo simples, emitido por pessoa física, e não é documento fiscal.</p>⟧
 <p><b>§. Disponibilidade.</b> Os dados que você lança nos registros diários ficam guardados em um banco de dados na nuvem: não se perdem se você trocar de celular ou se o app ficar fora do ar por um tempo. O app pode ter pausas rápidas para manutenção. O backup (⚙ Opções &gt; Exportar backup) é uma cópia extra, útil para guardar os registros diários que você lança no app ou recuperar algo excluído por engano.</p>
@@ -6886,9 +6949,9 @@ ${secTermos()}
 <p><b>§. Lei aplicável.</b> Legislação brasileira. Contato: ${TERMOS_MAIL}.</p>`;
 const TXT_PRIV_RAW=()=>`<h3>Política de privacidade do Rodaliq</h3><p class="small muted">Versão de ${TERMOS_DATA} · em conformidade com a LGPD (Lei nº 13.709/2018)</p>
 <p><b>§. Controlador.</b> ${TERMOS_RESP}, pessoa física, responsável pelo Rodaliq. Ele também é o encarregado pelo tratamento de dados pessoais (LGPD, art. 41). Contato: ${TERMOS_MAIL}.</p>
-<p data-k="dados"><b>§. Dados tratados e para que cada um serve.</b><br>• <b>Pedido de convite:</b> nome, e-mail, WhatsApp (com DDD), data de nascimento e como soube do app. Também guardamos a data e a hora em que você deu o “De acordo” nestes Termos e nesta Política. Serve para analisar o pedido, liberar o acesso, confirmar que você tem 18 anos ou mais, falar com você sobre o acesso (e, eventualmente, uma felicitação de aniversário) e comprovar o seu “De acordo”.<br>• <b>Conta:</b> e-mail e senha (a senha fica protegida pelo provedor de login e não é vista por ninguém). Serve para você entrar e para proteger o acesso.<br>• <b>Uso do app:</b> lançamentos de ganhos, repasses, custos (inclusive abastecimentos e km), multas (inclusive pontos e condutor informado), veículos, metas e os dias em que você marcou que não rodou. Serve para calcular os indicadores⟦relatorios:, alertas e relatórios⟧⟦!relatorios: e alertas⟧ que o app mostra a você e para ajudar você a acompanhar o seu resultado.<br>• <b>Meu perfil:</b> se você trabalha com aplicativo, como usa o veículo, os veículos e, se quiser, a categoria da CNH e se ela tem EAR. Serve para mostrar só as telas e orientações que fazem sentido para o seu uso.<br>• <b>Minha CNH:</b> somente categoria, EAR e data de validade. Não guardamos número da CNH, CPF nem foto da CNH. Serve para avisar do vencimento e da renovação.<br>⟦copo:• <b>Contribuição voluntária:</b> se você usar o copo “Ajude a manter o Rodaliq”, guardamos valor, data do aviso, forma, situação (aguardando conferência, confirmada ou não localizada) e número do recibo. Não recebemos nem guardamos dados de pagamento. Serve para conferir o Pix e emitir um comprovante simples, sem valor fiscal. Se você ainda não contribuiu, o app pode mostrar um lembrete no sino, sem nenhuma obrigação.<br>⟧• <b>Pedidos de convite não concluídos:</b> guardamos apenas uma contagem anônima de quantas pessoas abriram o pedido e de quantas não deram o “De acordo”, sem nome, e-mail ou qualquer dado que identifique alguém. Serve para fins estatísticos.<br>• <b>Registro de uso:</b> registramos automaticamente quais funcionalidades são utilizadas no app, sem o conteúdo dos seus lançamentos, ligado à sua conta. Serve para saber quais recursos são úteis e para os indicadores de uso.<br>• <b>Histórico de auditoria:</b> data, hora e tipo de ações como exclusões, troca de senha, exportações, importações, veículos, configurações e aceite dos Termos. Você vê os eventos mais recentes da sua conta em ⚙ Opções &gt; Histórico de auditoria. Serve para a segurança e para você poder conferir o que foi feito.</p>
+<p data-k="dados"><b>§. Dados tratados e para que cada um serve.</b><br>⟦!cad:• <b>Pedido de convite:</b> nome, e-mail, WhatsApp (com DDD), data de nascimento e como soube do app. Também guardamos a data e a hora em que você deu o “De acordo” nestes Termos e nesta Política. Serve para analisar o pedido, liberar o acesso, confirmar que você tem 18 anos ou mais, falar com você sobre o acesso (e, eventualmente, uma felicitação de aniversário) e comprovar o seu “De acordo”.<br>⟧⟦cad:• <b>Cadastro:</b> nome e sobrenome, e-mail, WhatsApp (com DDD), data de nascimento e senha. Também guardamos a data e a hora em que você deu o “De acordo” nestes Termos e nesta Política. Serve para criar e proteger o seu acesso, enviar o e-mail de confirmação, confirmar que você tem 18 anos ou mais, falar com você sobre o acesso (e, eventualmente, uma felicitação de aniversário) e comprovar o seu “De acordo”. Se o e-mail não for confirmado em 7 dias, a conta e esses dados são apagados.<br>⟧• <b>Conta:</b> e-mail e senha (a senha fica protegida pelo provedor de login e não é vista por ninguém). Serve para você entrar e para proteger o acesso.<br>• <b>Uso do app:</b> lançamentos de ganhos, repasses, custos (inclusive abastecimentos e km), multas (inclusive pontos e condutor informado), veículos, metas e os dias em que você marcou que não rodou. Serve para calcular os indicadores⟦relatorios:, alertas e relatórios⟧⟦!relatorios: e alertas⟧ que o app mostra a você e para ajudar você a acompanhar o seu resultado.<br>• <b>Meu perfil:</b> se você trabalha com aplicativo, como usa o veículo, os veículos e a categoria da CNH e se ela tem EAR (ou que você não possui CNH). Serve para mostrar só as telas e orientações que fazem sentido para o seu uso.<br>• <b>Minha CNH:</b> somente categoria, EAR e data de validade. Não guardamos número da CNH, CPF nem foto da CNH. Serve para avisar do vencimento e da renovação.<br>⟦copo:• <b>Contribuição voluntária:</b> se você usar o copo “Ajude a manter o Rodaliq”, guardamos valor, data do aviso, forma, situação (aguardando conferência, confirmada ou não localizada) e número do recibo. Não recebemos nem guardamos dados de pagamento. Serve para conferir o Pix e emitir um comprovante simples, sem valor fiscal. Se você ainda não contribuiu, o app pode mostrar um lembrete no sino, sem nenhuma obrigação.<br>⟧• <b>Pedidos de convite não concluídos:</b> guardamos apenas uma contagem anônima de quantas pessoas abriram o pedido e de quantas não deram o “De acordo”, sem nome, e-mail ou qualquer dado que identifique alguém. Serve para fins estatísticos.<br>• <b>Registro de uso:</b> registramos automaticamente quais funcionalidades são utilizadas no app, sem o conteúdo dos seus lançamentos, ligado à sua conta. Serve para saber quais recursos são úteis e para os indicadores de uso.<br>• <b>Histórico de auditoria:</b> data, hora e tipo de ações como exclusões, troca de senha, exportações, importações, veículos, configurações e aceite dos Termos. Você vê os eventos mais recentes da sua conta em ⚙ Opções &gt; Histórico de auditoria. Serve para a segurança e para você poder conferir o que foi feito.</p>
 <p><b>§. Uso dos dados.</b> Não vendemos dados nem os usamos para publicidade. Usamos os dados só para as finalidades descritas no item {{dados}} e para manter a segurança do app. Não pedimos dados pessoais sensíveis (como saúde, religião, opinião política ou biometria).</p>
-<p><b>§. Bases legais (LGPD, art. 7º).</b> Execução dos Termos de uso, que você aceita ao pedir o convite, e dos procedimentos preliminares feitos a pedido seu, como a análise do pedido (LGPD, art. 7º, inciso V); consentimento para contato por e-mail e WhatsApp (quando necessário)⟦copo: e para o registro da contribuição voluntária, que parte de você⟧ (LGPD, art. 7º, inciso I); cumprimento de obrigação legal ou regulatória e exercício regular de direitos, para guardar a prova do seu “De acordo” (LGPD, art. 7º, incisos II e VI); e legítimo interesse para segurança e prevenção de fraudes (LGPD, art. 7º, inciso IX).</p>
+<p><b>§. Bases legais (LGPD, art. 7º).</b> Execução dos Termos de uso, que você aceita ao ⟦!cad:pedir o convite⟧⟦cad:criar a conta⟧, e dos procedimentos preliminares feitos a pedido seu, como ⟦!cad:a análise do pedido⟧⟦cad:a criação e a confirmação da conta⟧ (LGPD, art. 7º, inciso V); consentimento para contato por e-mail e WhatsApp (quando necessário)⟦copo: e para o registro da contribuição voluntária, que parte de você⟧ (LGPD, art. 7º, inciso I); cumprimento de obrigação legal ou regulatória e exercício regular de direitos, para guardar a prova do seu “De acordo” (LGPD, art. 7º, incisos II e VI); e legítimo interesse para segurança e prevenção de fraudes (LGPD, art. 7º, inciso IX).</p>
 <p><b>§. Onde ficam e com quem são compartilhados.</b> Os dados ficam no Supabase (banco de dados e login, servidores em São Paulo). O site passa pela Cloudflare, que cuida do endereço do site e da proteção da conexão. Os e-mails do seu acesso, como a criação de senha e a troca de e-mail, são enviados por um serviço de e-mail. Esses fornecedores só armazenam, transmitem e processam os dados para o app funcionar, e alguns podem fazê-lo fora do Brasil, sempre dentro das regras da LGPD (art. 33). Não há outro compartilhamento, salvo quando a lei exigir.</p>
 <p><b>§. Segurança.</b> Conexão criptografada (HTTPS) e regras no banco que fazem cada usuário ver e alterar somente os próprios dados dentro de sua respectiva área logada.</p>
 <p><b>§. Por quanto tempo.</b> Enquanto a conta estiver ativa. Após o pedido de exclusão da conta, os dados são apagados (conforme o item {{excluir}})⟦copo:, inclusive o registro das contribuições voluntárias⟧, salvo o que a lei obrigar a guardar.</p>
@@ -6910,6 +6973,7 @@ function termosTextos(F){F=F||termosFlags();const t=termosAplica(TXT_TERMOS_RAW(
 // V143: níveis públicos do pedido de convite (carregados do banco) e marcações do aceite
 let TERMOS_PUB=null,PED_TAGS=[];
 function termosFlags(){const F={};
+  F.cad=(typeof CAD_MODO!=='undefined')&&CAD_MODO!=='manual'&&!CAD_CHEIO; // V158: texto do cadastro (Simulação/Automático) x texto do pedido de convite (Manual)
   if(!LOGADO){const P=TERMOS_PUB||{};TERMOS_TAGS.forEach(t=>{F[t]=!!P[t]});F.canal=false;F.push=false;return F}
   ['relatorios','ifood','pessoal','carona','impostos','agenda','reservas','foto','parceiros'].forEach(k=>{try{F[k]=!!nivelVe(k)}catch(e){F[k]=false}});
   try{F.copo=!!apoVe()}catch(e){F.copo=false}
@@ -7491,22 +7555,12 @@ function usoOpcoes(atuais){ // viagens e caronas só aparece para quem tem esse 
     ...(nivelVe('ifood')||(atuais||[]).includes('entregas')?[['entregas','Entregas','Entregador de aplicativo: iFood, 99Food, Keeta, Rappi e outros apps de entrega.']]:[])];
   if(nivelVe('carona')||(atuais||[]).includes('carona'))l.push(['carona','Viagens e caronas','Dividir os custos de uma viagem com passageiros.']);
   return l}
-function usoPergunta(){ // primeira entrada: uma pergunta curta; dá para mudar depois em Meu perfil
+function usoPergunta(){ // primeira entrada de quem ainda não tem perfil (ex.: conta criada em "Crie sua conta"): janela obrigatória com as mesmas perguntas do pedido de convite; dá para mudar depois em Meu perfil
   return new Promise(res=>{
     if(VISAO||PF_SIM||!DB||!UID||usosAtual()||document.getElementById('usoAsk')){res();return}
-    const ov=document.createElement('div');ov.className='ov';ov.id='usoAsk';document.body.appendChild(ov);
-    ov.innerHTML=`<div class="modal" style="max-width:440px"><h2>Como você usa seu veículo?</h2><div class="small muted" style="margin-bottom:10px">Marque tudo o que vale para você. Dá para mudar depois em Meu perfil.</div>
-      ${usoOpcoes([]).map(([k,t,d])=>`<label style="display:flex;gap:10px;align-items:flex-start;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer"><input type="checkbox" name="uaU" value="${k}" style="margin-top:3px"><span><b>${t}</b><br><span class="small muted">${d}</span></span></label>`).join('')}
-      <div id="uaErr" class="err" role="alert"></div><div class="mfoot"><span style="flex:1"></span><button type="button" class="btn" id="uaOk">Continuar</button></div></div>`;
-    ov.addEventListener('change',e=>{if(e.target.name==='uaU')usoPessoalOculta(ov.querySelector('.modal'),false)});
-    ov.querySelector('#uaOk').onclick=async()=>{
-      const us=[...ov.querySelectorAll('input[name=uaU]:checked')].map(x=>x.value),er=ov.querySelector('#uaErr');
-      if(!us.length){er.textContent='Marque pelo menos uma opção.';return}
-      const bt=ov.querySelector('#uaOk');bt.disabled=true;
-      try{await pfSalvaUsos(us,'usuario');ov.remove();aplicaAjustes();if(abaOff(UI.tab))UI.tab='painel';render();res();setTimeout(janelaPessoal,400)}
-      catch(ex){bt.disabled=false;er.textContent='Não foi possível salvar agora. Tente de novo em instantes.'}}})
+    formCnh({obrig:true,apos:res})})
 }
-function formCnh(){
+function formCnh(opt){opt=opt||{};const OB=!!opt.obrig; // OB = primeira entrada de quem não tem perfil: janela obrigatória, sem cancelar
   const c=PF_SIM?{}:(cfg().cnh||{}),P=PERFIL_MOT||{},n=pfNorm(P);
   const us0=(PF_SIM?pfUsos(P):(pfUsos(P)||usosDosDados()))||[];
   const ear=n.inf?(n.ear||''):(c.ear?'sim':'');
@@ -7515,9 +7569,9 @@ function formCnh(){
   const ov=document.createElement('div');ov.className='ov';document.body.appendChild(ov);
   const R=(nm,v,t,ck)=>`<label><input type="radio" name="${nm}" value="${v}"${ck?' checked':''}> ${t}</label>`;
   const trab0=usoTrabDe(us0);
-  ov.innerHTML=`<div class="modal" style="max-width:480px"><h2>🚗 Meu perfil</h2>
+  ov.innerHTML=`<div class="modal" style="max-width:480px"><h2>${OB?'🚗 Complete o seu perfil':'🚗 Meu perfil'}</h2>
     ${PF_SIM?`<div class="note small" style="margin-bottom:8px">🧪 <b>Simulação (só no HMO):</b> você está vendo o perfil de <b>${esc(PF_SIM.nome)}</b> como ele apareceria na conta dele, já preenchido com o pedido de convite. Nada é gravado.</div>`:''}
-    <div class="small muted" style="margin-bottom:6px">Você pode atualizar as informações quando quiser.</div>
+    <div class="small muted" style="margin-bottom:6px">${OB?'Responda para continuar. Dá para mudar depois em Meu perfil.':'Você pode atualizar as informações quando quiser.'}</div>
     <div class="field"><label>Como você usa seu veículo?</label><div class="small muted">Marque tudo o que vale para você.</div><div class="pfOpts" id="pfUs" style="flex-direction:column;align-items:flex-start;gap:6px">${usoOpcoes(us0).map(([k,t,d])=>`<label style="align-items:flex-start"><input type="checkbox" name="pfU" value="${k}"${us0.includes(k)?' checked':''}> <span>${t}${d?`<br><span class="small muted">${d}</span>`:''}</span></label>`).join('')}</div></div>
     ${recVe('impostos')||PF_SIM?`<div class="field${trab0?'':' hidden'}" id="pfRegBox"><label>Você trabalha como?</label><div class="pfOpts" style="flex-direction:column;align-items:flex-start;gap:6px">${R('pfR','autonomo','Autônomo (pessoa física, CPF)',P.regime==='autonomo')}${R('pfR','mei','MEI (CNPJ)',P.regime==='mei')}</div><div class="small muted">${TXT_REG_AJUDA}</div></div>`:''}
     <div class="field${trab0?'':' hidden'}" id="pfEarBox"><label>Sua CNH tem EAR (Exerce Atividade Remunerada)?</label><div class="pfOpts">${R('pfE','sim','Sim',ear==='sim')}${R('pfE','nao','Não',ear==='nao')}${R('pfE','sem_cnh','Não possuo CNH',ear==='sem_cnh')}</div></div>
@@ -7526,12 +7580,13 @@ function formCnh(){
     <div class="card${ear==='sem_cnh'?' hidden':''}" id="pfCnh" style="margin-top:12px"><h3 style="margin:0 0 6px;font-size:14px">🪪 Minha CNH</h3>
       <div class="small muted" style="margin-bottom:6px">Usada só para os alertas de renovação e de pontos. O Rodaliq não consulta o Detran nem qualquer sistema oficial: os dados são os que você digita, e não substituem a consulta oficial.</div>
       <div class="field"><label id="pfCatL">Categoria</label><input type="text" id="pfCatV" value="${cat0}" hidden><div class="chips" id="pfCat">${PF_CATS.map(x=>`<button type="button" data-cat="${x}" class="chip${x===cat0?' on':''}">${x}</button>`).join('')}</div><div class="small muted">A = moto | B = carro | C, D, E = carro + pesados (caminhão, ônibus, carreta) | AB, AC, AD, AE = moto + os veículos da respectiva letra.</div></div>
-      <div class="field"><label>Validade (opcional)</label><input class="inp" type="date" id="pfVal" value="${esc(c.validade||'')}"></div></div>
+      <div class="field"><label>Validade (opcional)</label><input class="inp" type="date" id="pfVal" value="${esc(c.validade||'')}"><div class="small muted">Informe para o Rodaliq avisar você quando a CNH estiver perto de vencer.</div></div></div>
     <div id="pfErr" class="err" role="alert"></div>
-    <div class="mfoot"><button type="button" class="btn sec" id="pfCancel">Cancelar</button><span style="flex:1"></span><button type="button" class="btn" id="pfOk">Salvar</button></div></div>`;
+    <div class="mfoot">${OB?'':'<button type="button" class="btn sec" id="pfCancel">Cancelar</button>'}<span style="flex:1"></span><button type="button" class="btn" id="pfOk">${OB?'Continuar':'Salvar'}</button></div></div>`;
+  if(OB)ov.id='usoAsk';
   let cat=cat0;
   usoPessoalOculta(ov.querySelector('#pfUs'),us0.includes('pessoal'));
-  ov.__fechar=()=>fechaComPerda(ov,()=>{ov.remove();if(PF_SIM){PERFIL_MOT=PF_SIM.antes;PF_SIM=null}});marcaPerda(ov);
+  ov.__fechar=OB?(()=>{}):(()=>fechaComPerda(ov,()=>{ov.remove();if(PF_SIM){PERFIL_MOT=PF_SIM.antes;PF_SIM=null}}));if(!OB)marcaPerda(ov);
   ov.addEventListener('mousedown',e=>{if(e.target===ov)ov.__fechar()});
   const rd=nm=>(ov.querySelector(`input[name=${nm}]:checked`)||{}).value||null,fecha=()=>{ov.remove();if(PF_SIM){PERFIL_MOT=PF_SIM.antes;PF_SIM=null}},err=t=>{ov.querySelector('#pfErr').textContent=t};
   const usosSel=()=>[...ov.querySelectorAll('input[name=pfU]:checked')].map(x=>x.value);
@@ -7564,7 +7619,7 @@ function formCnh(){
       salvar('tb_config');
       audit('Edição','Configurações','Meu perfil atualizado'+(val?' · validade da CNH '+fmtBR(val):''));
       fecha();aplicaAjustes();if(abaOff(UI.tab))UI.tab='painel';render();toast('Perfil salvo');
-      if(us.includes('entregas')&&ifoodOn())janelaEntregas(vs);else janelaPessoal()
+      if(OB){if(opt.apos)opt.apos();setTimeout(janelaPessoal,400)}else if(us.includes('entregas')&&ifoodOn())janelaEntregas(vs);else janelaPessoal()
     }catch(ex){bt.disabled=false;err('Não foi possível salvar agora. Tente de novo em instantes.')}});
 }
 // V127: assistente "passo a passo" do entregador: leva a pessoa por cada passo, abre o lançamento certo e volta sozinho para o próximo
@@ -8233,10 +8288,90 @@ $('#perfMenu').onclick=menuClique('#perfMenu');
 $('#perfBtn').onclick=e=>{e.stopPropagation();$('#bellMenu').classList.add('hidden');$('#optMenu').classList.add('hidden');const m=$('#perfMenu');m.classList.toggle('hidden');if(!m.classList.contains('hidden')){rastro('aviso:perfil');posMenu(m,$('#perfBtn'))}};;
 (()=>{const h=(location.hash||'').slice(1);if(['painel','corridas','carona','custos','multas','impostos','relatorios','rodacalc','reservas'].includes(h))UI.tab=h})();
 // V140: enquanto o app confirma a sessão (recarga, ↻ Atualizar, abrir já logado) não mostra o formulário de login: só a marca e "Verificando seu acesso…"
+// V158: cadastro público (e-mail + senha; a conta nasce bloqueada até confirmar o e-mail). O modo vem da automação "Cadastro público" (Gestão Admin).
+let CAD_MODO='manual',CAD_CHEIO=false;
+function cadAplicaLink(){const on=CAD_MODO!=='manual'&&!CAD_CHEIO,c=document.getElementById('cadLink'),i=document.getElementById('invOpen');if(!c||!i)return;const f=document.getElementById('cadForm');if(f&&!f.classList.contains('hidden'))return;c.classList.toggle('hidden',!on);i.closest('.invLink').classList.toggle('hidden',on)}
+async function cadEstado(){try{if(!DB||typeof invProd!=='function'||!invProd())return;const {data}=await DB.rpc('rodaliq_cadastro_estado');const m=data&&data.modo;CAD_MODO=(m==='sim'||m==='auto')?m:'manual';CAD_CHEIO=!!(data&&data.cheio)}catch(e){CAD_MODO='manual';CAD_CHEIO=false}cadAplicaLink()}
+// Login de conta que ainda não confirmou o e-mail: aviso claro e botão para reenviar (limite por hora no servidor)
+function cadNaoConfirmado(email){const er=$('#lErr');er.innerHTML='';const t=document.createElement('div');t.textContent='Falta confirmar seu e-mail. Abra o link que enviamos para '+email+' (veja também o spam).';const b=document.createElement('button');b.type='button';b.className='btn sec sm';b.style.marginTop='8px';b.textContent='Reenviar o e-mail de confirmação';
+  b.onclick=async()=>{b.disabled=true;try{await tsfPost({acao:'reenviar',email});t.textContent='Se este e-mail estiver aguardando confirmação, enviamos um novo link. Olhe a caixa de entrada e o spam.';b.remove()}catch(e){t.textContent=e&&e.captcha?'A verificação de segurança não concluiu. Recarregue a página e tente de novo.':'Não foi possível reenviar agora. Tente de novo em instantes.';b.disabled=false}};
+  er.appendChild(t);er.appendChild(b)}
+(function(){
+  const form=$('#cadForm'),open=$('#cadOpen');if(!form||!open)return;
+  let tm=null,envEm='',cdTm=null; // tm: null = não decidiu · 'ok' = de acordo · 'no' = não concordou
+  const msg=(t,neutro,sel)=>{const m=$('#cadMsg');m.className=neutro?'ivInfo':'err';m.textContent=t;if(sel){const el=form.querySelector(sel);if(el){const bx=el.closest('.field')||el;try{bx.scrollIntoView({block:'center',behavior:'smooth'})}catch(e){}try{el.focus({preventScroll:true})}catch(e){}bx.classList.add('invFalta');setTimeout(()=>bx.classList.remove('invFalta'),2600)}}};
+  const tmRef=()=>{const st=$('#cadTmSt');st.className='small '+(tm==='ok'?'':'muted');st.style.color=tm==='ok'?'#166534':(tm==='no'?'#b91c1c':'');
+    st.textContent=tm==='ok'?'✔ De acordo. Você já pode criar a conta.':(tm==='no'?'Você não concordou, então a conta não pode ser criada. Se mudar de ideia, toque em “Ler e dar o aceite”.':'Leia e dê o seu “De acordo” para criar a conta.');$('#cadTmBtn').textContent=tm?'Ler de novo':'Ler e dar o aceite'};
+  const vista=on=>{const lf=$('#fLogin');
+    if(on){document.querySelectorAll('#login .invLink').forEach(x=>{x.dataset.h0=x.classList.contains('hidden')?'1':'0';x.classList.add('hidden')});lf.classList.add('hidden');form.classList.remove('hidden');$('#cadFields').classList.remove('hidden');$('#cadDone').classList.add('hidden');$('#lErr').textContent='';tm=null;tmRef();msg('');setTimeout(()=>$('#cadNome').focus(),50)}
+    else{form.classList.add('hidden');lf.classList.remove('hidden');document.querySelectorAll('#login .invLink').forEach(x=>{if(x.dataset.h0==='0')x.classList.remove('hidden')});form.reset();$('#cadPass').value='';$('#cadPass').type='password';$('#cadUf').textContent='';tm=null;CAD_FALHAS=0;$('#cadAlt').classList.add('hidden');cadAplicaLink()}};
+  // V158: data de nascimento (prova de maioridade e aviso de aniversário) e WhatsApp, iguais aos do pedido de convite
+  const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const isMinor=b=>{const lim=new Date();lim.setFullYear(lim.getFullYear()-18);return /^\d{4}-\d{2}-\d{2}$/.test(b)&&b>ymd(lim)};
+  $('#cadBirth').max=ymd(new Date());
+  const showUf=()=>{const d=invDigits($('#cadDdd').value),el=$('#cadUf');if(d.length<2){el.textContent='';return}
+    const uf=DDD_UF[d.slice(0,2)];el.textContent=uf?`📍 ${UF_NOME[uf]} (${uf})`:'✕ DDD não encontrado';el.className='small '+(uf?'ivOk':'ivBad')};
+  $('#cadDdd').addEventListener('input',()=>{const i=$('#cadDdd');i.value=invDigits(i.value).slice(0,2);showUf();if(i.value.length===2)$('#cadPhone').focus()});
+  $('#cadPais').innerHTML=[...new Map(PAISES.map(p=>[p[1],p])).values()].map(p=>`<option value="${p[0]}|${p[1]}">${p[1]} (+${p[0]})</option>`).join('')+'<option value="|Outro">Outro país (informe o código)</option>';
+  const ehBR=()=>$('#cadPais').value.startsWith('55|');
+  const paisSync=()=>{const v=$('#cadPais').value,o=!ehBR();$('#cadIntl').classList.toggle('hidden',!o);$('#cadBr').classList.toggle('hidden',o);$('#cadUf').textContent='';
+    if(o){const d=$('#cadDdi');d.value=v.split('|')[0];d.readOnly=v!=='|Outro';d.placeholder='DDI'}};
+  $('#cadPais').addEventListener('change',paisSync);form.addEventListener('reset',()=>setTimeout(paisSync,0));
+  ['#cadDdi','#cadPhoneI'].forEach(k=>$(k).addEventListener('input',()=>{const i=$(k);i.value=invDigits(i.value)}));
+  $('#cadPhone').addEventListener('input',()=>{const i=$('#cadPhone');const d=invDigits(i.value).slice(0,9);i.value=d.length>5?d.slice(0,5)+'-'+d.slice(5):d});
+  ['input','change'].forEach(ev=>$('#cadBirth').addEventListener(ev,()=>{if(isMinor($('#cadBirth').value))msg('Menores de 18 anos não podem criar conta.');else if($('#cadMsg').textContent.startsWith('Menores'))msg('')}));
+  open.addEventListener('click',()=>vista(true));
+  $('#cadClose').addEventListener('click',()=>vista(false));$('#cadDoneBack').addEventListener('click',()=>vista(false));
+  $('#cadTmBtn').addEventListener('click',()=>verTermos('termos',{onDe:()=>{tm='ok';tmRef()},onNao:()=>{tm='no';tmRef();termosRecusa(()=>{})}}));
+  // pedido de convite aberto a partir do cadastro: guarda o motivo (verificação falhou ou limite do dia) e o e-mail digitado, para marcar o pedido no painel do admin
+  let CAD_FALHAS=0;
+  const paraConvite=(em,via,frase)=>{const e0=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em||'')?em:'';INV_VIA={via,email:e0};
+    INV_PRE={nome:$('#cadNome').value.trim().replace(/\s+/g,' '),email:e0,birth:$('#cadBirth').value,pais:$('#cadPais').value,ddd:$('#cadDdd').value,tel:$('#cadPhone').value,ddi:$('#cadDdi').value,telI:$('#cadPhoneI').value,ok:$('#cadOk').checked,tm:tm==='ok',frase:frase+' Já trouxemos o que você preencheu; falta só responder o restante.'};
+    funilPedido(via==='teto'?'viateto':'viacaptcha');vista(false);try{$('#invOpen').click()}catch(x){}};
+  $('#cadAlt').addEventListener('click',()=>paraConvite($('#cadEmail').value.trim().toLowerCase(),'captcha','Não conseguimos concluir a verificação de segurança do cadastro. Faça seu pedido de convite e responderemos em breve.'));
+  const erroTxt=e=>{const m=String((e&&e.message)||'');
+    if(e&&e.captcha)return 'A verificação de segurança não concluiu. O que você preencheu continua na tela: aguarde uns segundos e toque em Criar conta de novo. Se persistir, recarregue a página.';
+    if(m==='fechado')return 'O cadastro está fechado no momento. Volte ao login e peça um convite.';
+    if(m==='teto')return 'Hoje atingimos o limite de novos cadastros. Tente de novo amanhã.';
+    if(m==='senha')return 'A senha precisa ter de 8 a 72 caracteres.';
+    if(m==='nome')return 'Informe nome e sobrenome.';
+    if(m==='email')return 'Informe um e-mail válido.';
+    if(m==='nasc')return 'Informe a data de nascimento.';
+    if(m==='idade')return 'Menores de 18 anos não podem criar conta.';
+    if(m==='whatsapp')return 'Informe um número de WhatsApp válido, com DDD.';
+    if(m==='whatsapp_uso')return 'Não foi possível usar este WhatsApp. Confira o número ou use outro.';
+    return 'Não foi possível criar a conta agora. Tente de novo em instantes.'};
+  const feito=(em,sim)=>{envEm=em;$('#cadDoneEm').textContent=em;$('#cadFields').classList.add('hidden');$('#cadDone').classList.remove('hidden');
+    $('#cadDoneM').textContent=sim?'Modo de teste (Simulação): nenhuma conta foi criada nem e-mail enviado.':'';$('#cadReenv').classList.toggle('hidden',!!sim)};
+  form.addEventListener('submit',async e=>{e.preventDefault();
+    const nome=$('#cadNome').value.trim().replace(/\s+/g,' '),em=$('#cadEmail').value.trim().toLowerCase(),pw=$('#cadPass').value;
+    if(!/^\p{L}[\p{L}'’. -]{2,79}$/u.test(nome)||nome.split(' ').length<2||nome.split(' ')[0].length<2)return msg('Informe nome e sobrenome.',0,'#cadNome');
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)||em.length>120)return msg('Informe um e-mail válido.');
+    if($('#cadEmail2').value.trim().toLowerCase()!==em)return msg('Os e-mails informados não são iguais. Confira o campo “Confirmar e-mail”.',0,'#cadEmail2');
+    if(pw.length<8)return msg('A senha precisa de 8 caracteres ou mais.');
+    const birth=$('#cadBirth').value,intl=!ehBR(),ddd=invDigits($('#cadDdd').value),num=invDigits($('#cadPhone').value);
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(birth)||birth<'1900-01-01')return msg('Informe a data de nascimento.');
+    if(isMinor(birth))return msg('Menores de 18 anos não podem criar conta.');
+    const wa=intl?invDigits($('#cadDdi').value)+invDigits($('#cadPhoneI').value):'55'+ddd+num;
+    if(intl){if(!/^[1-9]\d{9,14}$/.test(wa)||invDigits($('#cadDdi').value).length<1)return msg('Informe o código do país e o número com código de área (de 10 a 15 algarismos no total).')}
+    else{if(!DDD_UF[ddd])return msg('Informe um DDD válido.');if(!/^9\d{8}$/.test(num))return msg('Informe o número do WhatsApp com 9 dígitos (começa com 9).')}
+    if(!$('#cadOk').checked)return msg('Marque a autorização (LGPD) para continuar.');
+    if(tm!=='ok')return msg('Leia os Termos de uso e a Política de privacidade e dê o “De acordo” para criar a conta.');
+    if(!DB)return msg('Não foi possível enviar agora. Tente de novo em instantes.');
+    $('#cadBtn').disabled=true;msg('Criando sua conta…',true);
+    try{const j=await tsfPost({acao:'cadastro',nome,email:em,senha:pw,nasc:birth,whatsapp:wa,consent:true,consent_v:TERMOS_V,consent_tags:PED_TAGS});$('#cadPass').value='';msg('');CAD_FALHAS=0;$('#cadAlt').classList.add('hidden');feito(em,!!(j&&j.simulado))}
+    catch(err){
+      if(err&&err.message==='teto'){CAD_CHEIO=true;paraConvite(em,'teto','Hoje o cadastro imediato não está disponível. Faça seu pedido de convite e responderemos em breve.')}
+      else{msg(erroTxt(err));if(err&&err.captcha){CAD_FALHAS++;if(CAD_FALHAS>=2)$('#cadAlt').classList.remove('hidden')}}}
+    $('#cadBtn').disabled=false});
+  $('#cadReenv').addEventListener('click',async()=>{const b=$('#cadReenv'),m=$('#cadDoneM');b.disabled=true;
+    try{await tsfPost({acao:'reenviar',email:envEm});m.textContent='Se este e-mail estiver aguardando confirmação, enviamos um novo link.'}catch(err){m.textContent=erroTxt(err)}
+    clearTimeout(cdTm);cdTm=setTimeout(()=>{b.disabled=false},60000)});
+})();
 const verFim=()=>{try{$('#login').classList.remove('ver')}catch(e){}};setTimeout(verFim,10000);
 iniciar=(f=>function(){return f().finally(()=>{if(!LOGADO){verFim();
   // V146: o link rodaliq.com.br/#convite (bio do Instagram, QR) abre direto o formulário "Peça um convite" para quem ainda não entrou
-  if(/^#convite$/i.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}try{$('#invOpen').click()}catch(e){}}}})})(iniciar);
+  if(/^#convite$/i.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}(async()=>{try{await cadEstado();(CAD_MODO!=='manual'&&!CAD_CHEIO?$('#cadOpen'):$('#invOpen')).click()}catch(e){}})()}}})})(iniciar);
 iniciar();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
