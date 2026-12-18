@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rodaliq</title>
 <meta name="theme-color" content="#14213D">
-<meta name="description" content="Rodaliq – gestão para quem “roda”: meta do dia, ganhos de Uber, 99 e iFood e custos do veículo.">
+<meta name="description" content="Rodaliq – gestão para quem “roda”: ganhos e custos do seu veículo num só lugar, para motoristas de aplicativo, entregadores e uso pessoal. Gratuito.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rodaliq">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Rodaliq – Gestão para quem “roda”">
+<meta property="og:description" content="Ganhos e custos do seu veículo, num só lugar. Para motoristas de aplicativo, entregadores e uso pessoal. Gratuito, com contribuição voluntária.">
+<meta name="twitter:card" content="summary">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -526,9 +532,125 @@ body:has(#admPage) .fab,body:has(#ajuPage) .fab{z-index:61}body:has(#admPage) .f
 .regChips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.regChips button{padding:6px 11px;border:1.5px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}.regChips button.on{background:var(--ink);color:var(--card);font-weight:700}
 .regBox{max-height:min(60vh,420px);overflow-y:auto;overscroll-behavior:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:var(--ink) transparent;border-top:1px solid var(--line)}.regBox::-webkit-scrollbar{width:9px}.regBox::-webkit-scrollbar-thumb{background:var(--ink);border-radius:6px;border:2px solid var(--card)}.regBox .regRow:first-child{border-top:0}.regRow{padding:5px 8px 5px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .autoSeg{display:flex;border:1.5px solid var(--ink);border-radius:9px;overflow:hidden;margin:8px 0 4px}.autoSeg button{flex:1;padding:9px 2px;border:0;border-right:1.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer;font-size:13px}.autoSeg button:last-child{border-right:0}.autoSeg button.on{background:var(--ink);color:var(--card);font-weight:700}
+
+/* ===== V159: landing page (quem ainda não entrou) ===== */
+#landing{position:fixed;inset:0;z-index:60;overflow:auto;-webkit-overflow-scrolling:touch;background:var(--card);color:var(--ink)}
+body.lpOn #login{display:none!important}
+#landing .lpIn{max-width:520px;margin:0 auto;padding-left:18px;padding-right:18px}
+#landing .lpHero{background:#0b1222;color:#fff;text-align:center}
+#landing .lpHero .lpIn{padding-top:16px;padding-bottom:22px}
+#landing .lpBrand{display:flex;align-items:center;gap:8px;text-align:left;margin-bottom:26px}
+#landing .lpBrand .t1{font-family:'Space Grotesk',Inter,sans-serif;font-weight:700;font-size:24px;letter-spacing:-.02em;line-height:1.05;color:#fff}
+#landing .lpBrand .t1 b{color:#5b9bff}
+#landing .lpSl{font-size:11.5px;color:#9fb3d9;margin-top:2px}
+#landing h1{font-size:25px;line-height:1.25;font-weight:600;margin:0 0 12px}
+#landing .lpLead{font-size:15px;line-height:1.6;color:#c9d6ee;margin:0 0 12px}
+#landing .lpLead b{color:#fff;font-weight:700}
+#landing .lpGr{font-size:13.5px;color:#e6edf9;margin:0 0 12px}
+#landing .lpGr svg{vertical-align:-4px;margin-right:5px}
+#landing .lpGr b{color:#fff}
+#landing .lpAv{display:flex;gap:6px;text-align:left;font-size:11.5px;line-height:1.45;color:#9fb0cc;margin:0 0 14px}
+#landing .lpAv i{font-style:normal;font-weight:700;color:#5b9bff;flex:none}
+#landing .lpCta{display:block;width:100%;background:#1f6feb;color:#fff;border:0;border-radius:10px;padding:13px 12px;font-size:16px;font-weight:600;cursor:pointer;min-height:48px}
+#landing .lpCta:hover{background:#0b4fc4}
+#landing .lpCta.lpEsp{visibility:hidden}
+#landing .lpJa{font-size:13px;color:#9fb3d9;margin-top:10px}
+#landing .lpEnt{background:none;border:0;color:#fff;font-weight:600;font-size:inherit;text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:6px 8px}
+#landing :is(.lpCta,.lpEnt,.lpLk):focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+#landing .lpSec{padding-top:22px;padding-bottom:6px}
+#landing .lpSec h2{font-size:18px;margin:0 0 12px}
+#landing .lpCard{border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px;background:var(--card)}
+#landing .lpCard h3{margin:0 0 4px;font-size:16px;font-weight:700;color:var(--ink);text-transform:none;letter-spacing:0;display:flex;align-items:center;gap:8px}
+body:has(#dsvFaixa) #landing{top:16px}
+#landing main{max-width:none;margin:0;padding:0}
+#landing footer.lpRod{padding-top:16px;padding-bottom:28px}
+
+#landing .lpIc{width:32px;height:32px;border-radius:9px;background:var(--blueSoft);display:inline-flex;align-items:center;justify-content:center;font-size:18px;line-height:1;flex:none}
+#landing .lpS{font-size:12.5px;color:var(--muted);margin-bottom:8px}
+#landing .lpT{font-size:14px;line-height:1.6;color:var(--ink)}
+#landing .lpEx{background:var(--bg);border-radius:8px;padding:10px 12px;margin-top:10px;font-size:13.5px}
+#landing .lpEx .lpE{font-size:11.5px;color:var(--muted);margin-bottom:4px}
+#landing .lpEx .lpR{display:flex;justify-content:space-between;gap:10px}
+#landing .lpEx .lpR span+span{font-weight:600;font-variant-numeric:tabular-nums}
+#landing .lpEx .lpR.lpF{border-top:1px solid var(--line);margin-top:4px;padding-top:4px}
+#landing .lpNt{font-size:12.5px;color:var(--muted);margin:2px 0 8px;line-height:1.5}
+#landing .lpSt{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;font-size:14px;line-height:1.5}
+#landing .lpSt b{width:24px;height:24px;border-radius:50%;background:var(--blueSoft);color:var(--blue);display:flex;align-items:center;justify-content:center;flex:none;font-size:12.5px}
+#landing .lpFim{background:#0b1222;color:#fff;text-align:center;margin-top:14px}
+#landing .lpFim .lpIn{padding-top:22px;padding-bottom:24px}
+#landing .lpFim .lpQ{font-size:19px;font-weight:600;margin:0 0 8px}
+#landing .lpFim p{font-size:13.5px;color:#c9d6ee;margin:0 0 14px;line-height:1.5}
+#landing .lpFim p b{color:#fff}
+#landing .lpRod{padding-top:16px;padding-bottom:28px;text-align:center;font-size:12.5px;color:var(--muted);line-height:1.8}
+#landing .lpLk{background:none;border:0;color:var(--muted);font-size:12.5px;text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:4px 2px}
+#landing a.lpLk{display:inline;text-decoration:none}
+@media (min-width:900px){
+#landing .lpIn{max-width:1080px;padding-left:32px;padding-right:32px}
+#landing .lpHero .lpIn{padding-top:22px;padding-bottom:84px}
+#landing .lpBrand{margin-bottom:72px}
+#landing .lpBrand .t1{font-size:28px}
+#landing .lpSl{font-size:13px}
+#landing h1,#landing .lpLead,#landing .lpAv,#landing .lpCta,#landing .lpJa{max-width:900px;margin-left:auto;margin-right:auto}
+#landing h1{font-size:50px;line-height:1.15;margin-bottom:26px;max-width:780px;text-wrap:balance}
+#landing .lpLead{font-size:21px;line-height:1.6;max-width:820px;margin-bottom:44px;text-wrap:balance}
+#landing .lpGr{display:block;width:fit-content;margin:0 auto 18px;padding:9px 22px;border:1px solid #2a3a5c;border-radius:999px;background:#111c33;font-size:16px;text-align:center}
+#landing .lpGr svg{margin-right:8px}
+#landing .lpAv{font-size:13px;justify-content:center;text-align:center;margin-bottom:76px}
+#landing .lpCta{max-width:400px;font-size:18px;padding:16px 12px}
+#landing .lpJa{font-size:14px;margin-top:18px}
+#landing .lpSec{padding-top:48px;padding-bottom:14px}
+#landing .lpSec h2{font-size:26px;margin-bottom:22px}
+#landing .lpCards,#landing .lpSteps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+#landing .lpCard{margin-bottom:0;padding:20px;display:flex;flex-direction:column}
+#landing .lpCard .lpT{margin-bottom:12px}
+#landing .lpCard .lpEx{margin-top:auto}
+#landing .lpCard h3{font-size:18px}
+#landing .lpT{font-size:14.5px}
+#landing .lpNt{font-size:13px;margin-top:20px}
+#landing .lpSt{margin-bottom:0;font-size:15px}
+#landing .lpFim{margin-top:40px}
+#landing .lpFim .lpIn{max-width:760px;padding-top:44px;padding-bottom:48px}
+#landing .lpFim .lpQ{font-size:28px;margin-bottom:12px}
+#landing .lpFim p{font-size:16px;margin-bottom:20px}
+#landing .lpFim .lpCta{margin-left:auto;margin-right:auto}
+#landing .lpRod{padding-top:24px;padding-bottom:36px}
+}
 </style>
 </head>
 <body>
+
+<!-- ============ LANDING (V159) ============ -->
+<div id="landing" class="hidden" role="region" aria-label="Apresentação do Rodaliq">
+  <div class="lpHero"><div class="lpIn">
+    <div class="lpBrand"><span id="lpLogo"></span><div><div class="t1">roda<b>l<span class="idot">ı</span>q</b></div><div class="lpSl">Gestão para quem “roda”</div></div></div>
+    <h1>Ganhos e custos do seu veículo, num só lugar</h1>
+    <p class="lpLead">Para quem roda por <b>aplicativo</b>, quem faz <b>entregas</b> e quem tem o veículo para <b>uso pessoal</b> e quer saber quanto ele custa.</p>
+    <div class="lpGr"><svg viewBox="0 0 40 52" width="16" height="21" aria-hidden="true"><defs><clipPath id="lpCp"><path d="M7 4h26l-3 40a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z"/></clipPath></defs><g clip-path="url(#lpCp)"><path d="M-40 24q10-6 20 0t20 0 20 0 20 0V60H-40z" fill="#3B82F6"/></g><path d="M7 4h26l-3 40a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill="none" stroke="#e6edf9" stroke-width="2.6" stroke-linejoin="round"/></svg><b>Gratuito</b>, com contribuição <b>voluntária</b>.</div>
+    <div class="lpAv" role="note"><i aria-hidden="true">i</i><div>O Rodaliq não se conecta a nenhuma plataforma. Os números vêm só do que você lança.</div></div>
+    <button type="button" class="lpCta lpEsp" id="lpCta1">Crie sua conta</button>
+    <div class="lpJa">Já tem conta? <button type="button" class="lpEnt" id="lpEnt1">Entrar</button></div>
+  </div></div>
+  <main>
+  <div class="lpIn lpSec"><h2>Para quem é</h2>
+    <div class="lpCards"><div class="lpCard"><h3><span class="lpIc" aria-hidden="true">🚕</span>Motorista de aplicativo</h3><div class="lpS">Uber, 99, inDrive e outros apps de transporte.</div><div class="lpT">Lance as corridas que você fez, registre abastecimentos e custos e veja o resultado do mês e o ritmo da sua meta.</div><div class="lpEx"><div class="lpE">Exemplo com valores lançados por você</div><div class="lpR"><span>Ganho</span><span>R$ 4.800</span></div><div class="lpR"><span>Custos</span><span>R$ 1.900</span></div><div class="lpR lpF"><span>Resultado</span><span>R$ 2.900</span></div></div></div>
+    <div class="lpCard"><h3><span class="lpIc" aria-hidden="true">🛵</span>Entregador</h3><div class="lpS">iFood, 99Food, Keeta, Rappi e outros. De moto, carro ou bicicleta.</div><div class="lpT">Lance as entregas que você fez e os custos do dia a dia, como manutenção, bag, celular e plano de dados.</div><div class="lpEx"><div class="lpE">Exemplo com valores lançados por você</div><div class="lpR"><span>Entregas</span><span>R$ 1.250</span></div><div class="lpR"><span>Custos</span><span>R$ 310</span></div><div class="lpR lpF"><span>Resultado</span><span>R$ 940</span></div></div></div>
+    <div class="lpCard"><h3><span class="lpIc" aria-hidden="true">🚗</span>Uso pessoal e família</h3><div class="lpS">Trabalho, escola, passeios e viagens.</div><div class="lpT">Descubra quanto o seu veículo custa por mês, por dia e por km, informe os trajetos da rotina só com os quilômetros de ida e volta, sem endereços, simule o custo de uma viagem e receba lembretes.</div><div class="lpEx"><div class="lpE">Exemplo com valores lançados por você</div><div class="lpR"><span>Custo do veículo</span><span>R$ 1.600</span></div><div class="lpR"><span>Por dia</span><span>R$ 53</span></div><div class="lpR"><span>Por km</span><span>R$ 1,20</span></div></div></div>
+    </div><div class="lpNt">Valores ilustrativos. Você pode marcar mais de um uso. Os nomes das plataformas são marcas dos respectivos donos, sem vínculo com o Rodaliq.</div>
+  </div>
+  <div class="lpIn lpSec"><h2>Como começar</h2>
+    <div class="lpSteps"><div class="lpSt"><b aria-hidden="true">1</b><span id="lpP1">Crie a conta e confirme o e-mail.</span></div>
+    <div class="lpSt"><b aria-hidden="true">2</b><span>Marque como você usa o veículo.</span></div>
+    <div class="lpSt"><b aria-hidden="true">3</b><span>Siga o passo a passo e faça o primeiro lançamento.</span></div></div>
+  </div>
+  <div class="lpFim"><div class="lpIn">
+    <div class="lpQ">Pronto para começar?</div>
+    <p>O Rodaliq é gratuito. Se quiser, você pode ajudar a mantê-lo com uma contribuição <b>voluntária</b>, no valor que achar justo.</p>
+    <button type="button" class="lpCta lpEsp" id="lpCta2">Crie sua conta</button>
+    <div class="lpJa">Já tem conta? <button type="button" class="lpEnt" id="lpEnt2">Entrar</button></div>
+  </div></div>
+  </main>
+  <footer class="lpIn lpRod">O Rodaliq não se conecta a nenhuma plataforma.<br><button type="button" class="lpLk" onclick="verTermos('termos')">Termos de uso</button> · <button type="button" class="lpLk" onclick="verTermos('priv')">Política de privacidade</button><br>© 2026 Rodaliq™ · <a class="lpLk" href="mailto:contato@rodaliq.com.br">contato@rodaliq.com.br</a></footer>
+</div>
 
 <!-- ============ LOGIN ============ -->
 <div id="login" class="ver">
@@ -550,6 +672,7 @@ body:has(#admPage) .fab,body:has(#ajuPage) .fab{z-index:61}body:has(#admPage) .f
     <div class="invLink"><button type="button" class="lnk" id="senOpen">Esqueci minha senha</button></div>
     <div class="invLink"><button type="button" class="lnk" id="invOpen">Quer usar o app? Peça um convite</button></div>
     <div class="invLink hidden" id="cadLink"><button type="button" class="lnk" id="cadOpen">Quer usar o app? Crie sua conta</button></div>
+    <div class="invLink hidden" id="lpVoltaBox" style="margin-top:14px"><button type="button" class="lnk" id="lpVolta" style="font-weight:700">← Voltar à página inicial</button></div>
     <div class="invLink hidden" id="parcLinkW"><button type="button" class="lnk" id="parcOpen">Tem empresa ou serviço para motoristas? Quero ser parceiro</button></div>
     <form id="invForm" class="hidden" autocomplete="off" novalidate>
       <div id="invFields">
@@ -730,7 +853,7 @@ body:has(#admPage) .fab,body:has(#ajuPage) .fab{z-index:61}body:has(#admPage) .f
 
 <script>
 "use strict";
-const VERSAO='V158';
+const VERSAO='V159';
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -769,7 +892,7 @@ const natalOn=()=>{try{return new Intl.DateTimeFormat('en-CA',{timeZone:'America
 const GORRO='<g transform="rotate(-16 36 10)"><path d="M6 12 C8 -10 26 -26 52 -24 C66 -23 74 -14 72 -4 C64 -10 56 -4 52 12 Z" fill="#d62828" stroke="#7a1010" stroke-width="2" stroke-linejoin="round"/><rect x="0" y="8" width="62" height="17" rx="8.5" fill="#fff" stroke="#c9d3e6" stroke-width="2"/><circle cx="72" cy="-4" r="9" fill="#fff" stroke="#c9d3e6" stroke-width="2"/></g>';
 function logoSVG(sz,gorro){const g=gorro&&natalOn();return `<svg width="${sz}" height="${sz}" viewBox="0 0 100 100" aria-hidden="true"${g?' style="overflow:visible"':''}><rect width="100" height="100" rx="24" fill="#1f6feb"/><path d="M22 66 A28 28 0 0 1 78 66" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M50 66 L67 45" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="66" r="7.5" fill="#f59e0b"/><path d="M22 82 H78" stroke="#bfd4ff" stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round"/>${g?GORRO:''}</svg>`}
 function emblemaSVG(w){return `<svg width="${w}" height="${Math.round(w*1.15)}" viewBox="0 0 200 230" role="img" aria-label="Emblema Rodaliq"><path d="M100 6 L186 34 V112 C186 168 148 204 100 224 C52 204 14 168 14 112 V34 Z" fill="#14213d"/><path d="M100 18 L174 42 V112 C174 160 142 192 100 210 C58 192 26 160 26 112 V42 Z" fill="none" stroke="#1f6feb" stroke-width="4"/><g transform="translate(50 34)"><path d="M22 66 A28 28 0 0 1 78 66" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/><path d="M50 66 L67 45" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="66" r="7.5" fill="#f59e0b"/><path d="M22 82 H78" stroke="#bfd4ff" stroke-width="4" stroke-dasharray="9 7" stroke-linecap="round"/></g><text x="100" y="148" text-anchor="middle" font-family="Space Grotesk, Inter, sans-serif" font-weight="700" font-size="30" letter-spacing="2" fill="#fff">RODALIQ</text><rect x="72" y="162" width="56" height="6" rx="3" fill="#f59e0b"/><text x="100" y="186" text-anchor="middle" font-family="Inter, sans-serif" font-weight="600" font-size="8" letter-spacing="0.6" fill="#bfd4ff">GESTÃO DO MOTORISTA</text></svg>`}
-$('#logoL').innerHTML=logoSVG(40,1);$('#seloLogin').innerHTML=emblemaSVG(64);$('#logoH').innerHTML=logoSVG(34,1);{const f=$('#festas');if(f&&natalOn())f.classList.remove('hidden')}
+$('#logoL').innerHTML=logoSVG(40,1);{const e=$('#lpLogo');if(e)e.innerHTML=logoSVG(38,1)}$('#seloLogin').innerHTML=emblemaSVG(64);$('#logoH').innerHTML=logoSVG(34,1);{const f=$('#festas');if(f&&natalOn())f.classList.remove('hidden')}
 
 
 /* proteção leve (seleção e cópia continuam livres) */
@@ -5707,6 +5830,7 @@ async function autoRender(box){
     <p class="small muted" style="margin:4px 0 8px">Cada automação tem 3 posições: <b>Manual</b> (como antes), <b>Simulação</b> (só registra o que faria) e <b>Automático</b>. A chave geral pausa todas de uma vez. Nada é apagado: voltar ao Manual é só trocar a posição.</p>
     <div class="card bloco"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div><b>Chave geral</b><div class="small muted">Pausa todas as automações</div></div><button type="button" class="btn sec sm" id="auG" aria-pressed="${A.geral!=='off'}">${A.geral==='off'?'⏸ Pausadas · tocar para ativar':'● Ativas · tocar para pausar'}</button></div></div>
     ${AUTO_DEF.map(d=>{const m=A[d.k]||'manual';return `<div class="card bloco"><b>${esc(d.nome)}</b><div class="small muted">${esc(d.desc)}</div><div class="autoSeg" role="group" aria-label="${esc(d.nome)}">${AUTO_MODOS.map(([k,t])=>`<button type="button" data-am="${d.k}|${k}" class="${m===k?'on':''}" aria-pressed="${m===k}">${m===k?'✔ ':''}${t}</button>`).join('')}</div><div class="small muted">${esc(d.nota[m])}</div>${d.k==='cadastro'?'<div id="cadExtra" class="small" style="margin-top:8px"></div>':''}</div>`}).join('')}
+    <div class="card bloco"><b>Página inicial (landing)</b><div class="small muted">Primeira tela de quem ainda não entrou: os três públicos, o aviso de que o Rodaliq não se conecta a plataformas e o botão “Crie sua conta” ou “Peça um convite”. Desligada, a pessoa vai direto ao login. Vale só para quem está sem sessão e não instalou o app; links de convite, confirmação e recuperação não passam por ela.</div><div class="autoSeg" role="group" aria-label="Página inicial (landing)">${[['on','Ligada'],['off','Desligada']].map(([k,t])=>{const on=(A.landing==='on')===(k==='on');return `<button type="button" data-lp="${k}" class="${on?'on':''}" aria-pressed="${on}">${on?'✔ ':''}${t}</button>`}).join('')}</div><div class="small muted">${A.landing==='on'?'Quem chega sem sessão vê a página inicial antes do login.':'Quem chega sem sessão vai direto ao login, como antes.'}</div></div>
     ${invProd()?`<div class="card bloco"><b>Backup diário automático</b><div class="small muted">Todo dia às 03:00 (Brasília): banco criptografado + código, guardados no GitHub privado.</div><div class="small" style="margin-top:6px">${BKP_ST&&BKP_ST.ultimo_ok?`Último backup: <b>${admData(BKP_ST.ultimo_ok)}</b> ✔`+(BKP_ST.ultimo_ok_bytes?` · ${(BKP_ST.ultimo_ok_bytes/1048576).toFixed(1)} MB`:''):'Nenhum registro ainda.'}${BKP_ST&&BKP_ST.ultima_falha&&(!BKP_ST.ultimo_ok||BKP_ST.ultima_falha>BKP_ST.ultimo_ok)?' · <b>⚠ a última tentativa falhou</b>':''}</div></div>`:''}
     <div class="card bloco" style="background:var(--bg)"><b>Seguem manuais (com você)</b><div class="small muted">Exclusão definitiva · desativação por inatividade · limpeza de lixeira e eventos · avisos de carência, inatividade e correção · Pix · recados · admins</div></div>
     <div class="card bloco"><b>Registro das automações</b><div id="regLista"></div></div>`;
@@ -5717,6 +5841,7 @@ async function autoRender(box){
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px"><label for="cadTeto"><b>Teto diário de cadastros</b></label><input class="inp" type="number" id="cadTeto" min="0" max="100" step="1" value="${r.teto}" style="width:90px"><button type="button" class="btn sec sm" id="cadTetoS">Salvar teto</button></div><div class="small muted">O Resend gratuito envia 100 e-mails por dia, contando também reenvios e recuperação de senha. Cada cadastro usa de 1 a 2.</div>`;
     cx.querySelector('#cadTetoS').onclick=()=>{const n=Math.floor(+cx.querySelector('#cadTeto').value);if(!(n>=0&&n<=100)){toast('Informe um teto entre 0 e 100.');return}if(n===r.teto){toast('O teto já é este.');return}salva({cadastroTeto:n},'Teto diário de cadastros: '+r.teto+' → '+n)}}catch(e){cx.textContent='Não foi possível carregar os números do cadastro agora.'}})()}
   const salva=async(patch,desc)=>{try{await ajuSalvar({auto:Object.assign({},A,patch)});audit('Ajustes','Admin',desc);toast('Automações salvas');autoRender(box)}catch(e){toast('Não foi possível salvar agora. Tente de novo.')}};
+  box.querySelectorAll('[data-lp]').forEach(b=>b.onclick=()=>{const v=b.dataset.lp;if((A.landing==='on')===(v==='on'))return;salva({landing:v},'Página inicial (landing): '+(v==='on'?'ligada':'desligada'))});
   box.querySelector('#auG').onclick=()=>salva({geral:A.geral==='off'?'on':'off'},'Automações: chave geral '+(A.geral==='off'?'ativada':'pausada'));
   box.querySelectorAll('[data-am]').forEach(b=>b.onclick=async()=>{const [k,m]=b.dataset.am.split('|');if((A[k]||'manual')===m)return;
     if(m==='auto'&&!await confirma(`Ligar o modo <b>Automático</b> em <b>${esc(nomeAuto(k))}</b>?<br><br>A pessoa passa a ser atendida na hora, sem passar por você. Dá para voltar ao Manual a qualquer momento.`,'Ligar'))return;
@@ -6149,6 +6274,13 @@ function indFuncRows(A){ // V130: uma linha por funcionalidade, com o nível e a
     const rk=IND_REC_DE[x.k],nv=rk?((AJU.rec&&AJU.rec[rk])||AJU_PADRAO.rec[rk]||'todos'):'todos',au=A.aud(nv),pop=au.u.concat(au.a),M=pop.length,so=IND_SEM_SALVAR.indexOf(x.k)>=0;
     const ab=pop.filter(p=>p.n('abriu:'+x.k)>0||p.n('salvou:'+x.k)>0).length,sv=pop.filter(p=>p.n('salvou:'+x.k)>0).length,pa=M?Math.round(ab/M*100):0,ps=M?Math.round(sv/M*100):0,pt=so?pa:ps;
     return `<div style="display:grid;grid-template-columns:minmax(130px,280px) 1fr minmax(120px,170px);gap:10px;align-items:center;margin:10px 0;font-size:13px"><div><b>${esc(x.nome)}</b> <span style="display:inline-block;font-size:10px;font-weight:700;padding:2px 7px;border-radius:8px;background:var(--line,#e5e9f2);color:var(--ink,#374151)">${esc(REC_NIVEIS[nv]||nv)}</span></div><div title="${ab} abriram${so?'':', '+sv+' salvaram'} de ${M}" style="position:relative;height:14px;background:var(--line,#e5e7eb);border-radius:7px;overflow:hidden"><div style="position:absolute;left:0;top:0;height:14px;width:${pa}%;background:#9ca3af"></div>${so?'':`<div style="position:absolute;left:0;top:0;height:14px;width:${ps}%;background:#16a34a"></div>`}</div><div style="text-align:right;line-height:1.35">${ab} abriram${so?'':' · '+sv+' salvaram'}<br><span class="muted">de ${M} que enxerga${M===1?'':'m'} · ${pt}%</span></div></div>`}).join('')}
+function indLandingRows(F){ // V159: página inicial (landing), contagem anônima pelo mesmo mecanismo do funil
+  const g=k=>+F[k]||0,v=g('lpviu');if(!v)return '<div class="small muted">Ainda sem registros nos últimos 30 dias.</div>';
+  const L=[['lpviu','Viram a página inicial','#9ca3af'],['lpcriar','Tocaram em “Crie sua conta”','#2563eb'],['lpconvite','Tocaram em “Peça um convite”','#2563eb'],['lpentrar','Tocaram em “Entrar”','#16a34a']];
+  const base=Math.max(1,...L.map(x=>g(x[0])));
+  const lin=L.map(([k,t,c])=>{const n=g(k),p=Math.round(n/v*100);return `<div style="display:grid;grid-template-columns:minmax(120px,210px) 1fr auto;gap:8px;align-items:center;margin:6px 0;font-size:13px"><div>${t}</div><div style="background:var(--line,#e5e7eb);border-radius:6px;height:14px;overflow:hidden"><div style="width:${Math.round(n/base*100)}%;height:100%;background:${c}"></div></div><div style="text-align:right;white-space:nowrap"><b>${n}</b> <span class="muted">${k==='lpviu'?'· base':'· '+p+'%'}</span></div></div>`}).join('');
+  const ag=g('lpcriar')+g('lpconvite')+g('lpentrar');
+  return lin+`<div class="small" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line,#e5e7eb)"><b>Tocaram em algum botão: ${Math.round(ag/v*100)}%</b> <span class="muted">(${ag} de ${v} que viram a página)</span></div>`}
 function indFunilRows(F){ // V130: funil anônimo do pedido de convite
   const g=k=>+F[k]||0,ab=g('abriu');if(!ab&&!g('enviou'))return '<div class="small muted">Ainda sem registros nos últimos 30 dias.</div>';
   const L=[['abriu','Abriram o pedido','#9ca3af'],['leu','Abriram os Termos para ler','#9ca3af'],['deacordo','Deram “De acordo”','#16a34a'],['naoconcordo','Tocaram “Não concordo”','#dc2626'],['cancelou','Cancelaram o pedido','#f59e0b'],['enviou','Enviaram o pedido','#2563eb']];
@@ -6184,6 +6316,7 @@ async function indicRender(box,aba,recarrega){
         ['Inativos há 30+ dias',fm(nl('inativos')),'sem usar o app · ver lista'],['Ativação',fm(nl('ativacao')),'novos sem o 1º registro · ver lista']])+vazio
       +card('Uso das funcionalidades · últimos 30 dias',`Quantas contas ativas abriram a tela e quantas salvaram registro. A base de cada linha é <b>quem enxerga a funcionalidade</b> no nível atual (inclui contas de admin), e não toda a base ativa. O nível aparece ao lado do nome. Cada pessoa conta uma vez por tela por dia, sem horário e sem conteúdo.`,
         `<div class="small" style="margin:4px 0 8px"><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#9ca3af;vertical-align:-2px;margin-right:4px"></span>Abriram a tela &nbsp;&nbsp;<span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:#16a34a;vertical-align:-2px;margin-right:4px"></span>Salvaram registro (parte de quem abriu)</div>`+indFuncRows(A))
+      +card('Página inicial (landing) · últimos 30 dias','Contagem anônima, pelo mesmo mecanismo do funil abaixo: não guarda nome, e-mail, WhatsApp nem IP. Um evento de cada tipo por navegador por dia, então quem volta no dia seguinte conta de novo. Quem toca em mais de um botão entra em mais de uma linha. Serve para acompanhar proporções e tendência.',indLandingRows(A.funil))
       +card('Funil do pedido de convite · últimos 30 dias','Contagem anônima de quem passou pelo formulário de pedido: não guarda nome, e-mail, WhatsApp nem IP. Um evento de cada tipo por navegador por dia (celular, tablet, computador e cada navegador contam separados), então quem volta no dia seguinte conta de novo. Serve para acompanhar proporções e tendência, não como contagem exata de pessoas. Quem toca “Não concordo” e depois “De acordo” entra nas duas linhas.',indFunilRows(A.funil))
       +card('Pedidos de exclusão e motivos','Por mês e acumulado. O motivo é o que a pessoa escolhe ao pedir a exclusão da conta. Quem desistiu do pedido ou voltou a usar a conta não entra na contagem.',`<table style="width:100%;border-collapse:collapse;font-size:13px"><tr class="muted"><th style="text-align:left;padding:4px 0">Motivo</th>${A.meses.map(m=>`<th style="text-align:right">${MESES[+m.slice(5,7)-1].slice(0,3)}</th>`).join('')}<th style="text-align:right">Acumulado</th></tr>${motT.map(l=>`<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0">${esc(l)}</td>${A.meses.map(m=>`<td style="text-align:right">${cel(l,m)}</td>`).join('')}<td style="text-align:right"><b>${cel(l)}</b></td></tr>`).join('')}<tr style="border-top:1px solid var(--line)"><td style="padding:5px 0"><b>Total</b></td>${A.meses.map(m=>`<td style="text-align:right"><b>${A.ex.filter(e=>String(e.criado||'').slice(0,7)===m).length}</b></td>`).join('')}<td style="text-align:right"><b>${exAc}</b></td></tr></table><div class="small" style="margin-top:8px;padding-top:8px;border-top:1px solid var(--line,#e5e7eb)"><b>Pedidos recebidos: ${A.exTodos.length}</b> · ${(()=>{const c=k=>A.exTodos.filter(e=>e.status===k).length;return 'aguardando '+c('novo')+' · desativados '+c('desativado')+' · excluídos '+c('excluido')+' · <b>desistiram '+c('desistiu')+'</b>'+(A.exTodos.length?' ('+Math.round(c('desistiu')/A.exTodos.length*100)+'%)':'')})()} <span class="muted">· só os três primeiros contam como exclusão</span></div>`)
       +card('Conversão do convite · mês','Do pedido ao cadastro efetivado, no mês corrente.',bar(A.convMes.length,A.convMes.length,'Pedidos recebidos','#2563eb')+bar(A.convMes.filter(c=>['convidado','avisado'].indexOf(c.status)>=0).length,A.convMes.length,'Convidados','#2563eb')+bar(A.convMes.filter(c=>A.mails.has(c.email)).length,A.convMes.length,'Cadastraram (efetivados)','#16a34a')+'<div class="small muted" style="margin-top:6px">Os % são sobre os pedidos recebidos no mês.</div>')
@@ -8306,9 +8439,9 @@ $('#perfBtn').onclick=e=>{e.stopPropagation();$('#bellMenu').classList.add('hidd
 (()=>{const h=(location.hash||'').slice(1);if(['painel','corridas','carona','custos','multas','impostos','relatorios','rodacalc','reservas'].includes(h))UI.tab=h})();
 // V140: enquanto o app confirma a sessão (recarga, ↻ Atualizar, abrir já logado) não mostra o formulário de login: só a marca e "Verificando seu acesso…"
 // V158: cadastro público (e-mail + senha; a conta nasce bloqueada até confirmar o e-mail). O modo vem da automação "Cadastro público" (Gestão Admin).
-let CAD_MODO='manual',CAD_CHEIO=false;
+let CAD_MODO='manual',CAD_CHEIO=false,CAD_LAND=false;
 function cadAplicaLink(){const on=CAD_MODO!=='manual'&&!CAD_CHEIO,c=document.getElementById('cadLink'),i=document.getElementById('invOpen');if(!c||!i)return;const f=document.getElementById('cadForm');if(f&&!f.classList.contains('hidden'))return;c.classList.toggle('hidden',!on);i.closest('.invLink').classList.toggle('hidden',on)}
-async function cadEstado(){try{if(!DB||typeof invProd!=='function'||!invProd())return;const {data}=await DB.rpc('rodaliq_cadastro_estado');const m=data&&data.modo;CAD_MODO=(m==='sim'||m==='auto')?m:'manual';CAD_CHEIO=!!(data&&data.cheio)}catch(e){CAD_MODO='manual';CAD_CHEIO=false}cadAplicaLink()}
+async function cadEstado(){try{if(!DB||typeof invProd!=='function'||!invProd())return;const {data}=await DB.rpc('rodaliq_cadastro_estado');const m=data&&data.modo;CAD_MODO=(m==='sim'||m==='auto')?m:'manual';CAD_CHEIO=!!(data&&data.cheio);CAD_LAND=!!(data&&data.landing===true)}catch(e){CAD_MODO='manual';CAD_CHEIO=false;CAD_LAND=false}cadAplicaLink()}
 // Login de conta que ainda não confirmou o e-mail: aviso claro e botão para reenviar (limite por hora no servidor)
 function cadNaoConfirmado(email){const er=$('#lErr');er.innerHTML='';const t=document.createElement('div');t.textContent='Falta confirmar seu e-mail. Abra o link que enviamos para '+email+' (veja também o spam).';const b=document.createElement('button');b.type='button';b.className='btn sec sm';b.style.marginTop='8px';b.textContent='Reenviar o e-mail de confirmação';
   b.onclick=async()=>{b.disabled=true;try{await tsfPost({acao:'reenviar',email});t.textContent='Se este e-mail estiver aguardando confirmação, enviamos um novo link. Olhe a caixa de entrada e o spam.';b.remove()}catch(e){t.textContent=e&&e.captcha?'A verificação de segurança não concluiu. Recarregue a página e tente de novo.':'Não foi possível reenviar agora. Tente de novo em instantes.';b.disabled=false}};
@@ -8397,8 +8530,35 @@ function cadNaoConfirmado(email){const er=$('#lErr');er.innerHTML='';const t=doc
   $('#cadReenv').addEventListener('click',async()=>{const b=$('#cadReenv'),m=$('#cadDoneM');cdInicia(true); // botão azul + texto + contagem: mostra que o pedido foi feito (não depende só da cor)
     try{await tsfPost({acao:'reenviar',email:envEm});m.textContent='Se este e-mail estiver aguardando confirmação, enviamos um novo link. Podemos reenviar até 3 vezes por hora.'}catch(err){m.textContent=erroTxt(err);cdPara();b.disabled=false;b.classList.remove('sec');b.textContent='Reenviar o e-mail'}});
 })();
+/* V159: landing page. Aparece só para quem ainda não entrou, no mesmo endereço. Não aparece: com o link #convite, em links de confirmação/recuperação de senha e no app instalado (PWA). */
+(function(){
+  const L=document.getElementById('landing');if(!L)return;
+  const ABAS=['painel','corridas','carona','custos','multas','impostos','relatorios','rodacalc','reservas'];
+  const instalado=()=>{try{return (window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||window.navigator.standalone===true}catch(e){return false}};
+  const pula=()=>{const h=(location.hash||'').replace(/^#/,''),s=location.search||'';
+    if(h&&!ABAS.includes(h))return true;                       // #convite, #access_token (confirmação), #error…
+    if(/(^|[?&])(code|token|token_hash|type|error)=/.test(s))return true;
+    if(typeof REC_LINK!=='undefined'&&REC_LINK)return true;
+    return instalado()};
+  let aberta=false;
+  const sai=acao=>{try{funilPedido(acao==='cad'?'lpcriar':acao==='inv'?'lpconvite':'lpentrar')}catch(e){}
+    window.LP_VINDO=true;try{const v=$('#lpVoltaBox');if(v)v.classList.remove('hidden')}catch(e){}
+    document.body.classList.remove('lpOn');L.classList.add('hidden');window.scrollTo(0,0);
+    try{if(acao==='cad')$('#cadOpen').click();else if(acao==='inv')$('#invOpen').click()}catch(e){}};
+  const pinta=on=>{[$('#lpCta1'),$('#lpCta2')].forEach(b=>{if(!b)return;b.textContent=on?'Crie sua conta':'Peça um convite';b.dataset.acao=on?'cad':'inv';b.classList.remove('lpEsp')});
+    const p=$('#lpP1');if(p)p.textContent=on?'Crie a conta e confirme o e-mail.':'Peça um convite e aguarde a liberação.'}; // Automático e Simulação: criar conta · Manual, teto do dia batido ou interruptor geral desligado: pedir convite
+  const estado=async()=>{try{await Promise.race([cadEstado(),new Promise(r=>setTimeout(r,4000))])}catch(e){}return CAD_MODO!=='manual'&&!CAD_CHEIO};
+  ['#lpCta1','#lpCta2'].forEach(s=>{const b=$(s);if(b)b.addEventListener('click',()=>sai(b.dataset.acao||'inv'))});
+  ['#lpEnt1','#lpEnt2'].forEach(s=>{const b=$(s);if(b)b.addEventListener('click',()=>sai(null))});
+  window.lpMostra=async()=>{if(aberta||LOGADO||pula())return;aberta=true;document.body.classList.add('lpOn'); // esconde o login enquanto lê a chave
+    const on=await estado();
+    if(LOGADO||!CAD_LAND){document.body.classList.remove('lpOn');return}   // chave desligada, função antiga ou falha na leitura: vai direto ao login
+    L.classList.remove('hidden');L.scrollTop=0;pinta(on);try{funilPedido('lpviu')}catch(e){}};
+  const vv=$('#lpVolta');if(vv)vv.addEventListener('click',()=>{try{$('#lpVoltaBox').classList.add('hidden')}catch(e){}try{const o=$('#invCanc');if(o&&o.offsetParent)o.click()}catch(e){}
+    document.body.classList.add('lpOn');L.classList.remove('hidden');L.scrollTop=0;window.scrollTo(0,0)});
+})();
 const verFim=()=>{try{$('#login').classList.remove('ver')}catch(e){}};setTimeout(verFim,10000);
-iniciar=(f=>function(){return f().finally(()=>{if(!LOGADO){verFim();
+iniciar=(f=>function(){return f().finally(()=>{if(!LOGADO){verFim();try{window.lpMostra&&window.lpMostra()}catch(e){}
   // V146: o link rodaliq.com.br/#convite (bio do Instagram, QR) abre direto o formulário "Peça um convite" para quem ainda não entrou
   if(/^#convite$/i.test(location.hash)){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}(async()=>{try{await cadEstado();(CAD_MODO!=='manual'&&!CAD_CHEIO?$('#cadOpen'):$('#invOpen')).click()}catch(e){}})()}}})})(iniciar);
 iniciar();
