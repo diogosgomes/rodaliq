@@ -205,6 +205,22 @@ body{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 .row .main .obs{color:var(--muted);font-size:12px;margin-top:2px;word-break:break-word}
 .row .val{font-weight:700;text-align:right;white-space:nowrap}
 .row .act{display:flex;gap:4px}
+/* V165: o item e os botões dele formam um bloco só; a linha divisória vem depois dos botões */
+.row:has(+ .mvAc),.row:has(+ div + .mvAc){border-bottom:0}
+.mvAc{margin:0!important;padding:2px 14px 12px;border-bottom:1px solid var(--line)}
+.mvAc:last-child{border-bottom:0}
+.mvAc{display:flex;gap:6px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
+.mvAc.in{margin:0!important;padding:0;border:0;flex:0 0 auto}
+.mvIc{min-width:34px;padding:6px 8px;line-height:1}
+.row:has(>.mvAc.in){padding:8px 14px;align-items:center}
+.mvbH{gap:8px}.mvbH .btn{padding:5px 11px;font-size:13px;min-height:0}
+.mvbH .mvbR{min-width:0}
+@media(max-width:640px){
+  .mvAc.in{flex:0 0 100%;justify-content:flex-end}
+  .mvLg{display:none}
+  .mvbH .mvPl{width:30px;height:30px;padding:0;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+  .mvbH .mvPl .mvbTx{display:none}
+}
 .ib{border:1px solid var(--line);background:#fff;border-radius:7px;cursor:pointer;padding:4px 7px;font-size:13px}
 .ib:hover{background:var(--blueSoft)}
 .tag{display:inline-block;font-size:11px;font-weight:700;border-radius:99px;padding:1px 8px;margin-right:4px;white-space:nowrap}
@@ -979,7 +995,7 @@ body.prtOn #printHead .phS{font-size:11px}
 
 <script>
 "use strict";
-const VERSAO='V164';
+const VERSAO='V165';
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1249,6 +1265,9 @@ function alertas(){
     else if(v===hj)out.push({n:'r',t:`Multa vence hoje: ${val}${mDesc(r)} (${r.veiculo}).`,tab:'multas',multa:r.id});
     else if(v&&v<=lim){const du=diasUteis(hj,v);out.push({n:'a',t:`Multa vence em ${du} ${du===1?'dia útil':'dias úteis'} (${fmtBR(v)}): ${val}${mDesc(r)} (${r.veiculo}).`,tab:'multas',multa:r.id})}
     else if(!v)out.push({n:'a',t:`Multa a pagar sem vencimento informado${r.motivo?': '+r.motivo:''} (${r.veiculo}).`,tab:'multas',multa:r.id})});
+  // V165: lembretes cadastrados em Meu veículo avisam também no sino (vermelho em 15 dias ou menos, amarelo em 30)
+  if(recVe('pessoal'))(cfg().lembretes||[]).forEach(l=>{const d=mvProximaData(l),dias=mvDiasAte(d),nm='“'+l.nome+'”'+(l.veiculo?' ('+l.veiculo+')':'');if(dias>30)return;
+    out.push({n:dias<=15?'r':'a',lemb:l.id,tab:'meuveiculo',t:dias<0?`Lembrete ${nm} venceu em ${fmtBR(d)}.`:dias===0?`Lembrete ${nm} vence hoje.`:`Lembrete ${nm} vence em ${dias} ${dias===1?'dia':'dias'} (${fmtBR(d)}).`,nota:'Toque para abrir os lembretes. Quando pagar, use o botão Lançar no lembrete.'})});
   const p=pontosCnh();if(p.pts>=Math.ceil(p.lim*.75))out.push({n:p.pts>=p.lim?'r':'a',t:`Pontos na CNH: ${p.pts} de ${p.lim} nos últimos 12 meses${p.pts>=p.lim?' (limite atingido)':''}.${p.ear?' Limite de 40 por ter EAR.':''}`,tab:'multas'});
   const c=cnhInfo();if(c&&!c.fora){
     if(c.vencida){const dv=-c.d,lim=isoOf(new Date(new Date(cfg().cnh.validade+'T12:00:00').getTime()+30*864e5));out.unshift(dv<=30?{n:'r',crit:1,t:`CNH vencida há ${dv} ${dv===1?'dia':'dias'}: você tem até ${fmtBR(lim)} para renovar sem multa.`,nota:'Depois de atualizar a validade em ⚙ Opções > Meu perfil, o alerta some.',tab:'cnh'}:{n:'r',crit:1,t:'CNH vencida há mais de 30 dias: dirigir agora é infração gravíssima.',nota:`Venceu em ${fmtBR(cfg().cnh.validade)}. Renove e atualize a validade em ⚙ Opções > Meu perfil.`,tab:'cnh'})}
@@ -1484,6 +1503,7 @@ $('#bellMenu').addEventListener('click',e=>{e.stopPropagation();const t=e.target
       if(a.tab==='rec'&&a.recA){UI.recF='pend';REC_ABERTA=a.recC?{user_id:a.recC}:null;ADM_FOCO=null;abrirAdmin('recados');return}
       if(a.tab==='veic'){formVeic();return}
       if(a.tab==='supa'||a.tab==='bk')return;
+      if(a.lemb){mvBlocoSet('lembretes',1);UI.tab='meuveiculo';render();const el=document.getElementById('mvLemb');if(el)el.scrollIntoView({block:'start'});else window.scrollTo(0,0);return}
       UI.tab=a.tab;render();window.scrollTo(0,0);
       if(a.carne){formCarne(a.carne);return}
       if(a.rvp){const [id,k]=a.rvp.split('|'),x=reservas().find(y=>y.id===id);if(x)formPagaReserva(JSON.parse(JSON.stringify(x)),+k);return}
@@ -2350,7 +2370,7 @@ const tipoAlList=()=>{const m={};(S.tb_custos||[]).forEach(r=>{const f=String(r.
 function formCusto(r){
   if(!(r&&r.id)&&semVeiculo())return;
   r=r||{data:'',cat:ehBikeV(cfg().veiculoPadrao)&&motorDe(cfg().veiculoPadrao)!=='eletrico'?'Manutenção':'Combustível',veiculo:cfg().veiculoPadrao,combustivel:''};
-  const f=openForm({titulo:r.id?'Editar custo':'Novo custo do veículo',
+  const f=openForm({titulo:r.id?'Editar custo':r._lemb?'Lançar lembrete como custo':'Novo custo do veículo',
     campos:[{k:'data',l:'Data',t:'date',req:1,quick:1},{k:'cat',l:'Categoria',t:'select',op:comSep(catsCusto(r.veiculo||cfg().veiculoPadrao,r.cat)),help:'Parcela/Aluguel: parcela da compra do veículo ou aluguel do veículo. Multas são lançadas na aba Multas e entram aqui sozinhas quando pagas.'},
       {k:'veiculo',l:'Veículo',t:'select',op:VEICS()},{k:'valor',l:'Valor (R$)',t:'money',req:1},{k:'tipoAl',l:'Tipo de alimentação',t:'text',list:tipoAlList(),ph:'Ex.: Almoço, Água, Café puro'},
       {k:'combustivel',l:'Combustível',t:'select',op:['Etanol','Gasolina']},{k:'litros',l:'Litros',t:'num',help:' '},
@@ -2366,8 +2386,11 @@ function formCusto(r){
       if(CATS_KM.includes(o.cat)){if(!o.desc)o.desc=o.cat;if(o.km&&o.interv&&!o.proxKm)o.proxKm=o.km+o.interv;if(o.km&&o.proxKm&&!o.interv)o.interv=Math.max(0,o.proxKm-o.km)}else delete o.interv;
       if(nivelVe('pessoal')){const cod=usoCod(o.uso);if(cod==='dividir'){const t=+o.upT||0,p=+o.upP||0,f2=+o.upF||0;if(!(t+p+f2>0))return 'Informe a divisão do gasto entre os usos.';if(t+p+f2>100.01)return 'A soma da divisão passa de 100%.';o.usoPct={t,p,f:f2}}else delete o.usoPct;if(cod==='sem')delete o.uso;else o.uso=cod;delete o.upT;delete o.upP;delete o.upF}
       {const av=kmAvLanc(o,r.id);if(av)return av}
-      upsert('tb_custos',Object.assign({id:r.id||uid('k')},o))},
+      upsert('tb_custos',Object.assign({id:r.id||uid('k')},o));if(r._lemb)mvLembAvanca(r._lemb)},
     onDel:r.id?()=>remover('tb_custos',r.id):null});
+  if(r._lemb){const l=mvLembretesCad().find(y=>y.id===r._lemb);if(l){const fg=f.ov.querySelector('.fgrid'),b=document.createElement('div');b.className='note small';b.style.cssText='margin:8px 0';
+    b.innerHTML='🔔 Lançando o lembrete “'+esc(l.nome)+'”. '+'Ao salvar, o custo entra na aba <b>Custos</b> automaticamente e '+(l.anual?'o lembrete passa para '+fmtBR(mvLembProx(l))+' (repete todo ano).':'o lembrete sai da lista, pois não se repete.');fg.parentNode.insertBefore(b,fg);
+    const v=f.g('valor');if(v)setTimeout(()=>{try{v.focus()}catch(e){}},50)}}
   // V111: combustível, rótulos e categorias seguem a motorização do veículo escolhido
   const rebCat=()=>{const sel=f.g('cat'),nome=f.g('veiculo').value,at=sel.value,l=catsCusto(nome,r.cat);
     sel.innerHTML=comSep(l).map(o=>o===SEP_OP?'<hr>':`<option value="${esc(o)}">${esc(o==='Combustível'?(ehBikeV(nome)?'Recarga da bateria':'Combustível / Recarga'):catRot(o))}</option>`).join('');sel.value=l.includes(at)?at:l[0]};
@@ -7348,7 +7371,7 @@ const GUIA=[
    m:()=>'Meta do dia e do mês, card de Entregas, calendário, resultado líquido, R$/hora e R$/entrega'+rv('relatorios',', relatórios')+rv('impostos',' e Carnê-Leão (se a opção Enviar as entregas para o Carnê-Leão estiver ligada)')+'.',acts:[['＋ Entregas (lançar o dia)',()=>formIfood()],['⚡ Lançar o dia (iFood + 99Food)',()=>fecharDiaEnt()],['＋ Repasse semanal',()=>formRepasseIfood()]]},
  {t:'⛽ Custos do veículo',x:()=>bikeComumV()?`Lance tudo o que gasta com a bicicleta em <b>Custos &gt; ＋ Custos</b> (no computador, a tecla <b>L</b> abre o ＋ Custos). A caixa 🔎 do topo busca em todos os meses.<br><br><b>Manutenção:</b> pneu, câmara, corrente, freio, revisão. O km da bicicleta é opcional e serve para o custo por km.<br><br><b>Também entram:</b> parcela/aluguel, seguro e o que você usa para entregar: bag ou mochila térmica, celular e plano de dados e equipamento de proteção.${usoTrab()?`<br><br><b>Alimentação:</b> fica fora do custo da bicicleta${recVe('impostos')?', do Carnê-Leão':''} e do custo por km e aparece à parte no Resumo${recVe('relatorios')?' e nos Relatórios':''}.`:''}${nivelVe('pessoal')?`<br><br><b>Uso do gasto:</b> marque ${usoTrab()?'<b>Trabalho</b>, ':''}<b>Pessoal</b>, <b>Família</b> ou <b>Dividir</b> (com a porcentagem de cada um). Gastos antigos ficam sem marcação.`:''}<br><br>Se a sua bicicleta for elétrica, cadastre-a como elétrica em <b>⚙ Opções › Veículos</b>: a recarga da bateria passa a entrar em Custos.`:`Lance tudo o que gasta com o veículo em <b>Custos &gt; ＋ Custos</b> (no computador, a tecla <b>L</b> abre o ＋ Custos). A caixa 🔎 do topo busca em todos os meses.<br><br><b>Combustível e recarga:</b> informe os litros (ou kWh) e o km do veículo (ou o trip). Marque <b>Completou o tanque</b> ao encher até o topo: o app calcula o consumo e o custo por km. Km fora de ordem ou repetido gera um aviso antes de salvar.<br><br><b>Troca de óleo e revisão:</b> informe o km e o intervalo. O app calcula a próxima e avisa no sino quando faltar 10% do intervalo (mínimo 100 km). O km atual se atualiza sozinho; para corrigir, use <b>Corrigir km</b> no Painel. <b>Já troquei</b> ${recVe('reservas')?'pergunta se você quer abrir nova despesa programada ou só fechar o aviso':'encerra o aviso, sem lançar custo'}.<br><br><b>Também entram:</b> manutenção (com o km da próxima troca, para o alerta), parcela/aluguel, seguro, ${foraBR()?'imposto do veículo':'IPVA'}, lavagem e estacionamento.${usoTrab()?`<br><br><b>Alimentação:</b> fica fora do custo do veículo${recVe('impostos')?', do Carnê-Leão':''} e do custo por km e aparece à parte no Resumo${recVe('relatorios')?' e nos Relatórios':''}.`:''}${nivelVe('pessoal')?`<br><br><b>Uso do gasto:</b> marque ${usoTrab()?'<b>Trabalho</b>, ':''}<b>Pessoal</b>, <b>Família</b> ou <b>Dividir</b> (com a porcentagem de cada um). Gastos antigos ficam sem marcação.`:''}`,
    m:'Custos do veículo e comparação com o mês passado, resultado líquido, combustível, custo e lucro por km, alertas de manutenção.',acts:[['＋ Custos',()=>formCusto()]]},
- {get t(){return '🚗 '+mvNome()},rec:'pessoal',x:()=>bikeComumV()?`Aqui você vê quanto a bicicleta custa: no <b>mês</b>, por <b>dia</b>, por <b>km</b> ${usoTrab()?'e no total, com a divisão entre custos <b>fixos</b> (parcela ou aluguel, seguro) e <b>variáveis</b> (manutenção)':'e <b>acumulado</b>'}. O custo por km precisa de ao menos 2 leituras de km nos custos.<br><br><b>Trajetos da rotina:</b> toque em <b>＋ Trajeto</b>, escolha o tipo (casa ↔ trabalho, academia...), informe só o km de ida e <b>quantas vezes por semana</b> você faz; o app converte em dias por mês. <b>Cadastre uma vez: vale todo mês, sem lançar de novo.</b> O app mostra quanto cada trajeto custa por mês.<br><br><b>Lembretes:</b> seguro, revisão ou o que quiser, com repetição anual. A urgência aparece em cor e também em texto.${usoTrab()?`<br><br><b>Uso do veículo:</b> a proporção do mês entre trabalho, pessoal e família, pelo que você marcou em cada custo.`:''}`:`Aqui você vê quanto o veículo custa: no <b>mês</b>, por <b>dia</b>, por <b>km</b> ${usoTrab()?`e no total, com a divisão entre custos <b>fixos</b> (parcela, seguro, ${foraBR()?'imposto do veículo':'IPVA'}, estacionamento) e <b>variáveis</b> (combustível, manutenção)`:'e <b>acumulado</b>'}. O custo por km precisa de ao menos 2 leituras de km nos custos.<br><br><b>Trajetos da rotina:</b> toque em <b>＋ Trajeto</b>, escolha o tipo (casa ↔ trabalho, academia...), informe só o km de ida e <b>quantas vezes por semana</b> você faz; o app converte em dias por mês. <b>Cadastre uma vez: vale todo mês, sem lançar de novo.</b> O app mostra quanto cada trajeto custa por mês.<br><br><b>Viagens pessoais:</b> <b>＋ Simular</b> mostra quanto a viagem vai custar antes de viajar (informe as pessoas para ver o valor por pessoa). <b>＋ Registrar viagem feita</b> guarda o gasto e, se você quiser, lança pedágio, estacionamento e combustível em Custos. Se você já lança os abastecimentos, deixe o combustível desmarcado: ele já está no abastecimento e contaria duas vezes. O combustível vem estimado pelo seu consumo médio e você pode trocar pelo valor real. É só o seu custo, sem ganhos e sem divisão com passageiros.<br><br><b>Lembretes:</b> ${foraBR()?'imposto do veículo':'IPVA'}, seguro, revisão ou o que quiser, com repetição anual. ${(()=>{const L=[...(recVe('reservas')?['as despesas programadas']:[]),...(semMultasV()?[]:['a CNH']),'a revisão por km'],t=listaE(L);return t.charAt(0).toUpperCase()+t.slice(1)+(L.length>1?' aparecem sozinhas.':' aparece sozinha.')})()} A urgência aparece em cor e também em texto.${usoTrab()?`<br><br><b>Uso do veículo:</b> a proporção do mês entre trabalho, pessoal e família, pelo que você marcou em cada custo.`:''}`,
+ {get t(){return '🚗 '+mvNome()},rec:'pessoal',x:()=>bikeComumV()?`Aqui você vê quanto a bicicleta custa: no <b>mês</b>, por <b>dia</b>, por <b>km</b> ${usoTrab()?'e no total, com a divisão entre custos <b>fixos</b> (parcela ou aluguel, seguro) e <b>variáveis</b> (manutenção)':'e <b>acumulado</b>'}. O custo por km precisa de ao menos 2 leituras de km nos custos.<br><br><b>Trajetos da rotina:</b> toque em <b>＋ Trajeto</b>, escolha o tipo (casa ↔ trabalho, academia...), informe só o km de ida e <b>quantas vezes por semana</b> você faz; o app converte em dias por mês. <b>Cadastre uma vez: vale todo mês, sem lançar de novo.</b> O app mostra quanto cada trajeto custa por mês. Em <b>Faz esse trajeto desde</b> você pode informar uma data passada: os meses desde então já mostram o trajeto. Se a rotina mudar, edite e escolha <b>A rotina mudou</b>, com a data: os meses anteriores continuam com a rotina antiga. Para parar de contar, escolha <b>Encerrar este trajeto</b> e informe o último dia: o histórico fica em <b>Trajetos encerrados</b>, e o botão <b>Reabrir</b> volta a contar.<br><br><b>Lembretes:</b> seguro, revisão ou o que quiser, com repetição anual. Escolha a categoria do custo. Quando pagar, toque em <b>Lançar</b>: o custo entra na aba <b>Custos</b> e o lembrete passa para o próximo ano (ou sai da lista, se não se repete). Os que vencem em até 30 dias aparecem no sino${recVe('agenda')?' e na Agenda':''}. A urgência aparece em cor (vermelho com ⚠ até 15 dias, amarelo até 30) e também em texto.<br><br><b>Blocos:</b> Trajetos, Viagens e Lembretes abrem e fecham ao tocar no título, que já mostra um resumo (quantos são, valor do mês, o que vence). Ao entrar, só os Lembretes ficam abertos por padrão.${usoTrab()?`<br><br><b>Uso do veículo:</b> a proporção do mês entre trabalho, pessoal e família, pelo que você marcou em cada custo.`:''}`:`Aqui você vê quanto o veículo custa: no <b>mês</b>, por <b>dia</b>, por <b>km</b> ${usoTrab()?`e no total, com a divisão entre custos <b>fixos</b> (parcela, seguro, ${foraBR()?'imposto do veículo':'IPVA'}, estacionamento) e <b>variáveis</b> (combustível, manutenção)`:'e <b>acumulado</b>'}. O custo por km precisa de ao menos 2 leituras de km nos custos.<br><br><b>Trajetos da rotina:</b> toque em <b>＋ Trajeto</b>, escolha o tipo (casa ↔ trabalho, academia...), informe só o km de ida e <b>quantas vezes por semana</b> você faz; o app converte em dias por mês. <b>Cadastre uma vez: vale todo mês, sem lançar de novo.</b> O app mostra quanto cada trajeto custa por mês. Em <b>Faz esse trajeto desde</b> você pode informar uma data passada: os meses desde então já mostram o trajeto. Se a rotina mudar, edite e escolha <b>A rotina mudou</b>, com a data: os meses anteriores continuam com a rotina antiga. Para parar de contar, escolha <b>Encerrar este trajeto</b> e informe o último dia: o histórico fica em <b>Trajetos encerrados</b>, e o botão <b>Reabrir</b> volta a contar.<br><br><b>Viagens pessoais:</b> <b>＋ Simular</b> mostra quanto a viagem vai custar antes de viajar (informe as pessoas para ver o valor por pessoa). <b>＋ Registrar viagem feita</b> guarda o gasto e, se você quiser, lança pedágio, estacionamento e combustível em Custos. Se você já lança os abastecimentos, deixe o combustível desmarcado: ele já está no abastecimento e contaria duas vezes. O combustível vem estimado pelo seu consumo médio e você pode trocar pelo valor real. É só o seu custo, sem ganhos e sem divisão com passageiros. A lista mostra 5 viagens, com as planejadas primeiro; toque em <b>Mostrar mais</b> para ver as outras.<br><br><b>Lembretes:</b> ${foraBR()?'imposto do veículo':'IPVA'}, seguro, revisão ou o que quiser, com repetição anual. ${(()=>{const L=[...(recVe('reservas')?['as despesas programadas']:[]),...(semMultasV()?[]:['a CNH']),'a revisão por km'],t=listaE(L);return t.charAt(0).toUpperCase()+t.slice(1)+(L.length>1?' aparecem sozinhas.':' aparece sozinha.')})()} Escolha a categoria do custo. Quando pagar, toque em <b>Lançar</b>: o custo entra na aba <b>Custos</b> e o lembrete passa para o próximo ano (ou sai da lista, se não se repete). Os que vencem em até 30 dias aparecem no sino${recVe('agenda')?' e na Agenda':''}. A urgência aparece em cor (vermelho com ⚠ até 15 dias, amarelo até 30) e também em texto.<br><br><b>Blocos:</b> Trajetos, Viagens e Lembretes abrem e fecham ao tocar no título, que já mostra um resumo (quantos são, valor do mês, o que vence). Ao entrar, só os Lembretes ficam abertos por padrão.${usoTrab()?`<br><br><b>Uso do veículo:</b> a proporção do mês entre trabalho, pessoal e família, pelo que você marcou em cada custo.`:''}`,
    m:()=>recVe('corridas')?'Nada: o '+mvNome()+' só lê os custos. A parte de trabalho dos custos marcados entra no resultado do Painel.':'É a base do seu Painel: custo do mês, por dia e por km.',acts:[['🚗 Abrir Meu veículo',()=>{UI.tab='meuveiculo';render()}]]},
  {t:'🚨 Multas',on:()=>!semMultasV(),x:`Lance cada multa na aba <b>Multas</b>, com data, descrição, pontuação e vencimento. Hora, local e velocidades são opcionais. O <b>Responsável pela Infração</b> vem com o seu nome e pode ser trocado. Ao preencher a data de pagamento, ela entra sozinha nos custos do mês.<br><br><b>Prazos:</b> com o vencimento preenchido, multa vencida ou que vence em até 15 dias gera uma faixa de alerta no topo (vermelha se já venceu, amarela se vai vencer). Nas em aberto, <b>✓ Paguei</b> já preenche a data de hoje e o valor.<br><br><b>Pontos:</b> o card mostra os pontos e o limite (por exemplo, <b>14 / 40 pts</b>), conforme o seu perfil (EAR e gravíssimas). Para outro condutor, vale a regra geral do CTB pelas gravíssimas dele (com EAR, o limite é 40).<br><br>⚠ ${TXT_SEM_ORGAO}`,
    m:'Pontos da CNH, alertas de vencimento e de limite de pontos, custos do mês (quando paga).',acts:[['＋ Multas',()=>formMulta()]]},
@@ -7586,6 +7609,9 @@ function agEventos(a,b){const out=[];
 function agAuto(a,b){const out=[],hj=hoje();
   const c=cfg().cnh;if(c&&c.validade&&c.validade>=a&&c.validade<=b)out.push({dia:c.validade,t:'🪪 CNH vence',tab:'cnh'});
   try{const ano=+mesAtual().slice(0,4);if(!recOff('impostos'))[ano-1,ano,ano+1].forEach(an=>linhasAno(an).forEach(l=>{if(l.darf>0&&!l.reg.pago&&l.venc>=a&&l.venc<=b)out.push({dia:l.venc,t:'🧾 DARF de '+mesNome(l.ym)+' · '+brl(l.darf),tab:'impostos'})}))}catch(e){}
+  if(recVe('pessoal'))(cfg().lembretes||[]).forEach(l=>{if(!l.data)return;const nm='🔔 '+l.nome+(l.veiculo?' · '+l.veiculo:'');
+    if(l.anual){for(let y=+a.slice(0,4);y<=+b.slice(0,4);y++){const d=y+l.data.slice(4);if(d>=l.data&&d>=a&&d<=b)out.push({dia:d,t:nm,tab:'meuveiculo'})}}
+    else if(l.data>=a&&l.data<=b)out.push({dia:l.data,t:nm,tab:'meuveiculo'})}); // V165: lembretes cadastrados em Meu veículo
   S.tb_multas.filter(r=>!r.pagto&&dataIso(r.venc)&&r.venc>=a&&r.venc<=b).forEach(r=>out.push({dia:r.venc,t:'🚨 Multa vence · '+brl(r.vDesc??r.vOrig)+' · '+r.motivo,tab:'multas'}));
   if(!recOff('reservas'))reservas().forEach(r=>rvParc(r).forEach((p,k,A)=>{if(!p.pago&&p.venc>=a&&p.venc<=b)out.push({dia:p.venc,t:'📅 '+r.nome+(A.length>1?' ('+(k+1)+'/'+A.length+')':'')+' · '+brl(p.valor),tab:'reservas'})}));
   return out}
@@ -8197,21 +8223,50 @@ function mvUsoHtml(ym){
   return `<div class="card"><h2>Uso do veículo</h2>${(usoTrab()||U.t>0)?lin('💼','Trabalho',U.t):''}${lin('👤','Pessoal',U.p)}${lin('🏠','Família',U.f)}
     ${U.sem>0?`<div class="small muted">Sem marcação: ${brl(U.sem)} (fora da proporção). Abra o custo e marque o uso.</div>`:''}
     ${usoTrab()?`<div class="small muted" style="margin-top:6px">A parte de trabalho entra no custo do seu trabalho no Painel.${recVe('impostos')?' Para o que vale no Carnê-Leão, confirme com o seu Contador.':''}</div>`:''}</div>`}
+// V165: blocos de Meu veículo que abrem e fecham (o estado fica só neste aparelho; Lembretes abre por padrão)
+const MVB_PAD={trajetos:0,viagens:0,lembretes:1};
+function mvBlocoAb(id){try{const o=JSON.parse(localStorage.getItem('rq_mvb')||'{}');return id in o?!!o[id]:!!MVB_PAD[id]}catch(e){return !!MVB_PAD[id]}}
+function mvBlocoSet(id,v){try{const o=JSON.parse(localStorage.getItem('rq_mvb')||'{}');o[id]=v?1:0;localStorage.setItem('rq_mvb',JSON.stringify(o))}catch(e){}}
+function mvColapsa(id,html,res){const ab=mvBlocoAb(id),m=html.match(/^(<div class="card"[^>]*>)(<div style="display:flex[^>]*>)([\s\S]*?)<\/div>([\s\S]*)<\/div>$/);if(!m)return html;
+  const hd=m[3].replace('<span style="flex:1"></span>','').replace(/<button class="btn sm" data-mv="(novo-trajeto|novo-lembrete)">＋ (Trajeto|Lembrete)<\/button>/,(_,a,t)=>`<button type="button" class="btn sm mvPl" data-mv="${a}" aria-label="Novo ${t.toLowerCase()}"><span aria-hidden="true">＋</span><span class="mvbTx"> ${t}</span></button>`).replace(/<h2 style="margin:0">([\s\S]*?)<\/h2>/,(_,t)=>`<button type="button" class="mvbT" data-mv="tg:${id}" aria-expanded="${ab}" style="background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;text-align:left"><span class="mvbC" aria-hidden="true" style="color:#2f6df6;font-weight:700;width:14px">${ab?'▾':'▸'}</span><h2 style="margin:0">${t}</h2></button><span class="small muted mvbR" style="flex:1 1 120px">${res}</span>`);
+  return `${m[1]}${m[2].replace('<div ','<div class="mvbH" ')}${hd}</div><div class="mvbB${ab?'':' hidden'}" style="margin-top:12px">${m[4]}</div></div>`}
 // ---- trajetos
 const mvTrajetos=()=>cfg().trajetos||[];
+const TJ_DIAS=[['1×',4],['2×',9],['3×',13],['4×',17],['5×',22],['6×',26],['Todo dia',30]];
+const tjFreq=d=>{const x=TJ_DIAS.find(y=>y[1]===+d);return x?(x[0]==='Todo dia'?'todo dia':x[0]+' por semana')+' ('+d+' dias por mês)':d+' dias por mês'};
+// V165: versões do trajeto (a rotina muda; os meses anteriores continuam com a rotina que valia). Sem "hist", vale uma versão só, desde o cadastro
+const mvTrajVers=t=>(t.hist&&t.hist.length?t.hist:[{de:t.desde||'',km:t.km,ida:t.ida,volta:t.volta,dias:t.dias}]).slice().sort((a,b)=>String(a.de).localeCompare(String(b.de)));
+const mvUltDia=ym=>ym+'-'+String(new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate()).padStart(2,'0');
+function mvTrajMes(t,ym){const V=mvTrajVers(t),fim=mvUltDia(ym),ini=ym+'-01',D=+fim.slice(8),ate=t.ate||'';let i=-1;V.forEach((x,k)=>{if(!x.de||x.de<=fim)i=k});if(i<0)return null;if(ate&&ate<ini)return null;
+  const c=mvCustoKm([t.veiculo]);let mes=0;
+  for(let k=0;k<=i;k++){const s=(k===0||V[k].de<=ini)?1:+V[k].de.slice(8),e=k<i?(V[k+1].de<=ini?0:+V[k+1].de.slice(8)-1):(ate&&ate<=fim?+ate.slice(8):D),n=Math.max(0,e-s+1);mes+=(+V[k].km||0)*(+V[k].dias||0)*n/D}
+  return{v:V[i],i,prev:i>0?V[i-1]:null,c:c?c.v:null,mes:c?c.v*mes:null}}
 function formTrajeto(r){
   if(!(r&&r.id)&&semVeiculo())return;
   r=r||{nome:'',veiculo:(UI.mv&&VEICS().includes(UI.mv)?UI.mv:cfg().veiculoPadrao)||VEICS()[0]||'',dias:22};
   // V129: escolha por toque — tipo de trajeto, km só de ida (a volta é marcada) e dias por mês em atalhos; "Outro" libera a digitação
-  const NOMES=['Casa ↔ Trabalho','Casa ↔ Escola','Academia','Mercado','Esporte'],DIAS=[['1×',4],['2×',9],['3×',13],['4×',17],['5×',22],['6×',26],['Todo dia',30]];
+  const NOMES=['Casa ↔ Trabalho','Casa ↔ Escola','Academia','Mercado','Esporte'],DIAS=TJ_DIAS;
   const temIda=r.ida!=null,ida0=temIda?r.ida:r.km,volta0=temIda?!!r.volta:false;
   let nomeSel=r.nome?(NOMES.includes(r.nome)?r.nome:'Outro'):'',diasOutro=!!r.id&&!DIAS.some(d=>d[1]===+r.dias),volta=r.id?volta0:true;
+  const tjEnc=!!(r.id&&r.ate&&r.ate<hoje());let tjModo=tjEnc?'corrigir':'mudou';
   const f=openForm({titulo:r.id?'Editar trajeto':'Novo trajeto',sub:'Um percurso que você faz sempre, como levar os filhos à escola ou ir ao trabalho. O Rodaliq calcula quanto ele custa por mês. Cadastre uma vez: vale todo mês, sem lançar de novo.',
     campos:[{k:'nome',l:'Nome do trajeto',t:'text',req:1,full:1,ph:'Ex.: Casa → escola → casa'},{k:'veiculo',l:'Veículo',t:'select',op:VEICS()},
       {k:'ida',l:'Km de ida',t:'num',req:1,calc:1,help:'Digite só a ida. Se tiver paradas, toque em 🧮 para somar os trechos.'},{k:'dias',l:'Dias por mês',t:'int',req:1,help:'Quantos dias no mês você faz esse trajeto.'}],
-    val:Object.assign({},r,{ida:ida0}),onSave:o=>{const nome=String(o.nome||'').trim();if(!nome)return 'Escolha o trajeto ou dê um nome a ele.';if(!o.veiculo)return 'Cadastre o veículo para salvar o trajeto.';if(!(o.ida>0))return 'Informe os km de ida.';if(!(o.dias>0))return 'Informe quantos dias por mês.';
-      const l=cfg().trajetos||(cfg().trajetos=[]),reg={id:r.id||uid('tj'),nome,veiculo:o.veiculo,km:o.ida*(volta?2:1),ida:o.ida,volta,dias:o.dias},i=l.findIndex(x=>x.id===reg.id);if(i>=0)l[i]=reg;else l.push(reg);
-      rastro('salvou:meuveiculo');salvar('tb_config');render()},
+    val:Object.assign({},r,{ida:ida0}),onSave:(o,ov)=>{const nome=String(o.nome||'').trim();if(!nome)return 'Escolha o trajeto ou dê um nome a ele.';if(!o.veiculo)return 'Cadastre o veículo para salvar o trajeto.';if(!(o.ida>0))return 'Informe os km de ida.';if(!(o.dias>0))return 'Informe quantos dias por mês.';
+      const l=cfg().trajetos||(cfg().trajetos=[]),ver={km:o.ida*(volta?2:1),ida:o.ida,volta,dias:o.dias},orig=r.id?(l.find(x=>x.id===r.id)||r):null,q=id=>(document.getElementById(id)||{}).value||'',fimOk=()=>{try{const sb=ov&&ov.querySelector('button[type=submit]');if(sb){sb.disabled=true;sb.textContent='Salvando…'}}catch(e){}mvBlocoSet('trajetos',1);rastro('salvou:meuveiculo');salvar('tb_config');render();toast('Trajeto salvo')};
+      // V165: encerrar o trajeto (o histórico fica; depois do último dia ele deixa de contar)
+      if(orig&&tjModo==='encerrar'){const fim=q('tjFim');if(!fim)return 'Informe o último dia do trajeto.';if(fim>hoje())return 'O último dia não pode ser uma data futura.';const U=mvTrajVers(orig),u=U[U.length-1];if(u.de&&fim<u.de)return 'O último dia precisa ser a partir de '+fmtBR(u.de)+', quando começou a rotina atual.';orig.ate=fim;return fimOk()}
+      let desde=null,ate=null;
+      if(!orig||tjModo==='corrigir'){desde=q('tjDesde');if(!desde)return 'Informe desde quando você faz esse trajeto.';if(desde>hoje())return 'O início não pode ser uma data futura.';const sel=q('tjAteSel');ate=sel==='d'?q('tjAte'):'';if(sel==='d'&&!ate)return 'Escolha a data do fim ou deixe “Sem fim”.';if(ate>hoje())return 'A data do fim não pode ser futura.';if(ate&&ate<desde)return 'A data do fim precisa ser igual ou depois do início ('+fmtBR(desde)+').'}
+      const reg=Object.assign({},orig?JSON.parse(JSON.stringify(orig)):{desde:hoje()},{id:r.id||uid('tj'),nome,veiculo:o.veiculo},ver);delete reg.hist;
+      if(desde!==null){reg.desde=desde;if(ate)reg.ate=ate;else delete reg.ate}
+      if(orig){const V=mvTrajVers(orig).map(x=>Object.assign({},x)),ult=V[V.length-1],igual=ult.km===ver.km&&+ult.dias===+ver.dias&&!!ult.volta===!!ver.volta&&ult.ida===ver.ida;
+        if(tjModo==='mudou'&&!igual){const de=q('tjDe');if(!de)return 'Informe a data em que a rotina mudou.';if(de>hoje())return 'A data não pode ser futura.';if(ult.de&&de<=ult.de)return 'A data precisa ser depois de '+fmtBR(ult.de)+', quando começou a versão atual do trajeto. Se foi só um erro de digitação, escolha “Só corrigir um erro de digitação”.';if(orig.ate&&de>orig.ate)return 'A data precisa ser até '+fmtBR(orig.ate)+', último dia do trajeto.';V.push(Object.assign({de},ver))}
+        else Object.assign(ult,ver);
+        if(desde!==null){if(V.length>1&&desde>=V[1].de)return 'O início precisa ser antes de '+fmtBR(V[1].de)+', quando a rotina mudou.';if(ate&&ate<ult.de)return 'O fim precisa ser a partir de '+fmtBR(ult.de)+', quando começou a rotina atual.';V[0].de=desde}
+        if(V.length>1||(orig.hist&&orig.hist.length))reg.hist=V}
+      const i=l.findIndex(x=>x.id===reg.id);if(i>=0)l[i]=reg;else l.push(reg);
+      fimOk()},
     onDel:r.id?()=>{cfg().trajetos=mvTrajetos().filter(x=>x.id!==r.id);salvar('tb_config');render()}:null});
   try{const mod=f.ov.querySelector('.modal'),fg=mod.querySelector('.fgrid'),W=k=>mod.querySelector('[data-w='+k+']');
     const chips=(id,rot)=>{const d=document.createElement('div');d.className='full';d.id=id;d.style.marginTop='10px';d.innerHTML=`<label class="small" style="display:block;font-weight:700;margin-bottom:6px">${rot}</label><div class="tjCh" style="display:flex;flex-wrap:wrap;gap:7px"></div>`;return d};
@@ -8219,6 +8274,27 @@ function formTrajeto(r){
     const cN=chips('tjN','Qual é o trajeto?'),cD=chips('tjD','Quantas vezes por semana?');fg.insertBefore(cN,W('nome'));fg.insertBefore(cD,W('dias'));
     const volEl=document.createElement('div');volEl.className='full';volEl.innerHTML=`<label style="display:flex;gap:8px;align-items:center;font-weight:600;cursor:pointer"><input type="checkbox" id="tjVolta"${volta?' checked':''} style="width:20px;height:20px"> Faço a volta pelo mesmo caminho (conta 2×)</label><div class="small muted" id="tjDia"></div>`;fg.insertBefore(volEl,cD);
     const pv=document.createElement('div');pv.className='small';pv.style.cssText='margin:6px 0;font-weight:600;background:var(--blueSoft,#eef4ff);border-radius:10px;padding:10px';fg.appendChild(pv);
+    // V165: campo de data com o calendário do app (até hoje, sem data futura)
+    const dtF=(id,val,oc)=>`<div class="kmRow"${oc?' style="margin-top:6px;display:none" id="'+id+'W"':''}><input class="inp" type="date" id="${id}" value="${val||''}" max="${hoje()}"><button type="button" class="kmBtn" data-cal2="${id}" title="Abrir o calendário" aria-label="Abrir o calendário">\u{1F4C5}</button></div>`;
+    const calBind=root=>root.querySelectorAll('[data-cal2]').forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.cal2);if(el){el.focus();abreCal(el)}});
+    // V165: início e fim do trajeto
+    const perHtml=(d0,a0)=>`<div style="display:flex;flex-wrap:wrap;gap:12px"><div style="flex:1 1 170px"><label class="small" for="tjDesde" style="font-weight:600;display:block">Faz esse trajeto desde</label>${dtF('tjDesde',d0)}<div class="small muted" style="margin-top:4px">Pode ser uma data passada: os meses desde então passam a mostrar o trajeto.</div></div><div style="flex:1 1 170px"><label class="small" for="tjAteSel" style="font-weight:600;display:block">Até</label><select class="inp" id="tjAteSel"><option value=""${a0?'':' selected'}>Sem fim</option><option value="d"${a0?' selected':''}>Escolher uma data</option></select>${dtF('tjAte',a0,1)}<div class="small muted" style="margin-top:4px">Escolha “Sem fim” se você ainda faz. Para encerrar depois, edite o trajeto.</div></div></div>`;
+    const perBind=box=>{const sel=box.querySelector('#tjAteSel'),dt=box.querySelector('#tjAte'),w=box.querySelector('#tjAteW');w.style.display=sel.value==='d'?'':'none';sel.addEventListener('change',()=>{w.style.display=sel.value==='d'?'':'none';if(sel.value==='d'&&!dt.value)dt.value=hoje()});try{dmEnh(box.querySelector('#tjDesde'));dmEnh(dt)}catch(e){}calBind(box)};
+    const desde0=r.id?(mvTrajVers(r)[0].de||r.desde||hoje()):hoje();
+    if(!r.id){const pb=document.createElement('div');pb.className='full';pb.style.marginTop='10px';pb.innerHTML=perHtml(desde0,'');fg.insertBefore(pb,pv);perBind(pb)}
+    else if(tjEnc){const md=document.createElement('div');md.className='full';md.style.marginTop='10px';
+      md.innerHTML=`<div class="small" style="font-weight:600;margin-bottom:6px">Este trajeto foi encerrado em ${fmtBR(r.ate)}. Para voltar a contar, escolha “Sem fim” em “Até” (ou use o botão Reabrir na lista).</div><div id="tjPer">${perHtml(desde0,r.ate)}</div>`;
+      fg.insertBefore(md,pv);perBind(md)}
+    else{const md=document.createElement('div');md.className='full';md.style.marginTop='10px';
+      md.innerHTML=`<label class="small" style="display:block;font-weight:700;margin-bottom:6px">O que você está fazendo?</label>
+      <label style="display:block;font-weight:600;cursor:pointer;margin-bottom:8px"><input type="radio" name="tjModo" value="mudou" checked style="width:18px;height:18px;vertical-align:middle"> A rotina mudou<span class="small muted" style="display:block;font-weight:400;margin-left:26px">Cria uma versão nova do trajeto. Os meses anteriores continuam com a rotina antiga.</span></label>
+      <div id="tjDeBox" style="margin:0 0 8px 26px"><label class="small" for="tjDe" style="font-weight:600">Vale a partir de</label>${dtF('tjDe',hoje())}</div>
+      <label style="display:block;font-weight:600;cursor:pointer;margin-bottom:8px"><input type="radio" name="tjModo" value="corrigir" style="width:18px;height:18px;vertical-align:middle"> Só corrigir um erro de digitação<span class="small muted" style="display:block;font-weight:400;margin-left:26px">Corrige a versão atual, sem criar versão nova. Aqui você também pode ajustar as datas de início e fim.</span></label>
+      <div id="tjPer" style="margin:0 0 8px 26px;display:none">${perHtml(desde0,r.ate||'')}</div>
+      <label style="display:block;font-weight:600;cursor:pointer"><input type="radio" name="tjModo" value="encerrar" style="width:18px;height:18px;vertical-align:middle"> Encerrar este trajeto<span class="small muted" style="display:block;font-weight:400;margin-left:26px">Mantém o histórico e o trajeto deixa de contar depois do último dia. Km e dias não mudam.</span></label>
+      <div id="tjFimBox" style="margin:8px 0 0 26px;display:none"><label class="small" for="tjFim" style="font-weight:600">Último dia</label>${dtF('tjFim',hoje())}</div>`;
+      fg.insertBefore(md,pv);try{dmEnh(md.querySelector('#tjDe'));dmEnh(md.querySelector('#tjFim'))}catch(e){}calBind(md);perBind(md.querySelector('#tjPer'));
+      md.addEventListener('change',e=>{if(e.target.name==='tjModo'){tjModo=e.target.value;md.querySelector('#tjDeBox').style.display=tjModo==='mudou'?'':'none';md.querySelector('#tjPer').style.display=tjModo==='corrigir'?'':'none';md.querySelector('#tjFimBox').style.display=tjModo==='encerrar'?'':'none'}})}
     const nI=()=>f.g('nome'),dI=()=>f.g('dias');nI().removeAttribute('required');dI().removeAttribute('required');
     const draw=()=>{cN.querySelector('.tjCh').innerHTML=NOMES.map(n=>bt(n,nomeSel===n,'data-n="'+n+'"')).join('')+bt('✎ Outro',nomeSel==='Outro','data-n="Outro"');
       W('nome').classList.toggle('hidden',nomeSel!=='Outro');
@@ -8231,12 +8307,24 @@ function formTrajeto(r){
     cD.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;if(b.dataset.d==='o'){diasOutro=true;draw();dI().focus()}else{diasOutro=false;dI().value=b.dataset.d;draw()}});
     volEl.querySelector('#tjVolta').addEventListener('change',e=>{volta=e.target.checked;calc()});
     fg.addEventListener('input',calc);fg.addEventListener('change',calc);draw()}catch(e){console.error(e)}}
-function mvTrajetosHtml(){
-  const L=mvTrajetos().filter(t=>mvFv(t)),ck=v=>{const c=mvCustoKm([v]);return c?c.v:null};
-  let h=`<div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><h2 style="margin:0">Trajetos da rotina</h2><span style="flex:1"></span><button class="btn sm" data-mv="novo-trajeto">＋ Trajeto</button></div><div class="small muted" style="margin-bottom:8px">Cadastre uma vez: o trajeto vale para todos os meses, sem lançar de novo. Edite só se a rotina mudar.</div>`;
+function mvTrajetosHtml(ym){ym=ym||UI.mes;const L=mvTrajetos().filter(t=>mvFv(t)),tot=sum(L.map(t=>mvTrajMes(t,ym)).filter(m=>m&&m.mes!=null),m=>m.mes);
+  return mvColapsa('trajetos',mvTrajetosHtml0(ym),L.length?L.length+(tot>0?' · '+brl(tot)+'/mês':''):'nenhum ainda')}
+function mvTrajetosHtml0(ym){
+  ym=ym||UI.mes;const L=mvTrajetos().filter(t=>mvFv(t));
+  let h=`<div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><h2 style="margin:0">Trajetos da rotina</h2><span style="flex:1"></span><button class="btn sm" data-mv="novo-trajeto">＋ Trajeto</button></div><div class="small muted" style="margin-bottom:8px">Vale todo mês. Se a rotina mudar, edite e escolha “A rotina mudou”.</div>`;
   if(!L.length)return h+`<div class="small muted">Cadastre os trajetos que você repete (escola, trabalho) para ver quanto cada um custa por mês.</div></div>`;
-  L.forEach(t=>{const c=ck(t.veiculo),mes=c?c*t.km*t.dias:null;
-    h+=`<div class="row" style="cursor:pointer" data-mv="ed-trajeto:${esc(t.id)}"><div class="main"><b>${esc(t.nome)}</b><br><span class="small muted">${fmtNum(t.km)} km por dia · ${t.dias} dias por mês · ${esc(t.veiculo)}</span></div><div class="num" style="text-align:right"><b>${mes!=null?brl(mes)+'/mês':'—'}</b>${c?`<br><span class="small muted">${brl(c)} por km</span>`:`<br><span class="small muted">precisa do km do veículo</span>`}</div></div>`+mvAcoes('trajeto',t.id,t.nome)});
+  const fora=[],enc=[],ini=ym+'-01';
+  L.forEach(t=>{if(t.ate&&t.ate<ini){enc.push(t);return}const m=mvTrajMes(t,ym);if(!m){fora.push(t.nome);return}
+    const v=m.v,c=m.c;let faixa='';
+    if(m.prev){const p=m.prev,mud=[];if(+p.dias!==+v.dias)mud.push(tjFreq(v.dias)+' (antes '+tjFreq(p.dias)+')');if(+p.km!==+v.km)mud.push(fmtNum(v.km)+' km por dia (antes '+fmtNum(p.km)+')');
+      const dif=c?c*((+v.km||0)*(+v.dias||0)-(+p.km||0)*(+p.dias||0)):null;
+      if(mud.length)faixa=`<div class="small" style="flex:0 0 100%;box-sizing:border-box;margin:0;padding:8px 10px;border-radius:10px;background:#e8f6ee;color:#14532d">Desde ${fmtBR(v.de)}: ${mud.join(' · ')}${dif?` · ${brl(Math.abs(dif))} ${dif<0?'a menos':'a mais'} por mês`:''}</div>`}
+    h+=`<div class="row"><div class="main"><b>${esc(t.nome)}</b><br><span class="small muted">${fmtNum(v.km)} km por dia · ${tjFreq(v.dias)} · ${esc(t.veiculo)}${t.ate?(t.ate<hoje()?' · <b>encerrado em '+fmtBR(t.ate)+'</b>':' · até '+fmtBR(t.ate)):''}</span></div><div class="num" style="text-align:right"><b>${m.mes!=null?brl(m.mes)+'/mês':'—'}</b>${c?`<br><span class="small muted">${brl(c)} por km</span>`:`<br><span class="small muted">precisa do km do veículo</span>`}</div>${mvAcoes('trajeto',t.id,t.nome,1)}${faixa}</div>`});
+  if(enc.length)h+=`<details class="mvEnc" style="margin-top:10px;border-top:1px solid var(--line)"><summary style="cursor:pointer;padding:10px 0;font-weight:700">Trajetos encerrados (${enc.length})<span class="small muted" style="display:block;font-weight:400">Não contam em ${mesNome(ym)}. Toque para ver.</span></summary>${enc.map(t=>{const V=mvTrajVers(t),u=V[V.length-1],i0=(V[0].de||t.desde||t.ate).slice(0,7),i1=t.ate.slice(0,7),ms=[];for(let y=+i0.slice(0,4),mm=+i0.slice(5,7);y*12+mm<=+i1.slice(0,4)*12+ +i1.slice(5,7)&&ms.length<240;mm++){if(mm>12){mm=1;y++}ms.push(y+'-'+String(mm).padStart(2,'0'))}
+      const vs=ms.map(x=>mvTrajMes(t,x)).filter(m=>m&&m.mes!=null),med=vs.length?sum(vs,m=>m.mes)/vs.length:null;
+      return `<div class="row"><div class="main"><b>${esc(t.nome)}</b> <span class="small" style="padding:2px 8px;border-radius:999px;background:var(--line,#e8ecf4);font-weight:600">encerrado em ${fmtBR(t.ate)}</span><br><span class="small muted">${V[0].de?fmtBR(V[0].de)+' a '+fmtBR(t.ate)+' · ':''}última rotina: ${fmtNum(u.km)} km por dia · ${tjFreq(u.dias)} · ${esc(t.veiculo)}</span></div><div class="num" style="text-align:right">${med!=null?`<b>≈ ${brl(med)}/mês</b><br><span class="small muted">média do período, estimada</span>`:'<span class="small muted">sem estimativa</span>'}</div>${mvAcoes('trajeto',t.id,t.nome,1,`<button type="button" class="btn sec sm" data-mv="reabrir-trajeto:${esc(t.id)}" aria-label="Reabrir o trajeto ${esc(t.nome)}">Reabrir</button>`)}</div>`}).join('')}</details>`;
+  if(fora.length)h+=`<div class="small muted" style="margin-top:6px">Em ${mesNome(ym)} (antes do cadastro) ${fora.length===1?'o trajeto':'os trajetos'} <b>${fora.map(esc).join(', ')}</b> não ${fora.length===1?'aparece':'aparecem'}.</div>`;
+  if(ym<mesAtual()&&fora.length+enc.length<L.length)h+=`<div class="small muted" style="margin-top:6px">O valor em reais usa o custo por km atual e vem como estimativa.</div>`;
   return h+'</div>'}
 // ---- viagens pessoais
 const mvViagens=()=>cfg().viagens||[];
@@ -8278,7 +8366,7 @@ function formViagem(r,modo){
         if(lanc){const base={data:o.data,veiculo:o.veiculo,uso,obs:'Viagem: '+nome};
           [['Combustível',reg.comb,'Combustível da viagem'+(reg.combEst?' (estimado)':''),lancC],['Estacionamento',reg.ped,'Pedágio e estacionamento da viagem',lancP],['Outros',reg.outros,'Outros gastos da viagem',lancP]].forEach(([cat,v,desc,on])=>{if(on&&v>0){const id=uid('k');reg.custoIds.push(id);upsert('tb_custos',Object.assign({id,cat,valor:v,desc:desc+' · '+nome},base))}})}}
       if(i>=0)l[i]=reg;else l.push(reg);
-      rastro('salvou:meuveiculo');salvar('tb_config');render();toast(modo==='plan'?'Viagem planejada salva':lanc?'Viagem salva e lançada em Custos':'Viagem salva')},
+      mvBlocoSet('viagens',1);rastro('salvou:meuveiculo');salvar('tb_config');render();toast(modo==='plan'?'Viagem planejada salva':lanc?'Viagem salva e lançada em Custos':'Viagem salva')},
     onDel:r.id?async()=>{await viagemApagaCustos(r);cfg().viagens=mvViagens().filter(x=>x.id!==r.id);salvar('tb_config');render()}:null});
   try{const mod=f.ov.querySelector('.modal'),fg=mod.querySelector('.fgrid'),W=k=>mod.querySelector('[data-w='+k+']'),h2=mod.querySelector('h2'),sub=mod.querySelector('form>.small.muted'),sv=mod.querySelector('button[type=submit]');
     const sw=document.createElement('div');sw.className='full';fg.insertBefore(sw,W('nome'));
@@ -8306,16 +8394,18 @@ function formViagem(r,modo){
     lancEl.querySelector('#vgLancC').addEventListener('change',()=>{cMan=true;calc()});
     fg.addEventListener('change',e=>{if(e.target===f.g('veiculo')&&!cMan&&inicial)lancEl.querySelector('#vgLancC').checked=!logaAbast(f.g('veiculo').value)});
     fg.addEventListener('input',calc);fg.addEventListener('change',calc);pinta()}catch(e){console.error(e)}}
-function mvViagensHtml(){
-  const L=mvViagens().filter(mvFv).sort((a,b)=>String(b.data).localeCompare(String(a.data)));
+function mvViagensHtml(ym){ym=ym||UI.mes;const L=mvViagens().filter(mvFv),mes=sum(L.filter(v=>v.status!=='plan'&&String(v.data).startsWith(ym)),v=>mvViagemTotal(v).total);
+  return mvColapsa('viagens',mvViagensHtml0(),L.length?L.length+' '+(L.length===1?'viagem':'viagens')+(mes>0?' · '+brl(mes)+' feitas em '+mesNome(ym).toLowerCase().replace(/ de /,'/'):''):'nenhuma ainda')}
+function mvViagensHtml0(){
+  const V0=mvViagens().filter(mvFv),L=[...V0.filter(v=>v.status==='plan').sort((a,b)=>String(a.data).localeCompare(String(b.data))),...V0.filter(v=>v.status!=='plan').sort((a,b)=>String(b.data).localeCompare(String(a.data)))],NV=Math.max(5,UI.mvVj||5); // V165: planejadas da mais próxima à mais distante, depois as feitas da mais recente à mais antiga
   let h=`<div class="card"><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap"><h2 style="margin:0">Viagens pessoais</h2><span style="flex:1"></span><button class="btn sec sm" data-mv="simular-viagem">＋ Simular</button><button class="btn sm" data-mv="nova-viagem">＋ Registrar viagem feita</button></div>
     <div class="small" style="background:var(--blueSoft,#eef4ff);border-radius:10px;padding:10px;margin:6px 0 8px;line-height:1.5"><b>Como usar</b><br>• <b>Custos:</b> o que você já pagou.${recVe('reservas')?'<br>• <b>Despesas programadas:</b> o que ainda vai pagar (IPVA, seguro, revisão).':''}<br>• <b>Viagens:</b> quanto custa uma viagem, simulada ou feita. Ao registrar uma viagem feita, você escolhe o que entra em Custos. Se já lança os abastecimentos, deixe o combustível de fora para não contar duas vezes.</div>`;
   if(!L.length)return h+`<div class="small muted">Vai viajar? Toque em “＋ Simular” para ver quanto vai custar. Já viajou? Registre a viagem feita. É só o seu custo: sem ganhos e sem divisão com passageiros.</div></div>`;
-  L.slice(0,8).forEach(v=>{const T=mvViagemTotal(v),pl=v.status==='plan',lc=mvCustosLanc(v).length;
-    h+=`<div class="row" style="cursor:pointer" data-mv="ed-viagem:${esc(v.id)}"><div class="main"><b>${esc(v.nome)}</b> <span class="tag ${pl?'a':'g'}">${pl?'📝 Planejada':'✔ Feita'}</span><br><span class="small muted">${fmtBR(v.data)} · ${fmtNum(v.km)} km · ${esc(v.veiculo)}${lc?' · lançada em Custos':''}</span></div><div class="num" style="text-align:right"><b>${pl?'≈ ':''}${brl(T.total)}</b><br><span class="small muted">${v.km?brl(T.total/v.km)+' por km':''}${v.pessoas>1?(v.km?' · ':'')+brl(T.total/v.pessoas)+' por pessoa':''}</span></div></div>
+  L.slice(0,NV).forEach(v=>{const T=mvViagemTotal(v),pl=v.status==='plan',lc=mvCustosLanc(v).length;
+    h+=`<div class="row"><div class="main"><b>${esc(v.nome)}</b> <span class="tag ${pl?'a':'g'}">${pl?'📝 Planejada':'✔ Feita'}</span><br><span class="small muted">${fmtBR(v.data)} · ${fmtNum(v.km)} km · ${esc(v.veiculo)}${lc?' · lançada em Custos':''}</span></div><div class="num" style="text-align:right"><b>${pl?'≈ ':''}${brl(T.total)}</b><br><span class="small muted">${v.km?brl(T.total/v.km)+' por km':''}${v.pessoas>1?(v.km?' · ':'')+brl(T.total/v.pessoas)+' por pessoa':''}</span></div></div>
       <div class="small muted" style="margin:-4px 0 6px 2px">Combustível ${brl(T.comb)}${T.ce||v.combEst?' (estimado)':''} · pedágio e estacionamento ${brl(v.ped||0)} · outros ${brl(v.outros||0)} · desgaste ${T.desg?brl(T.desg)+(T.auto?' (estimado)':''):'—'}</div>
-      <div class="mvAc" style="display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap;margin:2px 0 10px">${pl?`<button type="button" class="btn sm" data-mv="feita-viagem:${esc(v.id)}">✔ Marcar como feita</button>`:''}<button type="button" class="btn sec sm" data-mv="ed-viagem:${esc(v.id)}" aria-label="Editar ${esc(v.nome)}">✎ Editar</button><button type="button" class="btn sec sm" data-mv="ex-viagem:${esc(v.id)}" aria-label="Excluir ${esc(v.nome)}">🗑 Excluir</button></div>`});
-  return h+(L.length>8?`<div class="small muted">Mostrando as 8 mais recentes de ${L.length}.</div>`:'')+'</div>'}
+      <div class="mvAc">${pl?`<button type="button" class="btn sm" data-mv="feita-viagem:${esc(v.id)}">✔ Marcar como feita</button>`:''}<button type="button" class="btn sec sm mvIc" data-mv="ed-viagem:${esc(v.id)}" aria-label="Editar ${esc(v.nome)}" title="Editar">✎</button><button type="button" class="btn sec sm mvIc" data-mv="ex-viagem:${esc(v.id)}" aria-label="Excluir ${esc(v.nome)}" title="Excluir">🗑</button></div>`});
+  return h+(L.length>5?`<div style="display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:10px">${L.length>NV?`<button type="button" class="btn sec sm" data-mv="vj-mais">Mostrar mais (${L.length-NV} ${L.length-NV===1?'restante':'restantes'})</button>`:''}${NV>5?`<button type="button" class="btn sec sm" data-mv="vj-menos">Mostrar menos</button>`:''}</div><div class="small muted" style="text-align:center;margin-top:6px">Mostrando ${Math.min(NV,L.length)} de ${L.length}.</div>`:'')+'</div>'}
 // ---- depreciação (ajuste do veículo)
 function formMvAjuste(){
   if(semVeiculo())return;
@@ -8340,26 +8430,42 @@ function mvLembretes(){
       L.push({ic:cat==='Revisão'?'🔧':'🛢',nome:cat==='Revisão'?'Revisão':'Troca de óleo',det:v,km:falta,dias:null,ord:falta<=0?-1:Math.round(falta/40),auto:'km'})})});
   return L.sort((a,b)=>a.ord-b.ord)}
 // V129: botões Editar e Excluir (com confirmação) nas listas de trajetos, viagens e lembretes
-const mvAcoes=(tipo,id,nome)=>`<div class="mvAc" style="display:flex;gap:6px;justify-content:flex-end;margin:2px 0 10px"><button type="button" class="btn sec sm" data-mv="ed-${tipo}:${esc(id)}" aria-label="Editar ${esc(nome)}">✎ Editar</button><button type="button" class="btn sec sm" data-mv="ex-${tipo}:${esc(id)}" aria-label="Excluir ${esc(nome)}">🗑 Excluir</button></div>`;
+// V165: Lançar escrito; Editar e Excluir só com ícone (com nome ao pousar o mouse e para leitor de tela). Dentro da linha do item (classe "in") ou numa linha própria (viagens)
+const mvAcoes=(tipo,id,nome,dentro,pre)=>`<div class="mvAc${dentro?' in':''}">${pre||''}${tipo==='lembrete'?`<button type="button" class="btn sm" data-mv="lanc-lembrete:${esc(id)}" aria-label="Lançar o lembrete ${esc(nome)} como custo">Lançar</button>`:''}<button type="button" class="btn sec sm mvIc" data-mv="ed-${tipo}:${esc(id)}" aria-label="Editar ${esc(nome)}" title="Editar">✎</button><button type="button" class="btn sec sm mvIc" data-mv="ex-${tipo}:${esc(id)}" aria-label="Excluir ${esc(nome)}" title="Excluir">🗑</button></div>`;
 function mvLembreteLinha(l){
-  const venc=l.dias!=null?l.dias<0:l.km<=0,urg=l.dias!=null?l.dias<=7:l.km<=300;
+  const venc=l.dias!=null?l.dias<0:l.km<=0,verm=venc||(l.dias!=null&&l.dias<=15),urg=l.dias!=null?l.dias<=30:l.km<=300; // V165: vermelho em 15 dias ou menos (ou vencido), amarelo em 30 dias ou menos
   const quando=l.km!=null?(l.km<=0?'vencido':'faltam '+fmtNum(l.km)+' km'):(l.dias<0?'venceu há '+(-l.dias)+(l.dias===-1?' dia':' dias'):l.dias===0?'hoje':l.dias===1?'amanhã':'em '+l.dias+' dias');
-  return `<div class="row"${l.id?` style="cursor:pointer" data-mv="ed-lembrete:${esc(l.id)}"`:''}><div class="main"><span aria-hidden="true">${l.ic}</span> <b>${esc(l.nome)}</b><br><span class="small muted">${esc(l.det||'')}${l.data?(l.det?' · ':'')+fmtBR(l.data):''}</span></div><div style="text-align:right"><span class="tag ${venc?'r':urg?'a':'g'}">${venc?'⚠ ':''}${quando}</span></div></div>`+(l.id?mvAcoes('lembrete',l.id,l.nome):'')}
-function mvLembretesHtml(max){
+  return `<div class="row"><div class="main"><span aria-hidden="true">${l.ic}</span> <b>${esc(l.nome)}</b><br><span class="small muted">${esc(l.det||'')}${l.data?(l.det?' · ':'')+fmtBR(l.data):''}</span></div><div style="text-align:right"><span class="tag ${verm?'r':urg?'a':'g'}">${verm?'⚠ ':''}${quando}</span></div>${l.id?mvAcoes('lembrete',l.id,l.nome,1):''}</div>`}
+function mvLembretesHtml(max){const h0=mvLembretesHtml0(max);if(max)return h0;
+  const L=mvLembretes();let nV=0,nR=0,nA=0,nK=0;
+  L.forEach(l=>{if(l.dias!=null){if(l.dias<0)nV++;else if(l.dias<=15)nR++;else if(l.dias<=30)nA++}else if(l.km!=null){if(l.km<=0)nV++;else if(l.km<=300)nK++}});
+  const p=[];if(nV)p.push('⚠ '+nV+' '+(nV===1?'vencido':'vencidos'));if(nR+nA)p.push((nR&&!nV?'⚠ ':'')+(nR+nA)+' <span class="mvLg">'+(nR+nA===1?'vence':'vencem')+' </span>em até 30 dias');if(nK)p.push(nK+' '+(nK===1?'perto':'perto')+' dos km');
+  const cor=nV||nR?'#b3261e':(nA||nK?'#8a5a00':''),res=L.length+(p.length?' · <b'+(cor?' style="color:'+cor+'"':'')+'>'+p.join(' · ')+'</b>':'');
+  return mvColapsa('lembretes',h0,L.length?res:'nenhum ainda')}
+function mvLembretesHtml0(max){
   const L=mvLembretes(),M=max?L.slice(0,max):L;
   let h=`<div class="card"${max?'':' id="mvLemb" style="scroll-margin-top:72px"'}><div style="display:flex;align-items:center;gap:8px;margin-bottom:6px"><h2 style="margin:0">Lembretes</h2><span style="flex:1"></span>${max?'':'<button class="btn sm" data-mv="novo-lembrete">＋ Lembrete</button>'}</div>`;
   if(!M.length)return h+`<div class="small muted">Nada vencendo por agora. Crie lembretes de IPVA, seguro, revisão ou o que quiser. ${recVe('reservas')?'As despesas programadas, a CNH':'A CNH'} e a troca de óleo e revisão por km aparecem aqui sozinhas.</div></div>`;
+  if(!max&&M.some(l=>l.id))h+=`<div class="small muted" style="margin:0 0 8px">${'<b>Lançar</b> registra o pagamento na aba Custos e reagenda o lembrete (se repete todo ano) ou o retira da lista.'}</div>`;
   h+=M.map(mvLembreteLinha).join('');
   return h+(max&&L.length>max?`<div class="small muted" style="margin-top:6px">Mais ${L.length-max} em <button class="lnk" data-mv="ir-lemb">${esc(mvNome())}</button>.</div>`:'')+'</div>'}
 function formLembrete(r){
   r=r||{nome:'',data:'',veiculo:'',anual:false};
   openForm({titulo:r.id?'Editar lembrete':'Novo lembrete',sub:'O Rodaliq avisa quando o prazo chegar.',
     campos:[{k:'nome',l:'O que lembrar?',t:'text',req:1,full:1,ph:'Ex.: IPVA, seguro, revisão dos 20 mil km'},{k:'data',l:'Data',t:'date',req:1,allowFuture:1},{k:'veiculo',l:'Veículo (opcional)',t:'select',op:['',...VEICS()]},
+      {k:'categ',l:'Categoria (opcional)',t:'select',op:['',...CATS_FORM.filter(c=>c!=='Alimentação')],help:'Será a categoria do custo quando você lançar este lembrete como gasto (botão Lançar, na lista de lembretes).'},
       {k:'anual',l:'Repetir',t:'check',txt:'Repetir todo ano',full:1}],
     val:r,onSave:o=>{const nome=String(o.nome||'').trim();if(!nome)return 'Diga o que lembrar.';if(!o.data)return 'Informe a data.';
-      const l=cfg().lembretes||(cfg().lembretes=[]),reg={id:r.id||uid('lb'),nome,data:o.data,veiculo:o.veiculo||'',anual:!!o.anual},i=l.findIndex(x=>x.id===reg.id);if(i>=0)l[i]=reg;else l.push(reg);
-      rastro('salvou:meuveiculo');salvar('tb_config');render()},
+      const l=cfg().lembretes||(cfg().lembretes=[]),reg={id:r.id||uid('lb'),nome,data:o.data,veiculo:o.veiculo||'',categ:o.categ||'',anual:!!o.anual},i=l.findIndex(x=>x.id===reg.id);if(i>=0)l[i]=reg;else l.push(reg);
+      mvBlocoSet('lembretes',1);rastro('salvou:meuveiculo');salvar('tb_config');render()},
     onDel:r.id?()=>{cfg().lembretes=mvLembretesCad().filter(x=>x.id!==r.id);salvar('tb_config');render()}:null})}
+// V165: "Lançar" no lembrete cadastrado: abre o custo já preenchido; ao salvar, o lembrete anual vai para o ano seguinte e o que não repete é encerrado
+function mvLembProx(l){const d=mvProximaData(l);return (+d.slice(0,4)+1)+d.slice(4)}
+function mvLancarLembrete(id){const l=mvLembretesCad().find(y=>y.id===id);if(!l)return;
+  formCusto({data:hoje(),cat:l.categ||'Outros',veiculo:l.veiculo||cfg().veiculoPadrao,desc:l.nome,_lemb:l.id})}
+function mvLembAvanca(id){const l=mvLembretesCad().find(y=>y.id===id);if(!l)return;
+  let msg;if(l.anual){l.data=mvLembProx(l);msg='Custo lançado na aba Custos · lembrete reagendado para '+fmtBR(l.data)}else{cfg().lembretes=mvLembretesCad().filter(y=>y.id!==id);msg='Custo lançado na aba Custos · lembrete retirado da lista'}
+  salvar('tb_config');render();toast(msg,4500)}
 // ---- telas
 // V137+: o Meu veículo não navega para meses anteriores ao início do veículo (menor entre a data "Desde" e o primeiro custo/multa dos veículos escolhidos)
 function iniMes(sel,todos){const ds=[];cfg().veiculos.filter(v=>sel.includes(v.nome)).forEach(v=>{if(/^\d{4}-\d{2}/.test(v.desde||''))ds.push(v.desde)});
@@ -8382,7 +8488,7 @@ function vMeuVeiculo(){
   if(!VEICS().length)return `<div class="card"><h2>${esc(mvNome())}</h2><div class="small muted" style="margin:6px 0 10px">Cadastre o seu veículo para ver quanto ele custa por mês, por dia e por km.</div><button class="btn" data-mv="veicform">＋ Cadastrar veículo</button></div>`;
   const ym=UI.mes;
   return `<div class="toolbar">${monthPicker(mvInicio())}</div>${mvChips()}${mesNota(mvVeics())}
-    ${mvTopo(ym)}${ym<mvInicio()?'<div style="height:12px"></div>':''}${mvTrajetosHtml()}<div style="height:12px"></div>${mvViagensHtml()}<div style="height:12px"></div>${mvLembretesHtml()}
+    ${mvTopo(ym)}${ym<mvInicio()?'<div style="height:12px"></div>':''}${mvTrajetosHtml(ym)}<div style="height:12px"></div>${mvViagensHtml(ym)}<div style="height:12px"></div>${mvLembretesHtml()}
     <div class="small muted" style="margin:10px 0"><button class="lnk" data-mv="ajuste">Depreciação do veículo</button> · usada na estimativa de desgaste das viagens.</div>
     ${ASSIST_ON?'<div class="small muted" style="margin:10px 0"><button class="lnk" data-mv="passos">▶ Ver o passo a passo de configuração</button></div>':''}`}
 function vPainelPessoal(){ // Painel de quem usa o veículo só no dia a dia: custo do veículo, sem ganhos, metas nem impostos
@@ -8395,12 +8501,17 @@ $('#view').addEventListener('click',e=>{
   const b=e.target.closest('[data-mv]');if(!b)return;const [a,x]=b.dataset.mv.split(/:(.*)/s);
   if(a==='veic'){UI.mv=x;render();return}
   if(a==='novo-trajeto')return formTrajeto();
+  if(a==='reabrir-trajeto'){const t=mvTrajetos().find(y=>y.id===x);if(t){delete t.ate;mvBlocoSet('trajetos',1);salvar('tb_config');render();toast('Trajeto reaberto: volta a contar todo mês')}return}
   if(a==='ed-trajeto'){const t=mvTrajetos().find(y=>y.id===x);if(t)formTrajeto(JSON.parse(JSON.stringify(t)));return}
+  if(a==='vj-mais'){UI.mvVj=Math.max(5,UI.mvVj||5)+5;mvBlocoSet('viagens',1);render();return}
+  if(a==='vj-menos'){UI.mvVj=5;render();return}
   if(a==='nova-viagem')return formViagem(null,'feita');
   if(a==='simular-viagem')return formViagem(null,'plan');
   if(a==='feita-viagem'){const t=mvViagens().find(y=>y.id===x);if(t){const T=mvViagemTotal(t),c=JSON.parse(JSON.stringify(t));c.status='feita';c.marcar=true;if(c.comb==null||c.comb===''){c.comb=T.ce?Math.round(T.ce.valor*100)/100:0;if(T.ce)c.combEst=true}formViagem(c,'feita')}return}
   if(a==='ed-viagem'){const t=mvViagens().find(y=>y.id===x);if(t)formViagem(JSON.parse(JSON.stringify(t)));return}
+  if(a==='tg'){const c=b.closest('[data-mvb]')||b.closest('.card'),bd=c&&c.querySelector(':scope > .mvbB');if(!bd)return;const ab=bd.classList.toggle('hidden')===false;mvBlocoSet(x,ab);b.setAttribute('aria-expanded',ab);const ch=b.querySelector('.mvbC');if(ch)ch.textContent=ab?'▾':'▸';return}
   if(a==='novo-lembrete')return formLembrete();
+  if(a==='lanc-lembrete')return mvLancarLembrete(x);
   if(a==='ed-lembrete'){const t=mvLembretesCad().find(y=>y.id===x);if(t)formLembrete(JSON.parse(JSON.stringify(t)));return}
   const EX={trajeto:['trajetos',mvTrajetos,'o trajeto'],viagem:['viagens',mvViagens,'a viagem'],lembrete:['lembretes',mvLembretesCad,'o lembrete']};
   if(a.startsWith('ex-')){const tp=a.slice(3),cf=EX[tp];if(!cf)return;const it=cf[1]().find(y=>y.id===x);if(!it)return;
@@ -8409,7 +8520,7 @@ $('#view').addEventListener('click',e=>{
   if(a==='ajuste')return formMvAjuste();
   if(a==='veicform')return formVeic();
   if(a==='ir-mv'){UI.tab='meuveiculo';render();window.scrollTo(0,0)}
-  if(a==='ir-lemb'){UI.tab='meuveiculo';render();const el=document.getElementById('mvLemb');if(el)el.scrollIntoView({block:'start'});else window.scrollTo(0,0)}
+  if(a==='ir-lemb'){mvBlocoSet('lembretes',1);UI.tab='meuveiculo';render();const el=document.getElementById('mvLemb');if(el)el.scrollIntoView({block:'start'});else window.scrollTo(0,0)}
   if(a==='ir-inicio'){UI.mes=mvInicio();render()}
   if(a==='ir-ini'){UI.mes=mesIni();render()}
   if(a==='ir-carona'){UI.tab='carona';render();window.scrollTo(0,0)}
@@ -8434,8 +8545,8 @@ function relModeloPessoal(){
   sec.push({id:'veic',t:'Custo por veículo',cols:[['Veículo'],['Custos','money'],['Km rodados'],['Custo por km','money']],
     rows:VEICS().map(v=>{const c=sum(cus.filter(r=>r.veiculo===v),r=>r.valor),k=mvKmEntre(v,F.de,F.ate);return[v,c,k>0?fmtNum(k):'—',k>0?c/k:null]}).filter(r=>r[1])});
   const tj=mvTrajetos().filter(relFv(F));
-  if(tj.length)sec.push({id:'trajetos',t:'Trajetos da rotina',nota:'Custo mensal = km por dia × dias por mês × custo por km do veículo (últimos 12 meses).',cols:[['Trajeto'],['Veículo'],['Km por dia'],['Dias por mês','int'],['Custo por mês','money']],
-    rows:tj.map(t=>{const c=mvCustoKm([t.veiculo]);return[t.nome,t.veiculo,fmtNum(t.km),t.dias,c?c.v*t.km*t.dias:null]})});
+  if(tj.length)sec.push({id:'trajetos',t:'Trajetos da rotina',nota:'Custo mensal = km por dia × dias por mês × custo por km do veículo (últimos 12 meses). Vale a rotina que estava ativa no fim do período; o valor em reais usa o custo por km atual e é uma estimativa.',cols:[['Trajeto'],['Veículo'],['Km por dia'],['Dias por mês','int'],['Custo por mês','money']],
+    rows:tj.map(t=>{const m=mvTrajMes(t,F.ate.slice(0,7));return m?[t.nome,t.veiculo,fmtNum(m.v.km),m.v.dias,m.mes]:null}).filter(Boolean)});
   const vg=mvViagens().filter(v=>v.status!=='plan'&&v.data>=F.de&&v.data<=F.ate&&relFv(F)(v)).sort((a,b)=>b.data.localeCompare(a.data));
   if(vg.length)sec.push({id:'viagens',t:'Viagens pessoais',nota:'Só o custo da viagem. Desgaste estimado = (manutenção + depreciação dos últimos 12 meses) ÷ km do período.',cols:[['Data','date'],['Viagem'],['Veículo'],['Km'],['Combustível','money'],['Pedágio e estac.','money'],['Outros','money'],['Desgaste','money'],['Total','money']],
     rows:vg.map(v=>{const T=mvViagemTotal(v);return[v.data,v.nome,v.veiculo,fmtNum(v.km),v.comb||0,v.ped||0,v.outros||0,T.desg||null,T.total]})});
@@ -8488,6 +8599,7 @@ function render(){
   if(RASTRO_TELAS.indexOf(UI.tab)>=0)rastro('abriu:'+UI.tab);
   if(!window.__paisAuto){window.__paisAuto=1;setTimeout(paisAuto,1500)}
   if(UI.tab==='admin')UI.tab='painel';
+  if(UI.tab!=='meuveiculo')UI.mvVj=5;
   try{multasVis()}catch(e){}
   if((foraBR()&&['impostos','multas'].includes(UI.tab))||(UI.tab==='multas'&&semMultasV()))UI.tab='painel';
   // fora do nível: quem cai numa aba que não é sua vai para o Painel; o aviso de "indisponível" fica só para quando o nível muda com a pessoa já na tela
