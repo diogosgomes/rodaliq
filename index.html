@@ -3771,6 +3771,7 @@ function formSenha(){
       const r=await DB.auth.updateUser({password:o.n});if(r.error){err.textContent=/different/i.test(r.error.message)?'A nova senha precisa ser diferente da atual.':'Erro ao trocar a senha ('+r.error.message+').';return}
       audit('Troca de senha','Acesso','Senha alterada');marcaSenhaTrocada();ov.remove();toast('Senha alterada')})();return 'Verificando…'}});
   setTimeout(()=>{const ov=[...document.querySelectorAll('.ov')].pop();if(!ov)return;
+    ov.classList.remove('tela');ov.classList.add('dlg','painel'); // abre por cima, no alto à direita (celular em tela cheia)
     ov.querySelectorAll('.modal input.inp').forEach(i=>{i.type='password';olhinho(i)})},0);
 }
 /* V53: põe o 👁 ao lado de um campo de senha já desenhado */
