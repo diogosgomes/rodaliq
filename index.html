@@ -771,7 +771,8 @@ body.prtOn #printHead h1{margin:6px 0 2px;font-size:20px;line-height:1.15}
 body.prtOn #printHead .phS{font-size:11px}
 }
 .blAbas{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.blNovo{margin-left:auto}.blNota{margin:8px 0}.blGh{margin:14px 0 6px}.blVz{border:1px dashed var(--line);border-radius:12px;padding:10px 12px}
-.blI{display:flex;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;align-items:center}.blOrd{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:34px}.blOrd button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;width:32px;height:28px;font-size:11px;cursor:pointer}.blOrd button:disabled{opacity:.3;cursor:default}.blSel{font-size:20px;font-weight:700}
+.blI{display:flex;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;align-items:center}.blBusca{margin:0 0 10px}.blBusca .inp{width:100%;box-sizing:border-box}.blVer{display:inline-block;font-family:inherit;font-size:13px;font-weight:700;background:none;border:0;padding:6px 8px 6px 0;color:var(--ink);text-decoration:underline;cursor:pointer}.blSec{margin:14px 0 4px;font-size:15px;border-bottom:1px solid var(--line);padding-bottom:4px}.blBox mark{background:#fde68a;color:#111827;border-radius:3px;padding:0 1px}
+.blOrd{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:34px}.blOrd button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;width:32px;height:28px;font-size:11px;cursor:pointer}.blOrd button:disabled{opacity:.3;cursor:default}.blSel{font-size:20px;font-weight:700}
 .blTx{flex:1;min-width:0;overflow-wrap:anywhere}.blObs{white-space:pre-line}.blMeta{display:flex;gap:8px;flex-wrap:wrap;margin-top:5px;align-items:center}.blTg{font-family:inherit;font-size:12px;font-weight:700;line-height:1.4;padding:4px 12px;min-height:28px;border-radius:99px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);cursor:pointer}.blFundo{position:fixed;inset:0;z-index:90}.blMenu{position:fixed;min-width:210px;background:var(--card);color:var(--ink);border:1.5px solid var(--ink);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.28);padding:6px}.blMenu>div{padding:4px 10px}.blMenu button{display:flex;gap:6px;align-items:center;width:100%;min-height:40px;padding:8px 10px;border:0;border-radius:8px;background:none;color:inherit;font-family:inherit;font-size:14px;text-align:left;cursor:pointer}.blMenu button span{width:14px}.blMenu button[aria-checked="true"]{font-weight:700;background:var(--line)}.blMenu button:hover,.blMenu button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}.blAc{display:flex;gap:6px;flex-direction:column}.blAc .chip{font-size:12px;padding:5px 10px}
 .blForm{border:2px solid var(--ink);border-radius:12px;padding:14px;margin-top:12px}.blForm h3{margin:0 0 10px}.blForm .inp{display:block;width:100%;box-sizing:border-box;margin:4px 0 10px}.blOp{display:block;width:100%;text-align:left;border-radius:10px;margin:6px 0}.blErro{color:var(--ink);font-weight:700}.blPe{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}
 @media(max-width:560px){.blI{flex-wrap:wrap}.blAc{flex-direction:row;width:100%;justify-content:flex-end}.blNovo{margin-left:0;width:100%}}
@@ -1027,7 +1028,7 @@ body.prtOn #printHead .phS{font-size:11px}
 
 <script>
 "use strict";
-const VERSAO='V173';
+const VERSAO='V174';
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -6408,11 +6409,23 @@ async function autoRender(box){
   box.querySelectorAll('[data-am]').forEach(b=>b.onclick=async()=>{const [k,m]=b.dataset.am.split('|');if((A[k]||'manual')===m)return;
     if(m==='auto'&&!await confirma(`Ligar o modo <b>Automático</b> em <b>${esc(nomeAuto(k))}</b>?<br><br>A pessoa passa a ser atendida na hora, sem passar por você. Dá para voltar ao Manual a qualquer momento.`,'Ligar'))return;
     salva({[k]:m},'Automação “'+nomeAuto(k)+'”: '+modoT[A[k]||'manual']+' → '+modoT[m])})}
-/* V170: Gestão Admin › Backlog (só admin supremo; o banco também só deixa ele ler e gravar). Nada é apagado. Sem registro na auditoria, para outros admins não verem os títulos. */
+/* V170: Gestão Admin › Backlog (só admin supremo; o banco também só deixa ele ler e gravar). Apagar de vez só o que está em Descartados (V174; o banco também trava). Sem registro na auditoria, para outros admins não verem os títulos. */
 const BL_LAPIS='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px;margin-right:5px"><path d="M4 20l4-1L20 7l-3-3L5 16z"/><path d="M14 7l3 3"/></svg>';
 const BL_C={must:['Must have','Sem isso dá erro, risco ou o usuário não usa'],should:['Should have','Importante, mas dá para conviver por um tempo'],could:['Could have','Melhoria boa, se sobrar tempo'],wont:["Won't have",'Não fazer agora, mas fica registrado']};
-let BL={aba:'pb',itens:[],form:null,snap:null,ocup:false};
-const blVals=f=>JSON.stringify([f.querySelector('#blT').value,f.querySelector('#blO').value,f.querySelector('#blV').value,f.dataset.classe]);
+let BL={aba:'pb',itens:[],form:null,snap:null,ocup:false,q:'',so:'',ab:new Set()};
+/* V174: pesquisa no Backlog (título, observação e motivo; todas as palavras; sem acento nem maiúscula) */
+const blNz=t=>{let n='';const m=[];for(let i=0;i<t.length;i++){const c=t[i].normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();for(let k=0;k<c.length;k++){n+=c[k];m.push(i)}}return{n,m}};
+const blTk=()=>blNz(BL.q).n.split(/\s+/).filter(Boolean);
+const blAcha=(x,tk)=>{const n=blNz([x.titulo,x.obs,x.motivo].filter(Boolean).join(' ')).n;return tk.every(t=>n.includes(t))};
+function blMarca(txt,tk,corta){
+  let s=String(txt||'');if(!tk.length&&!corta)return esc(s);
+  if(corta)s=s.replace(/\s+/g,' ').trim();
+  const {n,m}=blNz(s),r=[];tk.forEach(t=>{for(let i=n.indexOf(t);i>=0;i=n.indexOf(t,i+t.length))r.push([m[i],m[i+t.length-1]+1])});
+  r.sort((a,b)=>a[0]-b[0]);
+  let de=0,ate=s.length;if(corta&&s.length>220){de=r.length?Math.max(0,r[0][0]-60):0;ate=Math.min(s.length,de+200)}
+  let h='',p=de;r.forEach(([a,b])=>{if(b<=p||a>=ate)return;a=Math.max(a,p);b=Math.min(b,ate);h+=esc(s.slice(p,a))+'<mark>'+esc(s.slice(a,b))+'</mark>';p=b});
+  return (de?'…':'')+h+esc(s.slice(p,ate))+(ate<s.length?'…':'')}
+const blVals=f=>JSON.stringify([f.querySelector('#blT').value,f.querySelector('#blO').value,f.querySelector('#blV').value,f.dataset.classe,(f.querySelector('#blM')||{}).value||'']);
 const blSujo=()=>{const f=document.getElementById('blForm');return !!(f&&BL.snap!=null&&blVals(f)!==BL.snap)};
 const blData=d=>d?new Date(d).toLocaleDateString('pt-BR'):'';
 const blSit=x=>x.descartado_em?'d':x.concluido_em?'ok':x.classe==='wont'?'w':'pb';
@@ -6425,7 +6438,7 @@ async function blRender(box){
   const {data,error}=await DB.from('tb_backlog').select('*');
   if((UI.admSub||'')!=='backlog')return;
   if(error){box.innerHTML='<div class="empty">Não consegui carregar o backlog. Tente de novo em instantes.</div>';return}
-  BL.itens=data||[];blDesenha(box)}
+  BL.itens=data||[];BL.q='';BL.so='';BL.ab.clear();blDesenha(box)}
 async function blGrava(box,linhas,msg){
   if(BL.ocup)return false;BL.ocup=true;
   try{const {data,error}=await DB.from('tb_backlog').upsert(linhas).select();if(error)throw error;
@@ -6434,35 +6447,61 @@ async function blGrava(box,linhas,msg){
   catch(e){toast('Não consegui salvar agora. Tente de novo.');return false}
   finally{BL.ocup=false}}
 function blDesenha(box){
-  const fila=['must','should','could'].flatMap(blFila);
-  const wont=BL.itens.filter(x=>blSit(x)==='w').sort((a,b)=>String(b.decidido_em).localeCompare(String(a.decidido_em)));
-  const ok=BL.itens.filter(x=>blSit(x)==='ok').sort((a,b)=>String(b.concluido_em).localeCompare(String(a.concluido_em)));
-  const fora=BL.itens.filter(x=>blSit(x)==='d').sort((a,b)=>String(b.descartado_em).localeCompare(String(a.descartado_em)));
+  const busca=BL.form?'':`<div class="blBusca"><input type="search" class="inp" id="blQ" placeholder="🔎 Pesquisar no backlog" aria-label="Pesquisar no backlog" autocomplete="off" value="${esc(BL.q)}"></div>`;
+  box.innerHTML=`<div class="card bloco blBox"><div class="bh"><h2>📋 Backlog</h2></div>${busca}<div class="blAbas" id="blAbas"></div><div id="blCorpo"></div></div>`;
+  const q=box.querySelector('#blQ');if(q)q.oninput=()=>{BL.q=q.value;BL.so='';BL.ab.clear();blLista(box)};
+  blLista(box)}
+function blLista(box){
+  const tk=blTk(),ha=tk.length>0,acha=x=>!ha||blAcha(x,tk);
+  const fila=['must','should','could'].flatMap(blFila).filter(acha);
+  const wont=BL.itens.filter(x=>blSit(x)==='w'&&acha(x)).sort((a,b)=>String(b.decidido_em).localeCompare(String(a.decidido_em)));
+  const ok=BL.itens.filter(x=>blSit(x)==='ok'&&acha(x)).sort((a,b)=>String(b.concluido_em).localeCompare(String(a.concluido_em)));
+  const fora=BL.itens.filter(x=>blSit(x)==='d'&&acha(x)).sort((a,b)=>String(b.descartado_em).localeCompare(String(a.descartado_em)));
   const tag=x=>`<button type="button" class="blTg" data-bl="cls" data-id="${x.id}" aria-haspopup="menu" aria-label="${BL_C[x.classe][0]}: mudar classificação">${BL_C[x.classe][0]} ▾</button>`;
-  const obs=x=>x.obs?`<div class="small muted blObs">${esc(x.obs)}</div>`:'';
+  const tit=x=>`<b>${blMarca(x.titulo,tk)}</b>`;
+  /* V174: texto longo vem cortado, na lista e na pesquisa; "ver tudo" abre no próprio cartão */
+  const longo=t=>String(t||'').replace(/\s+/g,' ').trim().length>220,cortar=(x,t)=>longo(t)&&!BL.ab.has(x.id);
+  const obs=x=>x.obs?`<div class="small muted blObs">${blMarca(x.obs,tk,cortar(x,x.obs))}</div>`:'';
+  const mais=(x,com)=>longo(x.obs)||(com&&longo(x.motivo))?`<button type="button" class="blVer" data-bl="ver" data-id="${x.id}" aria-expanded="${BL.ab.has(x.id)}">${BL.ab.has(x.id)?'ver menos ▴':'ver tudo ▾'}</button>`:'';
   const ver=x=>x.versao?' · '+esc(x.versao):'';
   const bt=(a,id,t,extra)=>`<button type="button" class="chip" data-bl="${a}" data-id="${id}" ${extra||''}>${t}</button>`;
-  const item=(x,i,n)=>`<div class="blI"><div class="blOrd"><button type="button" data-bl="sobe" data-id="${x.id}" aria-label="Subir" ${i===0?'disabled':''}>▲</button><b>${n}</b><button type="button" data-bl="desce" data-id="${x.id}" aria-label="Descer" ${i===blFila(x.classe).length-1?'disabled':''}>▼</button></div>
-    <div class="blTx"><b>${esc(x.titulo)}</b>${obs(x)}<div class="blMeta">${tag(x)}<span class="small muted">Criado em ${blData(x.criado_em)}${ver(x)}</span></div></div>
+  const vazio=`<div class="blVz small muted">${ha?'Nada encontrado nesta aba.':'Nenhum item.'}</div>`;
+  const seta=(a,id,t,rot,off)=>ha?'':`<button type="button" data-bl="${a}" data-id="${id}" aria-label="${rot}" ${off?'disabled':''}>${t}</button>`;
+  const item=(x,i,n,tot)=>`<div class="blI"><div class="blOrd">${seta('sobe',x.id,'▲','Subir',i===0)}<b>${n}</b>${seta('desce',x.id,'▼','Descer',i===tot-1)}</div>
+    <div class="blTx">${tit(x)}${obs(x)}${mais(x)}<div class="blMeta">${tag(x)}<span class="small muted">Criado em ${blData(x.criado_em)}${ver(x)}</span></div></div>
     <div class="blAc">${bt('fim',x.id,'✓ Concluir')}${bt('edit',x.id,BL_LAPIS+'Editar')}${bt('desc',x.id,'✕ Descartar')}</div></div>`;
-  let corpo='';
-  if(BL.aba==='pb'){let n=0;corpo='<div class="small muted blNota">Mude a ordem pelos botões ▲ ▼, dentro de cada grupo. O nº 1 é o próximo a fazer.</div>'+['must','should','could'].map(k=>{const L=blFila(k);return `<div class="blGh"><b>${BL_C[k][0]}</b> (${L.length}) <span class="small muted">· ${BL_C[k][1]}</span></div>`+(L.length?L.map((x,i)=>item(x,i,++n)).join(''):'<div class="blVz small muted">Nenhum item.</div>')}).join('')}
-  else if(BL.aba==='w'){corpo='<div class="small muted blNota">Fica registrado, fora da fila.</div>'+(wont.map(x=>`<div class="blI"><div class="blOrd blSel">—</div><div class="blTx"><b>${esc(x.titulo)}</b>${obs(x)}<div class="blMeta">${tag(x)}<span class="small muted">Decidido em ${blData(x.decidido_em||x.criado_em)}${ver(x)}</span></div></div><div class="blAc">${bt('desc',x.id,'✕ Descartar')}</div></div>`).join('')||'<div class="blVz small muted">Nenhum item.</div>')}
-  else if(BL.aba==='d'){corpo='<div class="small muted blNota">Ideias que não vão entrar. Ficam só como registro.</div>'+(fora.map(x=>`<div class="blI"><div class="blOrd blSel">✕</div><div class="blTx"><b>${esc(x.titulo)}</b>${obs(x)}${x.motivo?`<div class="small blObs"><b>Motivo:</b> ${esc(x.motivo)}</div>`:''}<div class="blMeta"><span class="small muted">Descartado em ${blData(x.descartado_em)}${ver(x)}</span></div></div><div class="blAc">${bt('reativa',x.id,'↩ Reativar')}</div></div>`).join('')||'<div class="blVz small muted">Nenhum item.</div>')}
-  else{corpo='<div class="small muted blNota">Mais recentes primeiro. Nada é apagado.</div>'+(ok.map(x=>`<div class="blI"><div class="blOrd blSel">✓</div><div class="blTx"><b>${esc(x.titulo)}</b>${obs(x)}<div class="blMeta"><span class="small muted">Concluído em ${blData(x.concluido_em)}${ver(x)}</span></div></div><div class="blAc">${bt('reabre',x.id,'↩ Reabrir')}</div></div>`).join('')||'<div class="blVz small muted">Nenhum item.</div>')}
-  const aba=(k,t)=>`<button type="button" class="chip${BL.aba===k&&!BL.form?' on':''}" data-bl="aba" data-id="${k}">${t}</button>`;
-  box.innerHTML=`<div class="card bloco blBox"><div class="bh"><h2>📋 Backlog</h2></div><div class="blAbas">${aba('pb','Product Backlog ('+fila.length+')')}${aba('w',"Won't have ("+wont.length+')')}${aba('ok','Concluído ('+ok.length+')')}${aba('d','Descartados ('+fora.length+')')}<button type="button" class="btn blNovo" data-bl="novo">＋ Novo item</button></div><div id="blCorpo">${BL.form?'':corpo}</div></div>`;
+  /* V174: pesquisando, mostra os resultados das quatro abas juntos; tocar numa aba filtra só ela */
+  const secao=aba=>{let corpo='';
+  if(aba==='pb'){let n=0;const grupos=['must','should','could'].map(k=>{const T=blFila(k),L=T.filter(acha),base=n;n+=T.length;if(ha&&!L.length)return'';
+      return `<div class="blGh"><b>${BL_C[k][0]}</b> (${L.length}) <span class="small muted">· ${BL_C[k][1]}</span></div>`+(L.length?L.map(x=>{const i=T.indexOf(x);return item(x,i,base+i+1,T.length)}).join(''):'<div class="blVz small muted">Nenhum item.</div>')}).join('');
+    corpo=ha?(grupos||vazio):'<div class="small muted blNota">Mude a ordem pelos botões ▲ ▼, dentro de cada grupo. O nº 1 é o próximo a fazer.</div>'+grupos}
+  else if(aba==='w'){corpo='<div class="small muted blNota">Fica registrado, fora da fila.</div>'+(wont.map(x=>`<div class="blI"><div class="blOrd blSel">—</div><div class="blTx">${tit(x)}${obs(x)}${mais(x)}<div class="blMeta">${tag(x)}<span class="small muted">Decidido em ${blData(x.decidido_em||x.criado_em)}${ver(x)}</span></div></div><div class="blAc">${bt('edit',x.id,BL_LAPIS+'Editar')}${bt('desc',x.id,'✕ Descartar')}</div></div>`).join('')||vazio)}
+  else if(aba==='d'){corpo='<div class="small muted blNota">Ideias que não vão entrar. Ficam só como registro.</div>'+(fora.map(x=>`<div class="blI"><div class="blOrd blSel">✕</div><div class="blTx">${tit(x)}${obs(x)}${x.motivo?`<div class="small blObs"><b>Motivo:</b> ${blMarca(x.motivo,tk,cortar(x,x.motivo))}</div>`:''}${mais(x,true)}<div class="blMeta"><span class="small muted">Descartado em ${blData(x.descartado_em)}${ver(x)}</span></div></div><div class="blAc">${bt('edit',x.id,BL_LAPIS+'Editar')}${bt('reativa',x.id,'↩ Reativar')}${bt('exclui',x.id,'🗑 Excluir de vez')}</div></div>`).join('')||vazio)}
+  else{corpo='<div class="small muted blNota">Mais recentes primeiro.</div>'+(ok.map(x=>`<div class="blI"><div class="blOrd blSel">✓</div><div class="blTx">${tit(x)}${obs(x)}${mais(x)}<div class="blMeta"><span class="small muted">Concluído em ${blData(x.concluido_em)}${ver(x)}</span></div></div><div class="blAc">${bt('reabre',x.id,'↩ Reabrir')}</div></div>`).join('')||vazio)}
+  return corpo};
+  const tot={pb:fila.length,w:wont.length,ok:ok.length,d:fora.length},NOMES={pb:'Product Backlog',w:"Won't have",ok:'Concluído',d:'Descartados'};
+  let corpo;
+  if(!ha)corpo=secao(BL.aba);
+  else if(BL.so)corpo=secao(BL.so);
+  else corpo=Object.keys(NOMES).filter(k=>tot[k]).map(k=>`<h3 class="blSec">${NOMES[k]} (${tot[k]})</h3>`+secao(k).replace(/<div class="small muted blNota">.*?<\/div>/,'')).join('')||'<div class="blVz small muted">Nada encontrado.</div>';
+  const sel=ha?BL.so:BL.aba;
+  const aba=(k,t)=>`<button type="button" class="chip${sel===k&&!BL.form?' on':''}" data-bl="aba" data-id="${k}">${t}</button>`;
+  box.querySelector('#blAbas').innerHTML=`${ha?aba('','Todos ('+(tot.pb+tot.w+tot.ok+tot.d)+')'):''}${aba('pb','Product Backlog ('+fila.length+')')}${aba('w',"Won't have ("+wont.length+')')}${aba('ok','Concluído ('+ok.length+')')}${aba('d','Descartados ('+fora.length+')')}<button type="button" class="btn blNovo" data-bl="novo">＋ Novo item</button>`;
+  box.querySelector('#blCorpo').innerHTML=BL.form?'':corpo;
   if(BL.form)blFormMonta(box);
   box.querySelectorAll('[data-bl]').forEach(b=>b.onclick=()=>blAcao(box,b.dataset.bl,b.dataset.id))}
 function blFormMonta(box){
-  const x=BL.form,c=box.querySelector('#blCorpo');
+  const x=BL.form,c=box.querySelector('#blCorpo'),des=!!x.descartado_em;
   c.innerHTML=`<div class="blForm" id="blForm" data-classe="${x.classe}"><h3>${x.id?BL_LAPIS+'Editar item':'＋ Novo item'}</h3>
     <label class="small" for="blT"><b>Título</b></label><input class="inp" id="blT" maxlength="200" placeholder="O que fazer" autocomplete="off" value="${esc(x.titulo)}">
     <label class="small" for="blO"><b>Observação</b></label><textarea class="inp" id="blO" rows="3" maxlength="4000">${esc(x.obs)}</textarea>
     <label class="small" for="blV"><b>Versão (opcional)</b></label><input class="inp" id="blV" maxlength="20" placeholder="ex.: V170" autocomplete="off" value="${esc(x.versao)}">
-    <div class="small"><b>Classificação (MoSCoW)</b></div><div role="radiogroup" aria-label="Classificação">${Object.entries(BL_C).map(([k,[n,d]])=>`<button type="button" class="chip blOp${x.classe===k?' on':''}" role="radio" aria-checked="${x.classe===k}" data-blc="${k}"><b>${x.classe===k?'✓ ':''}${n}</b><br><span class="small">${d}</span></button>`).join('')}</div>
+    ${des?`<label class="small" for="blM"><b>Motivo do descarte (opcional)</b></label><textarea class="inp" id="blM" rows="2" maxlength="500">${esc(x.motivo||'')}</textarea><div class="small muted">O item continua em Descartados.</div>`:`<div class="small"><b>Classificação (MoSCoW)</b></div><div role="radiogroup" aria-label="Classificação">${Object.entries(BL_C).map(([k,[n,d]])=>`<button type="button" class="chip blOp${x.classe===k?' on':''}" role="radio" aria-checked="${x.classe===k}" data-blc="${k}"><b>${x.classe===k?'✓ ':''}${n}</b><br><span class="small">${d}</span></button>`).join('')}</div>`}
     <div class="small blErro" id="blE" role="alert"></div><div class="blPe"><button type="button" class="chip" id="blC">Cancelar</button><button type="button" class="btn" id="blS">Salvar</button></div></div>`;
   const f=c.querySelector('#blForm');BL.snap=blVals(f);
+  /* V174: a caixa de Observação cresce com o texto, até 60% da altura da tela */
+  const ob=f.querySelector('#blO'),cresce=()=>{const pg=document.getElementById('admPage'),y=pg?pg.scrollTop:0;ob.style.height='auto';ob.style.height=Math.min(ob.scrollHeight+2,Math.round(window.innerHeight*.6))+'px';if(pg)pg.scrollTop=y};
+  ob.addEventListener('input',cresce);cresce();
   f.querySelectorAll('[data-blc]').forEach(b=>b.onclick=()=>{f.dataset.classe=b.dataset.blc;f.querySelectorAll('[data-blc]').forEach(o=>{const s=o===b;o.classList.toggle('on',s);o.setAttribute('aria-checked',s);o.querySelector('b').textContent=(s?'✓ ':'')+BL_C[o.dataset.blc][0]})});
   f.querySelector('#blC').onclick=async()=>{if(blSujo()&&!(await pedePerda()))return;BL.form=null;BL.snap=null;blDesenha(box)};
   f.querySelector('#blS').onclick=()=>{const titulo=f.querySelector('#blT').value.trim(),classe=f.dataset.classe;
@@ -6470,7 +6509,8 @@ function blFormMonta(box){
     const velho=x.id?BL.itens.find(i=>i.id===x.id):null;
     const l=Object.assign({},velho||{id:crypto.randomUUID(),criado_em:new Date().toISOString(),concluido_em:null,decidido_em:null,ordem:0},{titulo,classe,obs:f.querySelector('#blO').value.trim(),versao:f.querySelector('#blV').value.trim()});
     if(!velho||velho.classe!==classe){l.ordem=classe==='wont'?0:blFim(classe);l.decidido_em=classe==='wont'?new Date().toISOString():null}
-    BL.aba=classe==='wont'?'w':'pb';blGrava(box,[l],'Item salvo')};
+    if(des)l.motivo=f.querySelector('#blM').value.trim();
+    BL.aba=des?'d':classe==='wont'?'w':'pb';blGrava(box,[l],'Item salvo')};
   f.querySelector('#blT').focus()}
 /* V170: a etiqueta MoSCoW é o atalho para reclassificar, sem abrir o Editar */
 function blMuda(box,x,k){if(k===x.classe)return;const w=k==='wont';
@@ -6503,11 +6543,18 @@ function blPede(x,titulo,texto,rotulo,campo,botao){return new Promise(res=>{cons
   ov.addEventListener('mousedown',e=>{if(e.target===ov)ov.__fechar()})})}
 async function blAcao(box,a,id){
   if(a==='aba'||a==='novo'){if(blSujo()&&!(await pedePerda()))return;BL.snap=null;
-    if(a==='aba'){BL.aba=id;BL.form=null}else BL.form={id:'',titulo:'',obs:'',versao:'',classe:'could'};blDesenha(box);return}
+    if(a==='aba'){if(blTk().length)BL.so=id;else BL.aba=id;BL.form=null}else BL.form={id:'',titulo:'',obs:'',versao:'',classe:'could'};blDesenha(box);return}
+  if(a==='ver'){if(!BL.ab.delete(id))BL.ab.add(id);blLista(box);const v=box.querySelector(`[data-bl="ver"][data-id="${id}"]`);if(v)v.focus();return}
   const x=BL.itens.find(i=>i.id===id);if(!x)return;
   if(a==='edit'){BL.form=Object.assign({},x);blDesenha(box);box.querySelector('#blForm').scrollIntoView({block:'nearest'});return}
   if(a==='fim'){const versao=await blPede(x,'Concluir este item?','Ele vai para Concluído. Dá para reabrir depois.','Versão (opcional)',`<input class="inp" id="blCp" maxlength="20" placeholder="ex.: V170" autocomplete="off" value="${esc(x.versao)}" style="display:block;width:100%;box-sizing:border-box;margin-top:4px">`,'Concluir');if(versao===null)return;blGrava(box,[Object.assign({},x,{concluido_em:new Date().toISOString(),versao})],'Movido para Concluído');return}
-  if(a==='desc'){const motivo=await blPede(x,'Descartar este item?','Ele vai para Descartados. Nada é apagado.','Motivo (opcional)','<textarea class="inp" id="blCp" rows="2" maxlength="500" placeholder="ex.: ficou obsoleta" style="display:block;width:100%;box-sizing:border-box;margin-top:4px"></textarea>','Descartar');if(motivo===null)return;blGrava(box,[Object.assign({},x,{descartado_em:new Date().toISOString(),motivo})],'Movido para Descartados');return}
+  if(a==='desc'){const motivo=await blPede(x,'Descartar este item?','Ele vai para Descartados.','Motivo (opcional)','<textarea class="inp" id="blCp" rows="2" maxlength="500" placeholder="ex.: ficou obsoleta" style="display:block;width:100%;box-sizing:border-box;margin-top:4px"></textarea>','Descartar');if(motivo===null)return;blGrava(box,[Object.assign({},x,{descartado_em:new Date().toISOString(),motivo})],'Movido para Descartados');return}
+  if(a==='exclui'){if(!x.descartado_em||!await confirma(`Excluir de vez <b>${esc(x.titulo)}</b>?<br><br><b>Não dá para desfazer.</b>`,'Excluir de vez'))return;
+    if(BL.ocup)return;BL.ocup=true;
+    try{const {data,error}=await DB.from('tb_backlog').delete().eq('id',x.id).select('id');if(error||!data||!data.length)throw error||new Error('nada apagado');
+      BL.itens=BL.itens.filter(i=>i.id!==x.id);blDesenha(box);toast('Item excluído')}
+    catch(e){toast('Não consegui excluir agora. Tente de novo.')}
+    finally{BL.ocup=false}return}
   if(a==='reativa'){blGrava(box,[Object.assign({},x,{descartado_em:null,motivo:'',concluido_em:null,decidido_em:null,classe:'could',ordem:blFim('could')})],'Reativado como Could have');return}
   if(a==='reabre'){const l=Object.assign({},x,{concluido_em:null});if(l.classe!=='wont')l.ordem=blFim(l.classe);blGrava(box,[l],'Item reaberto');return}
   if(a==='cls'){blMenu(box,x);return}
