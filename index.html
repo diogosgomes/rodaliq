@@ -767,6 +767,12 @@ body.prtOn #view .bar i{background:repeating-linear-gradient(45deg,#000 0 3px,#f
 body.prtOn #view .cal .d{border:1px solid #777!important;background:#fff!important}
 body.prtOn #view table{width:100%;border-collapse:collapse}body.prtOn #view thead{display:table-header-group}body.prtOn #view tr{break-inside:avoid}
 body.prtOn #view th,body.prtOn #view td{border-bottom:1px solid #999!important}
+/* Multas no PDF: 9 colunas não cabiam na folha A4 e Valor, Vencimento e Pagamento saíam cortados */
+body.prtOn #view .tblwrap{overflow:visible!important}
+body.prtOn #view table:has([data-del^="tb_multas"]){font-size:9.5px}
+body.prtOn #view table:has([data-del^="tb_multas"]) :is(th,td){padding:4px 3px!important;white-space:normal!important;letter-spacing:0!important;font-size:inherit!important}
+body.prtOn #view table:has([data-del^="tb_multas"]) :is(th,td) :is(.small,.tag,b,div,span){font-size:inherit!important}
+body.prtOn #view table:has([data-del^="tb_multas"]) :is(td,th).r{white-space:nowrap!important}
 body.prtOn #view .grid.cards{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 body.prtOn #printHead{display:block;margin:0 0 10px;padding-bottom:8px;border-bottom:2px solid #000}
 body.prtOn #printHead .phTop{display:flex;align-items:center;gap:8px;font-size:11px}
